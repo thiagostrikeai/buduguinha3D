@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Buduguinha 3D</title>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
+<style>
+  html, body { margin: 0; background: #111; color: #eee; font: 14px system-ui, sans-serif; }
+  #tela { display: block; height: calc(100vh - 64px); margin: 0 auto; background: #000; }
+  body.gravando #tela { height: auto; }
+  #barra { display: flex; gap: 10px; align-items: center; padding: 10px 16px; height: 44px; }
+  body.gravando #barra { display: none; }
+  #tempo { flex: 1; }
+  button { background: #2b2bff; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+  #info { min-width: 220px; font-variant-numeric: tabular-nums; }
+  #erro { position: fixed; inset: 0; background: #400; color: #fff; padding: 30px; white-space: pre-wrap; font: 16px monospace; display: none; }
+</style>
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="barra"><button id="play">▶ Tocar</button><input id="tempo" type="range" min="0" max="10" step="0.0333" value="0"><span id="info">carregando…</span></div>
+<div id="erro"></div>
+<script type="module">
+import { iniciar } from './motor.js';
+const q = new URLSearchParams(location.search);
+const gravando = q.has('gravar');
+if (gravando) document.body.classList.add('gravando');
+const erro = (e) => { const d = document.getElementById('erro'); d.style.display = 'block'; d.textContent = 'ERRO: ' + (e?.stack || e); window.MOTOR_ERRO = String(e?.stack || e); };
+window.addEventListener('error', (e) => erro(e.error || e.message));
+try {
+  const escala = parseFloat(q.get('escala') || '1');
+  const M = await iniciar({ assets: q.get('assets') || '../assets', projeto: q.get('projeto') || '../projeto', largura: Math.round(1080 * escala), altura: Math.round(1920 * escala), saida: document.getElementById('tela'), gravando });
+  window.MOTOR = M;
+  const fim = M.P.fim, barra = document.getElementById('tempo'), info = document.getElementById('info'), play = document.getElementById('play');
+  barra.max = fim;
+  let tocando = false, t0 = 0, base = 0, audio = null;
+  if (!gravando) { try { audio = new Audio((q.get('projeto') || '../projeto') + '/' + (M.P.narracao || 'narracao.wav')); } catch (e) {} }
+  const mostra = (t) => { const r = M.quadro(t); info.textContent = `${t.toFixed(2)} s · plano ${r.plano + 1}/${M.planos.length} · ${r.atores.join(', ')}`; };
+  barra.oninput = () => { tocando = false; play.textContent = '▶ Tocar'; audio?.pause(); mostra(+barra.value); };
+  play.onclick = () => {
+    tocando = !tocando; play.textContent = tocando ? '❚❚ Parar' : '▶ Tocar';
+    base = +barra.value; t0 = performance.now();
+    if (audio) { if (tocando) { audio.currentTime = base; audio.play().catch(() => {}); } else audio.pause(); }
+  };
+  const laco = () => { if (tocando) { const t = base + (performance.now() - t0) / 1000; if (t >= fim) { tocando = false; play.textContent = '▶ Tocar'; } barra.value = t; mostra(Math.min(t, fim)); } requestAnimationFrame(laco); };
+  if (!gravando) { mostra(parseFloat(q.get('t') || '0')); laco(); }
+  window.MOTOR_PRONTO = true;
+} catch (e) { erro(e); }
+</script>
+</body>
+</html>

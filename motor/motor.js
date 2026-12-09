@@ -1,0 +1,253 @@
+// motor.js: o "PortalCena" em three.js. Tudo é função do tempo: render(T) dá sempre a mesma imagem.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha } from './mundo.js';
+import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
+import { Efeitos } from './fx.js';
+
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const suave = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const sai = (u) => { u = clamp(u); return 1 - (1 - u) * (1 - u) * (1 - u); };
+const entra = (u) => { u = clamp(u); return u * u * u; };
+const passa = (u) => { u = clamp(u); const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+const QUADRO = { // tamanho do plano (boneco de 5 studs): distância, lente, altura da mira no corpo
+  aberto: [21, 58, 0.5], corpo: [12, 52, 0.55], medio: [9, 47, 0.74], quase: [7, 42, 0.86], close: [5, 30, 0.9], inserto: [4, 40, 0.5],
+};
+const POVO_ELENCO = ['Nina', 'Caio', 'Mae', 'Ivo', 'Lia', 'Duda', 'Rosa', 'Davi', 'Zeca', 'Beto', 'Bruno', 'Pai', 'Vizinho', 'Padeiro', 'Prefeito', 'Senhor'];
+
+export async function iniciar({ assets = '../assets', projeto = '../projeto', largura = 1080, altura = 1920, saida, gravando = false }) {
+  for (const [f, u] of [['Montserrat', 'vendor/fontes/montserrat-latin-900-normal.woff2'], ['Luckiest Guy', 'vendor/fontes/luckiest-guy-latin-400-normal.woff2']]) {
+    const ff = new FontFace(f, `url(${u})`, { weight: f === 'Montserrat' ? '900' : '400' }); await ff.load(); document.fonts.add(ff);
+  }
+  const P = await json(projeto + '/projeto.json');
+  let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
+  await carregaAtores(assets);
+
+  // ---------- renderizador ----------
+  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  gl.setPixelRatio(1); gl.setSize(largura, altura, false);
+  gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  gl.toneMapping = THREE.NeutralToneMapping; gl.outputColorSpace = THREE.SRGBColorSpace;
+  const cena = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(60, largura / altura, 0.1, 6000);
+  const ceu = criaCeu(); cena.add(ceu);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.4); cena.add(hemi);
+  const sol = new THREE.DirectionalLight(0xffffff, 2.5); sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096);
+  Object.assign(sol.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 800 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
+  cena.add(sol); cena.add(sol.target);
+  cena.fog = new THREE.Fog(0xcfe6ff, 220, 1400);
+  const comp = new EffectComposer(gl); comp.setPixelRatio(1); comp.setSize(largura, altura);
+  comp.addPass(new RenderPass(cena, cam));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
+  comp.addPass(new OutputPass());
+  const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d');
+  const fx = new Efeitos(cena); const UI = largura / 1080;
+
+  // ---------- estado da cena ----------
+  const planos = []; const atores = {}; const pedidosAtor = new Map(); const objetos = {}; const cenarios = {};
+  let objDefs = null; const malhaNome = {};
+  const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
+
+  const C = {
+    THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
+    get T() { return S.T; },
+    plano(t0, fn, opts = {}) { planos.push({ t0, fn, opts }); },
+    rampa: (t0, t1) => clamp((S.T - t0) / (t1 - t0)),
+    olha: (x, z, ox, oz, y = 0) => ({ x, z, y, ang: Math.atan2(-((ox ?? x) - x), -((oz ?? z - 1) - z)) }),
+    pes: (x, z, angGraus = 0, y = 0) => ({ x, z, y, ang: angGraus * Math.PI / 180 }),
+    // ator(nome, pés, pose, rosto, extra, fala, opções de montagem)
+    ator(nome, pes, pose = 'empe', rosto = 'neutro', extra = null, fala = false, opts = {}) {
+      if (S.descobrindo) { if (!pedidosAtor.has(nome)) pedidosAtor.set(nome, opts); return falso(nome, pes); }
+      const a = atores[nome]; if (!a) throw new Error('ator não carregado: ' + nome);
+      a.grupo.visible = true; S.usados.add(nome); a.pes = pes;
+      a.posa(pes, pose, extra, S.emTempo ? 0 : S.T, !S.emTempo);
+      a.rosto(ficha(rosto, fala), S.emTempo ? S.congelado : S.T);
+      return a;
+    },
+    luz(n) { S.luz = n; },
+    async cenario(nome, { esconde = [] } = {}) {
+      const d = await json(`${assets}/cenarios/${nome}.json`);
+      const g = montaPecas(d.pecas, { pular: (p) => esconde.includes(p.n) }); g.name = nome; cena.add(g); cenarios[nome] = g; return d.caixa;
+    },
+    // chão (Baseplate/terreno do Roblox não vem nas peças): cor, tamanho, altura do topo e material
+    chao({ cor = [92, 158, 78], tam = 4000, y = 0, mat = 1280, centro = [0, 0] } = {}) {
+      const g = montaPecas([{ f: 'bloco', s: [tam, 1, tam], c: [centro[0], y - 0.5, centro[1], 1, 0, 0, 0, 1, 0, 0, 0, 1], cor, mat }], {}); g.name = 'chao'; cena.add(g); return g;
+    },
+    mostraCenario(nome, v = true) { if (cenarios[nome]) cenarios[nome].visible = v; },
+    obj(nome, pos, { ang = 0, esc = 1, id = '', inclina = 0 } = {}) {
+      const k = nome + (id ? '#' + id : '');
+      if (S.descobrindo) { objetos[k] = objetos[k] || null; return; }
+      const o = objetos[k]; if (!o) throw new Error('objeto não carregado: ' + nome);
+      o.visible = true; S.objsUsados.add(k); o.position.set(...(pos.isVector3 ? pos.toArray() : pos)); o.rotation.set(inclina, ang * Math.PI / 180, 0); o.scale.setScalar(esc);
+      return o;
+    },
+    // malhas soltas do pacote: pedra, luvaGalaxia, luvaFogo, vestido, coroa, cabeloSaiyan...
+    malha(nome, pos, { ang = 0, esc = 1, cor = null, id = '', gira = [0, 0, 0] } = {}) {
+      const k = 'm:' + nome + id;
+      if (S.descobrindo) { objetos[k] = objetos[k] || null; malhaNome[k] = nome; return; }
+      const o = objetos[k]; o.visible = true; S.objsUsados.add(k); o.position.set(...(pos.isVector3 ? pos.toArray() : pos)); o.rotation.set(gira[0], ang * Math.PI / 180 + gira[1], gira[2]); o.scale.setScalar(esc);
+      if (cor) { o.material.map = null; o.material.color.set(cor); o.material.needsUpdate = true; }
+      return o;
+    },
+    fx,
+    tremor(t, forca = 0.35) { S.tremores.push([t, forca]); },
+    texto(txt, { y = 0.22, tam = 120, cor = '#ffffff', borda = '#111', t0 = null, fonte = 'Luckiest Guy' } = {}) { S.textos.push({ txt, y, tam, cor, borda, t0: t0 ?? S.plano?.t0 ?? 0, fonte }); },
+    balao(ator, txt, { t0 = null } = {}) { S.baloes.push({ ator, txt, t0: t0 ?? S.plano?.t0 ?? 0 }); },
+    povo(modo = 'mudo', { centro = [0, 0], raio = 10, n = 14, olhaPara = null, semente = 1, y = 0, buraco = 3 } = {}) {
+      for (let i = 0; i < n; i++) {
+        const nome = `Povo${semente}_${i}`; const base = POVO_ELENCO[(i * 7 + semente * 3) % POVO_ELENCO.length];
+        const h = (k) => { const x = Math.sin((i + 1) * 91.7 + semente * 13.1 + k * 7.3) * 43758.5; return x - Math.floor(x); };
+        const ang = h(1) * Math.PI * 2, r = buraco + Math.sqrt(h(2)) * (raio - buraco);
+        let x = centro[0] + Math.cos(ang) * r, z = centro[1] + Math.sin(ang) * r;
+        const alvo = olhaPara || centro; let pose = 'empe', rosto = 'neutro', extra = null; const T = S.T + h(3) * 3;
+        if (modo === 'festa') { pose = mistura('vitoria', 'acena', h(4)); rosto = h(5) > 0.5 ? 'rindo' : 'feliz'; extra = { Waist: [0, Math.sin(T * 5) * 8, 0], RightShoulder: [Math.sin(T * 9) * 20, 0, 0] }; y += Math.abs(Math.sin(T * 6)) * 0.6 * (h(6) > 0.5 ? 1 : 0); }
+        else if (modo === 'susto') { pose = 'sustoP'; rosto = h(4) > 0.5 ? 'susto' : 'gritando'; extra = { Neck: [Math.sin(T * 30) * 2, 0, 0] }; }
+        else if (modo === 'foge') { const d = Math.atan2(x - alvo[0], z - alvo[1]); const k = (S.T * 6 + h(7) * 4); x += Math.sin(d) * k; z += Math.cos(d) * k; pose = 'corre'; rosto = 'gritando'; extra = anda(T, 40, 12); C.ator(nome, { x, z, y, ang: Math.atan2(-Math.sin(d), -Math.cos(d)) + Math.PI }, pose, rosto, extra, false, { base }); continue; }
+        else if (modo === 'aplaude') { pose = { RightShoulder: [70, 0, -10], LeftShoulder: [70, 0, 10], RightElbow: [60, 0, 0], LeftElbow: [60, 0, 0] }; extra = { RightShoulder: [0, 0, -10 * Math.abs(Math.sin(T * 14))], LeftShoulder: [0, 0, 10 * Math.abs(Math.sin(T * 14))] }; rosto = 'feliz'; }
+        C.ator(nome, C.olha(x, z, alvo[0], alvo[1], y), pose, rosto, extra, false, { base });
+      }
+    },
+    // câmera pronta pela tabela de enquadramento (references/camera.md)
+    enquadra(alvos, tipo = 'corpo', { ang = 0, alt = null, lado = 0, mira = null, fov = null, dist = null } = {}) {
+      alvos = [].concat(alvos); const Q = QUADRO[tipo] || QUADRO.corpo;
+      const c = new THREE.Vector3(); let h = 0, chao = 0, fs = 0, fc = 0; const pts = [];
+      for (const a of alvos) {
+        if (a.isVector3) { c.add(a); pts.push(a); h = Math.max(h, 2); chao += a.y; continue; }
+        const p = V(a.pes?.x || 0, a.pes?.y || 0, a.pes?.z || 0); pts.push(p); c.add(p); h = Math.max(h, a.altura ? a.altura() : 5); chao += p.y; fs += Math.sin(a.pes?.ang || 0); fc += Math.cos(a.pes?.ang || 0);
+      }
+      c.divideScalar(alvos.length); chao /= alvos.length; const fr = (fs || fc) ? Math.atan2(fs, fc) : 0;
+      let esp = 0; for (const p of pts) esp = Math.max(esp, Math.hypot(p.x - c.x, p.z - c.z) * 2);
+      const k = h / 5; let d = dist ?? (Q[0] * k + esp * 0.85);
+      const a = fr + ang * Math.PI / 180; const dir = V(-Math.sin(a), 0, -Math.cos(a));
+      const alvoY = chao + h * (mira ?? Q[2]);
+      const alvo = V(c.x, alvoY, c.z).add(V(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(-lado));
+      const camY = alt != null ? chao + alt : alvoY + Math.max(1.2 * k, d * Math.tan(17 * Math.PI / 180));
+      const pos = V(c.x, camY, c.z).addScaledVector(dir, d);
+      return [pos, alvo, fov ?? Q[1]];
+    },
+    // tempo da palavra: q(5, "pedra") = quando a fala 5 diz "pedra". q(5) = começo da fala 5
+    q(n, palavra = null, depois = 0) {
+      if (!tempos) throw new Error('q() precisa do tempos.json');
+      const L = tempos.find(l => l.n === n); if (!L) throw new Error('fala ' + n + ' não existe');
+      if (!palavra) return L.t + depois;
+      const w = L.w.find(w => norm(w[0]).startsWith(norm(palavra))); if (!w) throw new Error(`"${palavra}" não está na fala ${n}: ${L.txt}`);
+      return w[1] + depois;
+    },
+    emTempo(v, congelado = 0) { S.emTempo = v; S.congelado = congelado; },
+  };
+  const falso = (nome, pes) => ({ nome, pes, ponto: () => V(pes?.x || 0, 3, pes?.z || 0), altura: () => 5, grupo: { visible: true }, partes: {} });
+
+  // ---------- carrega as cenas do projeto ----------
+  for (const arq of P.cenas || ['cena.js']) {
+    const m = await import(`${projeto}/${arq}?v=${Date.now()}`);
+    await m.default(C);
+  }
+  planos.sort((a, b) => a.t0 - b.t0);
+  planos.forEach((p, i) => { p.t1 = i + 1 < planos.length ? planos[i + 1].t0 : P.fim; p.i = i; });
+  // descobre quem e o que aparece (roda cada plano em 3 tempos sem desenhar)
+  S.descobrindo = true;
+  for (const p of planos) for (const u of [0, 0.5, 0.999]) { S.T = lerp(p.t0, p.t1, u); S.plano = p; try { p.fn(u, S.T); } catch (e) { } }
+  S.descobrindo = false;
+  for (const [nome, opts] of pedidosAtor) { const a = await criaAtor(nome, opts); atores[nome] = a; cena.add(a.grupo); }
+  objDefs = Object.keys(objetos).some(k => !k.startsWith('m:')) ? await json(`${assets}/cenarios/objetos.json`) : {};
+  for (const k of Object.keys(objetos)) {
+    if (k.startsWith('m:')) {
+      const nome = malhaNome[k]; const X = recursos.extras[nome]; if (!X) throw new Error('malha não existe: ' + nome + ' (tem: ' + Object.keys(recursos.extras).join(', ') + ')');
+      const m = new THREE.Mesh(X.geo, materialExtra(nome)); m.castShadow = m.receiveShadow = true;
+      if (!X.noChao) { const bb = X.geo.boundingBox, cc = new THREE.Vector3(); bb.getCenter(cc); X.geo = X.geo.clone(); X.geo.translate(-cc.x, -bb.min.y, -cc.z); X.geo.computeBoundingBox(); X.noChao = true; m.geometry = X.geo; }
+      objetos[k] = m; cena.add(m); continue;
+    }
+    const nome = k.split('#')[0]; const d = objDefs[nome]; if (!d) throw new Error('objeto não existe em objetos.json: ' + nome);
+    const g = montaPecas(d.pecas); const o = new THREE.Group(); o.add(g); objetos[k] = o; cena.add(o);
+  }
+  if (montaPecas.faltam.size) console.log('peças com malha do Roblox fora do pacote (puladas):', montaPecas.faltam.size);
+
+  // ---------- legenda (1 ou 2 palavras, branca com contorno, a 70% da altura) ----------
+  const pedacos = [];
+  if (tempos && P.legenda !== false) {
+    for (const L of tempos) {
+      const ws = L.w; let i = 0;
+      while (i < ws.length) {
+        let n = 1; if (i + 1 < ws.length && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
+        const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
+        pedacos.push({ t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
+      }
+    }
+  }
+  const destaque = new Set((P.destaque || []).map(norm));
+  function legenda(t) {
+    const p = pedacos.find(p => t >= p.t0 && t < p.t1); if (!p) return;
+    const k = passa(clamp((t - p.t0) / 0.14)); let tam = (P.tamLegenda || 104) * UI * (0.6 + 0.4 * k);
+    g2.save(); g2.font = `900 ${tam}px Montserrat`; const larg = g2.measureText(p.txt.toUpperCase()).width; if (larg > largura * 0.9) { tam *= largura * 0.9 / larg; g2.font = `900 ${tam}px Montserrat`; } g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    const txt = p.txt.toUpperCase(); const y = altura * (P.alturaLegenda || 0.7);
+    g2.lineJoin = 'round'; g2.lineWidth = tam * 0.2; g2.strokeStyle = '#0b0b0f'; g2.strokeText(txt, largura / 2, y);
+    g2.fillStyle = p.txt.split(' ').some(w => destaque.has(norm(w))) ? '#ffe03a' : '#ffffff'; g2.fillText(txt, largura / 2, y); g2.restore();
+  }
+
+  // ---------- desenha um quadro ----------
+  const calmaModo = ['in', 'out', 'in', 'out', 'arco'];
+  function quadro(T) {
+    S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
+    fx.inicio();
+    let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
+    S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
+    let r = p.fn(u, T) || [V(0, 10, 20), V(0, 4, 0), 60];
+    if (!Array.isArray(r)) r = [r.pos, r.alvo, r.fov, r];
+    let [pos, alvo, fov] = r; pos = pos.clone(); alvo = alvo.clone();
+    for (const n in atores) if (!S.usados.has(n)) atores[n].grupo.visible = false;
+    for (const k in objetos) if (!S.objsUsados.has(k)) objetos[k].visible = false;
+    fx.fim();
+    // câmera calma: push in / push out / arco curto, em rodízio (regra do Thiago, 05-12)
+    const livre = p.opts.livre || C.LIVRE.has(p.t0) || r[3]?.livre;
+    if (C.CAMERA_CALMA && !livre) {
+      const m = calmaModo[p.i % 5], d = pos.distanceTo(alvo), us = suave(u);
+      const dir = alvo.clone().sub(pos).normalize();
+      if (m === 'in') pos.addScaledVector(dir, d * 0.07 * us);
+      else if (m === 'out') pos.addScaledVector(dir, -d * 0.07 * (1 - us)).addScaledVector(dir, d * 0.035);
+      else { const a = (us - 0.5) * 0.17 * (p.i % 2 ? 1 : -1); const o = pos.clone().sub(alvo); o.applyAxisAngle(V(0, 1, 0), a); pos.copy(alvo).add(o); }
+    }
+    // mão (balanço leve) e tremor de impacto
+    const mao = V(Math.sin(T * 1.3) * 0.05 + Math.sin(T * 2.9) * 0.02, Math.sin(T * 1.7) * 0.04, Math.cos(T * 1.1) * 0.03);
+    pos.add(mao);
+    for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
+    cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo);
+    // luz
+    const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
+    const dia = hora >= 6 && hora <= 18.5;
+    const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = dia ? (hora - 12) * 15 + 30 : 140;
+    const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az));
+    sol.position.copy(alvo).addScaledVector(sd, 300); sol.target.position.copy(alvo); sol.target.updateMatrixWorld();
+    sol.color.set(dia ? (hora > 16 ? '#ffd2a0' : '#fff6e8') : '#9fb2ff'); sol.intensity = brilho * (dia ? 1.15 : 0.7);
+    hemi.color.copy(cor8(ext)); hemi.groundColor.copy(cor8(amb)); hemi.intensity = 2.1;
+    gl.toneMappingExposure = 1 + expo * 0.8;
+    ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sd);
+    ceu.material.uniforms.corSol.value.set(dia ? '#fff2c0' : '#c8d4ff'); ceu.position.copy(cam.position);
+    cena.fog.color.copy(cor8(horiz));
+    comp.render();
+    // 2D por cima: imagem, clarão, letreiros, balões, legenda
+    g2.drawImage(gl.domElement, 0, 0);
+    if (fx.flash > 0) { g2.globalAlpha = clamp(fx.flash); g2.fillStyle = fx.corFlash; g2.fillRect(0, 0, largura, altura); g2.globalAlpha = 1; }
+    for (const t of S.textos) {
+      const k = passa(clamp((T - t.t0) / 0.2)); const tam = t.tam * UI * (0.5 + 0.5 * k);
+      g2.save(); g2.font = `${t.fonte === 'Montserrat' ? '900 ' : ''}${tam}px "${t.fonte}"`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
+      t.txt.split('\n').forEach((l, i) => { const y = altura * t.y + i * tam * 1.05; g2.lineWidth = tam * 0.18; g2.strokeStyle = t.borda; g2.strokeText(l, largura / 2, y); g2.fillStyle = t.cor; g2.fillText(l, largura / 2, y); });
+      g2.restore();
+    }
+    for (const b of S.baloes) {
+      const a = atores[b.ator]; if (!a) continue; const p3 = a.ponto('Head', [0, 1.3, 0]).project(cam);
+      const x = (p3.x + 1) / 2 * largura, y = (1 - p3.y) / 2 * altura; const k = passa(clamp((T - b.t0) / 0.2));
+      g2.save(); g2.translate(x, y); g2.scale(k * UI, k * UI); g2.font = '900 54px Montserrat'; const w = Math.min(760, g2.measureText(b.txt).width + 70);
+      g2.fillStyle = '#fff'; g2.strokeStyle = '#111'; g2.lineWidth = 8; g2.beginPath(); g2.roundRect(-w / 2, -120, w, 96, 40); g2.moveTo(-20, -26); g2.lineTo(0, 10); g2.lineTo(22, -26); g2.fill(); g2.stroke();
+      g2.fillStyle = '#111'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(b.txt, 0, -72, w - 40); g2.restore();
+    }
+    legenda(T);
+    return { plano: p.i, t0: p.t0, atores: [...S.usados] };
+  }
+  return { quadro, planos, C, out, P, cam, atores, cena };
+}

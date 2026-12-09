@@ -1,0 +1,72 @@
+# mixa.py <pasta_do_projeto> [imagem.mp4] : voz + efeitos da partitura.json (sem musica), whoosh em cada corte,
+# junta com a imagem e entrega <nome>_DD-MM_HHhMM.mp4 + _leve.mp4 (celular, < 30 MB).
+# Baseado no mixa.py do roblox-tools (mesmos niveis: voz -15 dB rms, efeitos -17, final -14 LUFS).
+import sys, os, json, wave, subprocess, re, shutil, datetime
+import numpy as np
+pasta = os.path.abspath(sys.argv[1]); vin = sys.argv[2] if len(sys.argv) > 2 else os.path.join(pasta, "imagem.mp4")
+SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from assets_local import acha_assets; SONS = os.path.join(acha_assets(SKILL), "sons")
+FF = os.environ.get("FFMPEG") or shutil.which("ffmpeg")
+if not FF:
+    try: import imageio_ffmpeg; FF = imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError: sys.exit("ffmpeg nao encontrado (instale ou pip install imageio-ffmpeg)")
+P = json.load(open(os.path.join(pasta, "projeto.json"), encoding="utf-8"))
+PT = json.load(open(os.path.join(pasta, "partitura.json"), encoding="utf-8")) if os.path.exists(os.path.join(pasta, "partitura.json")) else {"fx": []}
+FIM = P["fim"]; SR = 44100; N = int(FIM * SR); cache = {}
+def le(f):
+    return np.frombuffer(subprocess.run([FF, "-v", "error", "-i", f, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
+def carrega(n):
+    if n not in cache:
+        for f in (os.path.join(pasta, "sons", n + ".wav"), os.path.join(pasta, "sons", n + ".mp3"), os.path.join(SONS, n + ".mp3"), os.path.join(SONS, n + ".wav")):
+            if os.path.exists(f): cache[n] = le(f); break
+        else: sys.exit("som nao existe: " + n + " (veja assets/sons)")
+    return cache[n]
+def env(a, ms=50):
+    k = max(1, int(SR * ms / 1000)); return np.sqrt(np.convolve(a * a, np.ones(k) / k, "same") + 1e-12)
+def fade(a, i, o):
+    i, o = min(int(i * SR), len(a) // 2), min(int(o * SR), len(a) // 2)
+    if i: a[:i] *= np.linspace(0, 1, i)
+    if o: a[-o:] *= np.linspace(1, 0, o)
+    return a
+db = lambda x: 10 ** (x / 20)
+nv = os.path.join(pasta, P.get("narracao", "narracao.wav"))
+voz = le(nv) if os.path.exists(nv) else np.zeros(N, np.float32)
+voz = np.pad(voz, (0, max(0, N - len(voz))))[:N]
+ev = env(voz)
+if (ev > .02).any(): voz *= db(-15) / np.sqrt((voz[ev > .02] ** 2).mean())
+# efeitos da partitura + whoosh nos cortes (alternando, -6 dB; -11 se ja tem efeito ali)
+FX = [tuple(c) for c in PT.get("fx", [])]
+cortes = json.load(open(os.path.join(pasta, "cortes.json"))) if os.path.exists(os.path.join(pasta, "cortes.json")) else []
+if PT.get("whoosh", True):
+    for i, t in enumerate(c for c in cortes if c > 0.05):
+        perto = any(abs(f[0] - t) < 0.15 for f in FX)
+        FX.append((t - 0.08, "whoosh1" if i % 2 == 0 else "whoosh2", PT.get("whooshDb", -6) - (5 if perto else 0)))
+fx = np.zeros(N, np.float32); R = []
+for c in FX:
+    t, n, g = c[:3]; o = c[3] if len(c) > 3 else {}
+    a = carrega(n); a = a[int(o.get("de", 0) * SR): int(o["ate"] * SR) if "ate" in o else None].copy()
+    if len(a) < 10: continue
+    e = env(a, 20); on = np.where(e > e.max() * .05)[0]; a = a[max(0, on[0] - 200): on[-1] + 2000]
+    if "tom" in o: a = np.interp(np.arange(0, len(a) - 1, o["tom"]), np.arange(len(a)), a).astype(np.float32)
+    if "dur" in o: a = np.tile(a, int(np.ceil(o["dur"] * SR / len(a))))[: int(o["dur"] * SR)]
+    e = env(a); a = fade(a * db(g - 17) / e.max(), .004, o.get("sai", .06))
+    i = int(t * SR) - (int(e.argmax()) if o.get("pico") else 0)
+    if i < 0: a = a[-i:]; i = 0
+    a = a[: max(0, N - i)]; fx[i:i + len(a)] += a; R.append((t, n))
+k = int(.12 * SR); gv = np.convolve((env(voz, 60) > .03).astype(np.float32), np.ones(k * 2) / (k * 2), "same")
+fx *= 1 - gv * (1 - db(-3))  # a voz sempre ganha
+mix = voz + fx
+def lufs(a):
+    r = subprocess.run([FF, "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode("utf8", "ignore")
+    try: return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
+    except IndexError: return -70.0
+for _ in range(3):
+    mix = mix * db(-14 - lufs(mix)); pk = np.abs(mix).max()
+    if pk > .89: mix *= .89 / pk
+print("final LUFS", round(lufs(mix), 1), "| efeitos", len(R), "| whoosh nos cortes", sum(1 for r in R if r[1].startswith("whoosh")))
+w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+agora = datetime.datetime.now().strftime("%d-%m_%Hh%M"); nome = P.get("nome", "video")
+cheio = os.path.join(P.get("saida", pasta), f"{nome}_{agora}.mp4"); leve = cheio.replace(".mp4", "_leve.mp4")
+os.makedirs(os.path.dirname(cheio), exist_ok=True)
+subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
+subprocess.run([FF, "-v", "error", "-y", "-i", cheio, "-vf", "scale=720:1280", "-c:v", "libx264", "-b:v", "950k", "-maxrate", "1100k", "-bufsize", "2000k", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", leve], check=True)
+print("PRONTO:", cheio, "|", leve, f"({os.path.getsize(leve) / 1e6:.1f} MB)")

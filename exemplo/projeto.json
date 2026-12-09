@@ -1,0 +1,15 @@
+{
+ "nome": "exemplo_luvas2",
+ "fim": 12.9,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "dia",
+ "narracao": "narracao.wav",
+ "destaque": [
+  "luva",
+  "galáxia",
+  "pedra"
+ ]
+}
