@@ -228,6 +228,18 @@ function encaixa(geo, p) { // põe a malha conhecida dentro da caixa da peça or
   return m;
 }
 
+// cabelo com raiz escura e pontas mais claras: cor por vértice; o topete com os espetos fica no alto e na frente (-Z), então clareia com altura + frente
+const _pontas = {};
+function geoPontas(real, [raiz, ponta]) {
+  const k = real.d.nome + raiz + ponta; if (_pontas[k]) return _pontas[k];
+  const g = real.geo.clone(), P = g.attributes.position;
+  const a = new THREE.Color(raiz), b = new THREE.Color(ponta), ys = [], cores = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) ys.push(P.getY(i) - 0.6 * P.getZ(i));
+  const s = [...ys].sort((x, y) => x - y), lo = s[Math.floor(s.length * 0.55)], hi = s[Math.floor(s.length * 0.99)];
+  for (let i = 0; i < P.count; i++) { const t = Math.min(1, Math.max(0, (ys[i] - lo) / (hi - lo))) ** 1.4; const m = a.clone().lerp(b, t); cores.set([m.r, m.g, m.b], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(cores, 3)); return (_pontas[k] = g);
+}
+
 // ---------- o ator ----------
 export class Ator {
   constructor(nome, def, opts = {}) {
@@ -309,7 +321,9 @@ export class Ator {
         if (real && !(o.cabeloDesenhado)) { // cabelo real exportado do Roblox Studio (assets/malhas/cabelos.json)
           let cor = o.corCabelo || (ehPedra ? '#' + cor8(def.partes.Head.cor).getHexString() : (this.nome === 'Sombra' ? '#0a0810' : (COR_CABELO[o.trocaCabelo || e.malha] || '#2a1a14')));
           if (!o.corCabelo && (o.trocaCabelo || e.malha) === '319337852' && /Budu|Estatua/.test(this.nome)) cor = ehPedra ? cor : '#1c1012';
-          const mh = new THREE.Mesh(real.geo, new THREE.MeshStandardMaterial({ color: cor, roughness: 0.75 }));
+          const idc = o.trocaCabelo || e.malha;
+          const pontas = o.pontasCabelo || (!o.corCabelo && idc === '319337852' && /Budu|Estatua|Enzo/.test(this.nome) && !ehPedra ? ['#2b170f', '#8a5634'] : null);
+          const mh = new THREE.Mesh(pontas ? geoPontas(real, pontas) : real.geo, new THREE.MeshStandardMaterial({ color: pontas ? '#ffffff' : cor, vertexColors: !!pontas, roughness: 0.75 }));
           mh.matrixAutoUpdate = false; mh.matrix.copy(encaixa(real.geo, e)); mh.castShadow = true; parte.add(mh);
           continue;
         }

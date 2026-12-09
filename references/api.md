@@ -48,7 +48,7 @@ export default async function (C) {
 - `mistura(a, b, k)` passa de uma pose para outra; `soma(a, b, ...)` junta; `anda(T, amplitude, velocidade)` = andar/correr (passe em `extra`).
 - **rosto**: nome pronto, meme `{ m: 1..140 }` ou montado `{ o: 1-9, s: 0-6, b: "MS4", d: "esq", x: 1-3 }` (references/rostos.md).
 - **fala** `true` mexe a boca (só quem fala na história, nunca o narrador).
-- **opções** (lidas na primeira vez que o ator aparece): `{ base: "Nina" }` cria um boneco novo com o corpo de outro; `camisa`, `calca`, `sapato`, `mangaLonga`, `corCabelo`, `trocaCabelo: "319344974"` (põe outro cabelo real de `malhas/cabelos.json`), `cabeloDesenhado: true` (volta ao cabelo desenhado pelo motor), `luva: "luvaFogo"`, `cabelo: "cabeloSaiyan"`, `escala: 1.8`, `fem: true` (cílios), `marca: true` (mostra a Marca na testa).
+- **opções** (lidas na primeira vez que o ator aparece): `{ base: "Nina" }` cria um boneco novo com o corpo de outro; `camisa`, `calca`, `sapato`, `mangaLonga`, `corCabelo`, `trocaCabelo: "319344974"` (põe outro cabelo real de `malhas/cabelos.json`), `pontasCabelo: ["#2b170f", "#8a5634"]` (raiz e pontas; o MessyHair do Buduguinha já vem assim), `cabeloDesenhado: true` (volta ao cabelo desenhado pelo motor), `luva: "luvaFogo"`, `cabelo: "cabeloSaiyan"`, `escala: 1.8`, `fem: true` (cílios), `marca: true` (mostra a Marca na testa).
 - Ninguém fica congelado: respiração, olhar e piscada já são automáticos. `C.emTempo(true, T0)` congela tudo (tempo parado).
 
 ## Câmera
