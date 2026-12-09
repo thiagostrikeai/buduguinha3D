@@ -13,6 +13,7 @@ export async function carregaAtores(assets, nomesHerois = []) {
   R.extras = {}; for (const n in extras) if (extras[n].pos) R.extras[n] = { geo: geoMalha(extras[n]), d: extras[n] };
   R.pack = pack; R.elenco = elenco; R.base = elenco.Buduguinha;
   try { R.roupas = await json(assets + '/roupas/indice.json'); } catch (e) { R.roupas = {}; }
+  R.cabelos = {}; try { const cb = await json(assets + '/malhas/cabelos.json'); for (const id in cb) R.cabelos[id] = { geo: geoMalha(cb[id]), d: cb[id] }; } catch (e) { }
   // rostos: carrega todos os desenhos do pack (são poucos MB) para nunca trocar rosto borrado
   const ids = new Set(); const junta = (o) => { if (Array.isArray(o)) o.forEach(junta); else if (o && typeof o === 'object') Object.values(o).forEach(junta); else if (typeof o === 'number') ids.add(o); };
   junta(pack);
@@ -302,6 +303,14 @@ export class Ator {
           else mat = new THREE.MeshStandardMaterial({ color: malhaConhecida === 'coroa' ? '#ffc832' : '#f2a0d0', roughness: 0.5, metalness: malhaConhecida === 'coroa' ? 0.5 : 0 });
           if (ehPedra) mat = new THREE.MeshStandardMaterial({ color: cor8(def.partes.Head.cor), roughness: 0.95 });
           const m = new THREE.Mesh(X.geo, mat); m.matrixAutoUpdate = false; m.matrix.copy(encaixa(X.geo, e)); m.castShadow = true; parte.add(m);
+          continue;
+        }
+        const real = (e.anc === 'Head') && R.cabelos[o.trocaCabelo || e.malha];
+        if (real && !(o.cabeloDesenhado)) { // cabelo real exportado do Roblox Studio (assets/malhas/cabelos.json)
+          let cor = o.corCabelo || (ehPedra ? '#' + cor8(def.partes.Head.cor).getHexString() : (this.nome === 'Sombra' ? '#0a0810' : (COR_CABELO[o.trocaCabelo || e.malha] || '#2a1a14')));
+          if (!o.corCabelo && (o.trocaCabelo || e.malha) === '319337852' && /Budu|Estatua/.test(this.nome)) cor = ehPedra ? cor : '#1c1012';
+          const mh = new THREE.Mesh(real.geo, new THREE.MeshStandardMaterial({ color: cor, roughness: 0.75 }));
+          mh.matrixAutoUpdate = false; mh.matrix.copy(encaixa(real.geo, e)); mh.castShadow = true; parte.add(mh);
           continue;
         }
         const tipo = CABELOS[e.malha];

@@ -25,3 +25,8 @@ Para pôr uma place nova, acrescente ela em `LUGARES`/`OBJ` no topo do script (c
 - Malhas e texturas que ficam só no site do Roblox (cabelos da loja, roupas, dragão, baleia, cabeça): não vêm dentro do `.rbxl`. Peças assim são puladas no cenário (o console mostra quantas) ou recriadas no boneco.
 - Para trazer uma malha nova do Studio: use o mesmo método do `blender/extrai.py` (EditableMesh pelo MCP do Studio) e salve no formato de `malhas/extras.json` (`v`, `f`, `uv`) — o converter aceita.
 - Terreno (Terrain) não vem: use `C.chao()`.
+
+## Cabelos reais (exportados do Roblox Studio)
+`assets/malhas/cabelos.json` tem 7 cabelos reais, guardados pelo número da malha: MessyHair 319337852 (Buduguinha, Enzo, Vovo, Estátua), Pal Hair 83293901 (Zeca), LavanderHair 81642452 (Vo, Rosa), BrownCharmerHair 74878559 (Prefeito), LongStraightHair 319354652 (Menina, Nina, povo), SidePonytail 319344974 (Mae), LongRedHair 2907183829 (Lia).
+Todo boneco que usa um desses números ganha o cabelo real; os outros continuam com o cabelo desenhado pelo motor. A cor vem de `COR_CABELO` (ou `corCabelo`), porque as texturas do Studio saem todas com o mesmo nome.
+Os `.obj` originais ficam em `fontes/cabelos_obj/`. Para acrescentar um cabelo novo: exporte o `Handle` do acessório em `.obj` (Export Selection), ponha em `fontes/cabelos_obj/`, acrescente em `pairs` do `fit.py` (nome do arquivo → personagem) e rode `python fit.py` e depois `python build.py`. O `fit.py` desfaz a inclinação da cabeça e o giro do boneco na place, comparando a caixa do `.obj` com a do acessório. Confira numa folha se o cabelo não ficou virado (frente para trás); se ficou, ponha o nome do `.obj` em `VIRA` no `build.py`.
