@@ -3,8 +3,8 @@ export default async function (C) {
   await C.cenario('vila_feudal');
   const Y = 0.3;
   const UNI = { camisa: '#1b1b24', calca: '#1b1b24', mangaLonga: true, sapato: '#2a2420', faixa: '#ecebe4' };
-  const BUDU = { ...UNI, haori: { cor: '#1f4f8a', cor2: '#dbeaff', padrao: 'ondas' }, espada: 'cintura', semLuva: true };
-  const RAP = { ...UNI, haori: { cor: '#f2f4f8', cor2: '#2f7dff', padrao: 'raio' }, espada: 'cintura', polainas: '#ecebe4', semLuva: true };
+  const BUDU = { ...UNI, haori: { cor: '#15171a', cor2: '#2f9e5b', padrao: 'ondas' }, espada: 'cintura', semLuva: true };
+  const RAP = { ...UNI, haori: { cor: '#f3c22c', cor2: '#ff6f12', padrao: 'raio' }, espada: 'cintura', polainas: '#ecebe4', semLuva: true };
   const cena = () => {
     const b = ator('Buduguinha', olha(-1.8, 14, 0, 60, Y), 'empe', 'feliz', null, false, BUDU);
     const z = ator('Zeca', olha(1.8, 14, 0, 60, Y), 'empe', 'feliz', null, false, RAP);
