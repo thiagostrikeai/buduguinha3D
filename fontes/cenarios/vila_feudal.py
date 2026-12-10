@@ -55,15 +55,15 @@ def telhado(cx, cy, cz, w, d, h, aba=2.2, cor=TELHA, yaw=0, n='Telhado'):
         larg = W if lado % 2 == 0 else D
         prof = (D if lado % 2 == 0 else W) / 2
         x, z = tr(cx, cz, ang, 0, prof / 2)
-        peca('cunha', [larg, h, prof], (x, cy + h / 2, z), cor, 'ardosia', yaw=ang + 180, n=n)
-    peca('bloco', [W * 0.18 + 1, 0.6, 0.6], (cx, cy + h + 0.1, cz), TELHA2, 'ardosia', yaw=yaw, n=n + 'Cume')
+        peca('cunha', [larg - (lado % 2) * 0.06, h + lado * 0.03, prof], (x, cy + h / 2 + lado * 0.012, z), cor, 'ardosia', yaw=ang + 180, n=n)   # leve diferença entre as abas: evita z-fighting (telhado piscando)
+    peca('bloco', [W * 0.18 + 1, 0.6, 0.6], (cx, cy + h + 0.16, cz), TELHA2, 'ardosia', yaw=yaw, n=n + 'Cume')
     for sx in (-1, 1):   # pontas viradas para cima nas quinas
         for sz in (-1, 1):
             x, z = tr(cx, cz, yaw, sx * W / 2, sz * D / 2)
             peca('cunha', [0.7, 1.1, 2.2], (x, cy + 0.35, z), cor, 'ardosia', yaw=yaw + math.degrees(math.atan2(sx, sz)), n=n + 'Ponta')
 
 def faixa_beiral(cx, cy, cz, w, d, cor=MADEIRA, yaw=0):
-    peca('bloco', [w + 0.6, 0.5, d + 0.6], (cx, cy, cz), cor, 'madeira', yaw=yaw, n='Beiral')
+    peca('bloco', [w + 0.6, 0.5, d + 0.6], (cx, cy - 0.02, cz), cor, 'madeira', yaw=yaw, n='Beiral')
 
 # ---------- pagode ----------
 def pagode(cx, cz, andares=5, base=26):

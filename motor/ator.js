@@ -100,6 +100,8 @@ export const POSES = {
   agua: { RightShoulder: [80, 0, 30], RightElbow: [40, 0, 0], LeftShoulder: [80, 0, -30], LeftElbow: [40, 0, 0], RightHip: [-8, 0, 8], LeftHip: [8, 0, -8], Waist: [4, 0, 0] },
   decepcionado: { RightShoulder: [6, 0, 4], LeftShoulder: [6, 0, -4], Waist: [12, 0, 0], Neck: [-22, 0, 0] },
 };
+// corre2 = corre com braços e pernas trocados (para o ciclo de corrida: mistura('corre', 'corre2', 0.5 + 0.5 * Math.sin(T * 26)))
+POSES.corre2 = Object.fromEntries(Object.entries(POSES.corre).map(([k, v]) => [k.replace(/^Right/, '#').replace(/^Left/, 'Right').replace(/^#/, 'Left'), [v[0], -v[1], -v[2]]]));
 export function mistura(a, b, k) {
   if (typeof a === 'string') a = POSES[a] || {}; if (typeof b === 'string') b = POSES[b] || {};
   const o = {}, Z = [0, 0, 0];
@@ -289,7 +291,7 @@ export class Ator {
       const p = def.partes[n]; const obj = new THREE.Group(); obj.matrixAutoUpdate = false; obj.name = n;
       const rest = cfMat(p.c); obj.userData.rest = rest; obj.matrix.copy(rest);
       this.partes[n] = obj; this.grupo.add(obj);
-      if (n === 'HumanoidRootPart' || (p.tr >= 0.99 && n !== 'Head')) continue;
+      if (n === 'HumanoidRootPart' || (p.tr >= 0.99 && n !== 'Head' && !((o.semLuva || o.luva === false) && /Hand/.test(n)))) continue;   // sem luva: a mão escondida volta a aparecer
       let mesh;
       if (n === 'Head') {
         geoCabeca();

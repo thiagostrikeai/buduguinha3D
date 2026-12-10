@@ -65,6 +65,8 @@ export function montaVisual(comp, gl, cam, largura, altura, P) {
     // a cada quadro: foco na distância do alvo; faixa nítida cresce com a distância (plano aberto quase sem desfoco)
     quadro(T, pos, alvo, bloom, luz) {
       const d = pos.distanceTo(alvo);
+      const perto = Math.min(2, Math.max(0.1, pos.y * 0.04, d * 0.015));   // near maior em plano aberto/drone: mais precisão de profundidade, sem telhado piscando
+      if (Math.abs(cam.near - perto) > 1e-3) { cam.near = perto; cam.updateProjectionMatrix(); }
       dof.uniforms.foco.value = d; dof.uniforms.faixa.value = Math.max(6, d * 1.1); dof.uniforms.perto.value = cam.near; dof.uniforms.longe.value = cam.far;
       dof.enabled = v.desfoco > 0;
       gl.toneMappingExposure *= v.exposicao;   // o ACES clareia mais que o tonemapping antigo
