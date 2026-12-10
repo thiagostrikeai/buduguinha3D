@@ -44,6 +44,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   cena.add(sol); cena.add(sol.target);
   cena.fog = new THREE.Fog(0xcfe6ff, 220, 1400);
   const comp = new EffectComposer(gl); comp.setPixelRatio(1); comp.setSize(largura, altura);
+  cena.userData.cam = cam;   // efeitos que olham para a câmera (fx.sol)
   comp.addPass(new RenderPass(cena, cam));
   const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
   if (VIS) comp.addPass(VIS.dof);

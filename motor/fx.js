@@ -157,16 +157,16 @@ export class Efeitos {
     }
   }
   // água girando em fitas em volta de um ponto (respiração da água)
-  aguaGira(pos, T, { raio = 2.2, forca = 1, cor = '#3aa8ff' } = {}) {
+  aguaGira(pos, T, { raio = 2.2, forca = 1, cor = '#3aa8ff', cor2 = '#bfeaff', gotas = '#e8f8ff' } = {}) {
     const p = new THREE.Vector3(...pos);
     for (let k = 0; k < 5; k++) {
-      const m = this.peca(G.arco, agua(k % 2 ? cor : '#bfeaff', forca * 0.7));
+      const m = this.peca(G.arco, agua(k % 2 ? cor : cor2, forca * 0.7));
       m.position.copy(p); const r = raio * (0.75 + k * 0.12); m.scale.set(r, r, r * 1.6);
       m.rotation.set(0.9 + k * 0.35 + Math.sin(T + k) * 0.2, T * (2.2 + k * 0.5) * (k % 2 ? 1 : -1), 0.4 * k);
     }
     for (let i = 0; i < 26; i++) {   // gotas
       const a = T * (2 + hash(i) * 2) + hash(i + 1) * 6.28, y = Math.sin(T * 3 + i) * raio * 0.5;
-      const m = this.peca(G.bola, agua('#e8f8ff', forca * 0.85)); m.position.set(p.x + Math.cos(a) * raio * 1.15, p.y + y, p.z + Math.sin(a) * raio * 1.15); m.scale.setScalar(0.07 + hash(i + 4) * 0.08);
+      const m = this.peca(G.bola, agua(gotas, forca * 0.85)); m.position.set(p.x + Math.cos(a) * raio * 1.15, p.y + y, p.z + Math.sin(a) * raio * 1.15); m.scale.setScalar(0.07 + hash(i + 4) * 0.08);
     }
   }
   // rocha (montanha) que racha no meio e as metades se afastam. u: 0 inteira -> 1 aberta
@@ -195,6 +195,54 @@ export class Efeitos {
   boias(ator) {
     const mb = mats.boia || (mats.boia = new THREE.MeshStandardMaterial({ color: '#ff8a1a', roughness: 0.35 }));
     for (const lado of ['Left', 'Right']) { const c = ator.ponto(lado + 'UpperArm'); const m = this.peca(G.anelGrosso, mb); m.position.copy(c); m.rotation.x = Math.PI / 2; m.scale.setScalar(0.42); m.renderOrder = 0; }
+  }
+  // ---------- cena 2: lenda, túmulo, neve ----------
+  // neve caindo em volta de um ponto (normalmente o alvo da câmera)
+  neve(centro, T, { raio = 18, n = 260, forca = 1 } = {}) {
+    const c = new THREE.Vector3(...centro); const mb = mats.neve || (mats.neve = new THREE.MeshBasicMaterial({ color: '#f4f8ff', transparent: true, opacity: 0.9, depthWrite: false }));
+    for (let i = 0; i < n * forca; i++) {
+      const v = (T * (0.06 + hash(i) * 0.05) + hash(i + 3)) % 1;
+      const m = this.peca(G.bola, mb);
+      m.position.set(c.x + (hash(i + 7) - 0.5) * raio * 2 + Math.sin(T * 0.8 + i) * 0.8, c.y + 14 - v * 20, c.z + (hash(i + 11) - 0.5) * raio * 2);
+      m.scale.setScalar(0.05 + hash(i + 2) * 0.07);
+    }
+  }
+  // chão coberto de neve (disco branco por cima do piso)
+  chaoNeve(centro, { raio = 70 } = {}) {
+    const mb = mats.chaoNeve || (mats.chaoNeve = new THREE.MeshStandardMaterial({ color: '#eef2fa', roughness: 0.9 }));
+    const m = this.peca(G.disco, mb); m.position.set(centro[0], centro[1] + 0.06, centro[2]); m.rotation.x = -Math.PI / 2; m.scale.setScalar(raio); m.renderOrder = 0; m.receiveShadow = true;
+  }
+  // túmulo de pedra com a espada fincada na frente
+  tumulo(pos, yaw = 0) {
+    const p = new THREE.Vector3(...pos);
+    const pedra = mats.tumulo || (mats.tumulo = new THREE.MeshStandardMaterial({ color: '#8d8a86', roughness: 0.95 }));
+    const esc = mats.tumuloEsc || (mats.tumuloEsc = new THREE.MeshStandardMaterial({ color: '#5f5c58', roughness: 0.95 }));
+    const lam = mats.tumuloLam || (mats.tumuloLam = new THREE.MeshStandardMaterial({ color: '#30323a', roughness: 0.3, metalness: 0.8 }));
+    const add = (g, m, x, y, z, sx, sy, sz) => { const o = this.peca(g, m); o.position.set(p.x + x * Math.cos(yaw) + z * Math.sin(yaw), p.y + y, p.z - x * Math.sin(yaw) + z * Math.cos(yaw)); o.rotation.set(0, yaw, 0); o.scale.set(sx, sy, sz); o.renderOrder = 0; o.castShadow = true; o.receiveShadow = true; return o; };
+    add(G.caixa, esc, 0, 0.3, 0, 4.4, 0.6, 3.2);       // base
+    add(G.caixa, pedra, 0, 2.2, -0.6, 2.4, 3.4, 0.8);  // lápide
+    add(G.caixa, esc, 0, 4.0, -0.6, 2.8, 0.4, 1.1);    // topo
+    add(G.caixa, lam, 0, 1.5, 1.0, 0.12, 2.4, 0.05);   // espada fincada
+    add(G.caixa, mats.ouro || (mats.ouro = new THREE.MeshStandardMaterial({ color: '#b08a3a', metalness: 0.7, roughness: 0.35 })), 0, 2.7, 1.0, 0.45, 0.08, 0.45);
+    add(G.caixa, esc, 0, 3.1, 1.0, 0.14, 0.7, 0.14);
+  }
+  // chinelo (sola + tira em V) — a piada do Rei dos Demônios
+  chinelo(pos, ang = 0, { cor = '#ff6fb0', tam = 1, tomba = 0 } = {}) {
+    const p = new THREE.Vector3(...pos), c = Math.cos(ang), sn = Math.sin(ang);
+    const ms = mats['chinelo' + cor] || (mats['chinelo' + cor] = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.6 }));
+    const mt = mats.chineloTira || (mats.chineloTira = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 }));
+    const add = (m, sx, sy, sz, x, y, z, ry = 0, rx = 0) => {
+      const o = this.peca(G.caixa, m); o.scale.set(sx * tam, sy * tam, sz * tam);
+      o.position.set(p.x + (x * c + z * sn) * tam, p.y + y * tam, p.z + (-x * sn + z * c) * tam); o.rotation.set(rx + tomba, ang + ry, 0, 'YXZ'); o.renderOrder = 0; o.castShadow = true;
+    };
+    add(ms, 0.8, 0.14, 2.0, 0, 0.07, 0);
+    add(mt, 0.08, 0.08, 0.75, -0.2, 0.28, -0.25, 0.5, 0.35); add(mt, 0.08, 0.08, 0.75, 0.2, 0.28, -0.25, -0.5, 0.35);
+  }
+  // sol nascendo atrás: disco brilhante com halo
+  sol(pos, { tam = 14, cor = '#ffd27a', forca = 1 } = {}) {
+    for (let k = 0; k < 3; k++) {
+      const m = this.peca(G.disco, neon(k ? cor : '#fff6dc', forca * [1, 0.35, 0.15][k])); m.position.set(...pos); m.scale.setScalar(tam * [1, 1.6, 2.6][k]); m.lookAt(this.cena.userData.cam ? this.cena.userData.cam.position : new THREE.Vector3(0, 0, 1e4));
+    }
   }
   // tela branca (ou de cor) por cima de tudo
   clarao(forca, cor = '#ffffff') { if (forca > this.flash) { this.flash = forca; this.corFlash = cor; } }

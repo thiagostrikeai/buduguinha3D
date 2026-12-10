@@ -102,6 +102,9 @@ export const POSES = {
 };
 // corre2 = corre com braços e pernas trocados (para o ciclo de corrida: mistura('corre', 'corre2', 0.5 + 0.5 * Math.sin(T * 26)))
 POSES.corre2 = Object.fromEntries(Object.entries(POSES.corre).map(([k, v]) => [k.replace(/^Right/, '#').replace(/^Left/, 'Right').replace(/^#/, 'Left'), [v[0], -v[1], -v[2]]]));
+// anda / anda2 = corrida mais suave (caminhada): mistura('anda', 'anda2', 0.5 + 0.5 * Math.sin(T * 7))
+const _esc = (P, k) => Object.fromEntries(Object.entries(P).map(([n, v]) => [n, v.map((x) => x * k)]));
+POSES.anda = _esc(POSES.corre, 0.4); POSES.anda2 = _esc(POSES.corre2, 0.4);
 export function mistura(a, b, k) {
   if (typeof a === 'string') a = POSES[a] || {}; if (typeof b === 'string') b = POSES[b] || {};
   const o = {}, Z = [0, 0, 0];
