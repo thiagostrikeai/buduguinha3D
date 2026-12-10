@@ -1,6 +1,6 @@
 // ator.js: bonecos R15 do Roblox (malhas reais do pacote), cabelos, roupas, rosto vivo ALTIWYRE e poses do AtorLib
 import * as THREE from 'three';
-import { veste } from './roupas.js';
+import { veste, rosto6 } from './roupas.js';
 import { json, geoMalha, cfMat, cor8, montaPecas, material } from './mundo.js';
 
 const R = { corpo: null, extras: null, herois: {}, pack: null, img: {}, base: null, roupas: {} };
@@ -251,7 +251,7 @@ export class Ator {
   }
   async monta() {
     const def = this.def, o = this.opts, H = HEROI[o.base || this.nome] && !o.semHeroi ? HEROI[o.base || this.nome] : null;
-    const pele = cor8(def.partes.Head?.cor || [233, 184, 145]);
+    const pele = o.pele ? new THREE.Color(o.pele) : cor8(def.partes.Head?.cor || [233, 184, 145]);
     const ehPedra = this.nome === 'Estatua' || o.pedra;
     const roupa = def.roupa || {};
     const corCam = new THREE.Color(o.camisa || corRoupa(roupa.camisa, def.partes.UpperTorso ? '#' + cor8(def.partes.UpperTorso.cor).getHexString() : '#888'));
@@ -371,6 +371,10 @@ export class Ator {
   }
   rosto(f, T) {
     if (!this.gRosto) return;
+    if (this.opts.olhos6) { // rosto desenhado: 6 olhos de demônio (roupas.js)
+      const ch = rosto6(this.gRosto, T, this.semente || 0, typeof f === 'string' ? f : '', this.chave);
+      if (ch !== this.chave) { this.chave = ch; this.texRosto.needsUpdate = true; } return;
+    }
     const c = camadas(f, T, this.semente, this.fem);
     const chave = CAM.map(k => c[k] || '').join(',');
     if (chave === this.chave) return; this.chave = chave;

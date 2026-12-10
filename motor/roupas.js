@@ -22,6 +22,16 @@ function estampa(h) {
       g.lineTo(512, y0 + 26); for (let x = 512; x >= 0; x -= 64) { g.lineTo(x - 32, y0 - 8); g.lineTo(x - 64, y0 + 26); }
       g.closePath(); g.fill();
     }
+  } else if (h.padrao === 'trincas') {  // labaredas pretas pontudas subindo da barra (padrão do Rei dos Demônios)
+    g.fillStyle = c2;
+    for (let i = 0; i < 7; i++) {
+      const x = i * 80 - 10 + (i % 2) * 20, topo = 120 + ((i * 53) % 140);
+      g.beginPath(); g.moveTo(x - 46, 512);
+      g.lineTo(x - 30, topo + 150); g.lineTo(x - 44, topo + 120); g.lineTo(x - 8, topo + 40); g.lineTo(x - 14, topo + 90);
+      g.lineTo(x + 6, topo); g.lineTo(x + 16, topo + 80); g.lineTo(x + 30, topo + 50); g.lineTo(x + 26, topo + 150); g.lineTo(x + 48, 512);
+      g.closePath(); g.fill();
+    }
+    for (let i = 0; i < 14; i++) { const x = (i * 97) % 512, y = (i * 61) % 300; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 12, y + 30); g.lineTo(x - 4, y + 26); g.closePath(); g.fill(); }
   } else if (h.padrao === 'chamas') {
     for (let i = 0; i < 9; i++) {
       const x = i * 64 + 10; const grad = g.createLinearGradient(0, 512, 0, 230);
@@ -61,6 +71,13 @@ export function veste(ator, def, o) {
       if (lo) { const [aw, ah, ad] = S(lado + 'LowerArm'); lo.add(caixa([aw + 0.3, ah * 0.85, ad + 0.6], mat, [0, ah * 0.08, 0.18])); }
     }
   }
+  if (o.chifres && P.Head) {   // dois chifres curtos e escuros
+    const [hw, hh] = S('Head'); const mat = new THREE.MeshStandardMaterial({ color: o.chifres === true ? '#1a1218' : o.chifres, roughness: 0.4 });
+    for (const sx of [-1, 1]) {
+      const c = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 10), mat);
+      c.position.set(sx * hw * 0.28, hh / 2 + 0.22, -0.1); c.rotation.set(-0.25, 0, -sx * 0.35); c.castShadow = true; P.Head.add(c);
+    }
+  }
   if (o.faixa && P.LowerTorso) {
     const [w, ht, d] = S('LowerTorso');
     P.LowerTorso.add(caixa([w + 0.06, 0.32, d + 0.06], new THREE.MeshStandardMaterial({ color: o.faixa, roughness: 0.7 }), [0, ht / 2 - 0.12, 0]));
@@ -86,4 +103,40 @@ export function veste(ator, def, o) {
     }
     ator.espada = g;
   }
+}
+
+// rosto do demônio: 6 olhos vermelhos (3 de cada lado), boca com presas, marcas. Pisca e pulsa sozinho.
+// expressão pela ficha do rosto: 'rindo' abre a boca, 'bravo'/'susto' fecham as sobrancelhas, 'medo' arregala.
+export function rosto6(g, T, semente, f, antes) {
+  const pisca = ((T * 1.0 + semente * 0.37) % 3.7) < 0.12;
+  const pulso = Math.round((0.5 + 0.5 * Math.sin(T * 3)) * 4);
+  const ri = /rindo|feliz|risada|ri/.test(f), bravo = /bravo|raiva|susto|grita/.test(f), medo = /medo|choc|assust/.test(f);
+  const chave = ['6olhos', pisca, pulso, ri, bravo, medo].join(',');
+  if (chave === antes) return chave;
+  g.clearRect(0, 0, 512, 512);
+  // marcas escuras na testa e nas bochechas
+  g.strokeStyle = 'rgba(70,10,30,0.85)'; g.lineWidth = 7; g.lineCap = 'round';
+  for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(256 + sx * 30, 40); g.lineTo(256 + sx * 52, 96); g.lineTo(256 + sx * 40, 130); g.stroke();
+    g.beginPath(); g.moveTo(256 + sx * 175, 300); g.lineTo(256 + sx * 150, 340); g.stroke(); }
+  // 6 olhos: pares em cima (pequenos), no meio (grandes) e embaixo (médios)
+  const linhas = [[138, 50, 0.75], [236, 62, 1.0], [330, 46, 0.8]];
+  for (const [y, r0, esc] of linhas) for (const sx of [-1, 1]) {
+    const x = 256 + sx * (y === 236 ? 168 : 138), r = r0 * (medo ? 1.15 : 1);
+    if (pisca) { g.strokeStyle = '#2a0a12'; g.lineWidth = 8; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.stroke(); continue; }
+    g.fillStyle = '#16060a'; g.beginPath(); g.ellipse(x, y, r * 1.25, r * 0.78, 0, 0, Math.PI * 2); g.fill();          // contorno escuro
+    g.fillStyle = `hsl(${4 + pulso},90%,${46 + pulso * 3}%)`; g.beginPath(); g.ellipse(x, y, r, r * 0.62, 0, 0, Math.PI * 2); g.fill();   // íris vermelha brilhando
+    g.fillStyle = '#ffd54a'; g.beginPath(); g.ellipse(x, y, r * 0.42 * esc, r * 0.42, 0, 0, Math.PI * 2); g.fill();     // anel amarelo
+    g.fillStyle = '#0b0204'; g.beginPath(); g.ellipse(x, y, r * 0.13, r * 0.5, 0, 0, Math.PI * 2); g.fill();          // pupila de gato
+    g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.22, r * 0.12, 0, Math.PI * 2); g.fill();
+  }
+  // sobrancelhas
+  g.strokeStyle = '#120a10'; g.lineWidth = 14;
+  for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(256 + sx * 60, bravo ? 96 : 76); g.lineTo(256 + sx * 220, bravo ? 52 : 64); g.stroke(); }
+  // boca
+  g.fillStyle = '#2a0610'; g.strokeStyle = '#120408'; g.lineWidth = 6;
+  if (ri) { g.beginPath(); g.moveTo(186, 410); g.quadraticCurveTo(256, 490, 326, 410); g.closePath(); g.fill(); g.stroke(); }
+  else { g.beginPath(); g.moveTo(196, 424); g.quadraticCurveTo(256, bravo ? 408 : 440, 316, 424); g.stroke(); }
+  g.fillStyle = '#f4f0ea';
+  for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(256 + sx * 38, ri ? 414 : 426); g.lineTo(256 + sx * 28, ri ? 448 : 450); g.lineTo(256 + sx * 20, ri ? 416 : 428); g.closePath(); g.fill(); }
+  return chave;
 }
