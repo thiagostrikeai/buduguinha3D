@@ -90,6 +90,15 @@ export const POSES = {
   soco: { RightShoulder: [90, 0, 0], RightElbow: [0, 0, 0], LeftShoulder: [40, 0, -20], LeftElbow: [100, 0, 0], Waist: [0, -25, 0] },
   poder: { RightShoulder: [90, 0, 0], LeftShoulder: [90, 0, 0], RightElbow: [-5, 0, 0], LeftElbow: [-5, 0, 0], Waist: [-6, 0, 0] },
   chora: { RightShoulder: [130, 0, -30], RightElbow: [120, 0, 0], LeftShoulder: [130, 0, 30], LeftElbow: [120, 0, 0], Neck: [-18, 0, 0] },
+  // espadachim (espada na mão direita, as duas mãos no cabo): guarda -> ergue -> corta
+  guarda: { RightShoulder: [55, 0, -22], RightElbow: [45, 0, 0], LeftShoulder: [55, 0, 22], LeftElbow: [45, 0, 0], RightHip: [-14, 0, 6], LeftHip: [22, 0, -6], RightKnee: [-8, 0, 0], LeftKnee: [-22, 0, 0], Waist: [6, 0, 0] },
+  ergue: { RightShoulder: [168, 0, -14], RightElbow: [24, 0, 0], LeftShoulder: [168, 0, 14], LeftElbow: [24, 0, 0], RightHip: [-14, 0, 6], LeftHip: [26, 0, -6], LeftKnee: [-26, 0, 0], Waist: [-10, 0, 0], Neck: [12, 0, 0] },
+  corta: { RightShoulder: [28, 0, -18], RightElbow: [8, 0, 0], LeftShoulder: [28, 0, 18], LeftElbow: [8, 0, 0], RightHip: [-24, 0, 8], LeftHip: [38, 0, -8], LeftKnee: [-48, 0, 0], Waist: [22, 0, 0], Neck: [-8, 0, 0] },
+  // velocista: agacha, um braço para trás, pronto para disparar
+  largada: { RightShoulder: [-35, 0, 12], RightElbow: [30, 0, 0], LeftShoulder: [60, 0, -10], LeftElbow: [60, 0, 0], RightHip: [-30, 0, 4], LeftHip: [55, 0, -4], RightKnee: [-25, 0, 0], LeftKnee: [-70, 0, 0], Waist: [28, 0, 0], Neck: [-14, 0, 0] },
+  // água: mãos abertas na frente, girando a água
+  agua: { RightShoulder: [80, 0, 30], RightElbow: [40, 0, 0], LeftShoulder: [80, 0, -30], LeftElbow: [40, 0, 0], RightHip: [-8, 0, 8], LeftHip: [8, 0, -8], Waist: [4, 0, 0] },
+  decepcionado: { RightShoulder: [6, 0, 4], LeftShoulder: [6, 0, -4], Waist: [12, 0, 0], Neck: [-22, 0, 0] },
 };
 export function mistura(a, b, k) {
   if (typeof a === 'string') a = POSES[a] || {}; if (typeof b === 'string') b = POSES[b] || {};
@@ -311,10 +320,10 @@ export class Ator {
     const porAnc = {};
     for (const e of def.extras || []) {
       if (e.n === 'Marca' && !o.marca) continue;
+      if ((o.semLuva || o.luva === false) && /Hand/.test(e.anc) && (e.n === 'body_geom' || /^Luz\d/.test(e.n))) continue;   // sem luva de herói
       if (o.semEnfeites && e.anc === 'Head' && e.f !== 'malha') continue;   // tira bolinhas/marcas da cabeça do boneco de base
       if (e.f === 'malha') {
         const parte = this.partes[e.anc]; if (!parte) continue;
-      if ((o.semLuva || o.luva === false) && /Hand/.test(e.anc) && (e.n === 'body_geom' || /^Luz\d/.test(e.n))) continue;
         const malhaConhecida = (e.n === 'body_geom' && /Hand/.test(e.anc)) ? (o.luva || LUVA[this.nome] || 'luvaGalaxia') : e.n === 'Vestido' ? 'vestido' : e.n === 'Coroa' ? 'coroa' : (/^Cabelo/.test(e.n) && (o.cabelo || CABELO_MALHA[o.base || this.nome])) || null;
         if (malhaConhecida && R.extras[malhaConhecida]) {
           const X = R.extras[malhaConhecida]; let mat;

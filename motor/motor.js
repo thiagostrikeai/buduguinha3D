@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha } from './mundo.js';
 import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
 import { Efeitos } from './fx.js';
+import { montaVisual } from './visual.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -44,8 +45,11 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   cena.fog = new THREE.Fog(0xcfe6ff, 220, 1400);
   const comp = new EffectComposer(gl); comp.setPixelRatio(1); comp.setSize(largura, altura);
   comp.addPass(new RenderPass(cena, cam));
+  const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
+  if (VIS) comp.addPass(VIS.dof);
   const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
   comp.addPass(new OutputPass());
+  if (VIS) comp.addPass(VIS.grade);
   const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d');
   const fx = new Efeitos(cena); const UI = largura / 1080;
 
@@ -229,6 +233,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sd);
     ceu.material.uniforms.corSol.value.set(dia ? '#fff2c0' : '#c8d4ff'); ceu.position.copy(cam.position);
     cena.fog.color.copy(cor8(horiz));
+    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
     comp.render();
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
     g2.drawImage(gl.domElement, 0, 0);

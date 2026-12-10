@@ -5,6 +5,7 @@ Narração + efeitos. **Sem música**, a não ser que o Thiago peça.
 ## Voz
 - Voz final do Thiago (Adam, FishStudio, ou ElevenLabs se ele mandar): **não mude velocidade nem tom**.
 - `python scripts/alinha.py roteiro.txt <pasta> a1.mp3 a2.mp3 ...` (na ordem do texto) → `narracao.wav` + `tempos.json`. Precisa de `faster-whisper` e `imageio-ffmpeg` (o `.venv` do roblox-tools já tem).
+- Sem Whisper (modelo não baixa, rede bloqueada): `python scripts/alinha_pausas.py roteiro.txt narracao.wav <pasta>` estima o `tempos.json` pelas pausas do áudio (erro de 0,1-0,3 s por palavra).
 - Trocou a voz? Como os planos usam `q(fala, "palavra")`, basta rodar o `alinha.py` de novo e regravar: os cortes acompanham.
 
 ## partitura.json

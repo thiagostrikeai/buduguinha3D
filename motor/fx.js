@@ -4,7 +4,12 @@ import * as THREE from 'three';
 const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const mats = {};
 const neon = (cor, op = 1) => { op = Math.max(0, Math.min(1, Math.round(op * 20) / 20)); const k = cor + op; return mats[k] || (mats[k] = new THREE.MeshBasicMaterial({ color: new THREE.Color(cor).multiplyScalar(1.8), transparent: true, opacity: op, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending })); };
-const G = { bola: new THREE.SphereGeometry(1, 20, 14), cone: new THREE.ConeGeometry(1, 1, 10), anel: new THREE.TorusGeometry(1, 0.06, 10, 64), caixa: new THREE.BoxGeometry(1, 1, 1), disco: new THREE.CircleGeometry(1, 48) };
+const agua = (cor, op = 1) => { op = Math.max(0, Math.min(1, Math.round(op * 20) / 20)); const k = 'agua' + cor + op; return mats[k] || (mats[k] = new THREE.MeshStandardMaterial({ color: cor, emissive: new THREE.Color(cor).multiplyScalar(0.35), roughness: 0.05, metalness: 0.2, transparent: true, opacity: op, depthWrite: false })); };
+const sai = (u) => { u = Math.max(0, Math.min(1, u)); return 1 - (1 - u) * (1 - u) * (1 - u); };
+const G = { bola: new THREE.SphereGeometry(1, 20, 14), cone: new THREE.ConeGeometry(1, 1, 10), anel: new THREE.TorusGeometry(1, 0.06, 10, 64), caixa: new THREE.BoxGeometry(1, 1, 1), disco: new THREE.CircleGeometry(1, 48),
+  arco: new THREE.TorusGeometry(1, 0.09, 8, 48, Math.PI * 1.1),            // lua crescente (fogo, água)
+  anelGrosso: new THREE.TorusGeometry(1, 0.22, 12, 48),                     // borda da piscina, boia
+  meiaRocha: (() => { const g = new THREE.IcosahedronGeometry(1, 1); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { P.setX(i, Math.max(0, P.getX(i)) + 0.02); P.setY(i, Math.max(-0.2, P.getY(i))); } g.computeVertexNormals(); return g; })() };
 
 export class Efeitos {
   constructor(cena) { this.cena = cena; this.pool = []; this.usados = 0; this.flash = 0; this.corFlash = '#ffffff'; }
@@ -81,6 +86,115 @@ export class Efeitos {
       const m = this.peca(G.anel, neon(k % 2 ? cor : '#40c0ff', 0.7)); m.position.set(...pos); m.rotation.set(0, olhaY, T * (1 + k * 0.4) * (k % 2 ? 1 : -1)); m.scale.setScalar(raio * (1 - k * 0.13));
     }
     const d = this.peca(G.disco, neon('#200040', 0.8)); d.position.set(...pos); d.rotation.set(0, olhaY, 0); d.scale.setScalar(raio * 0.9); d.material.side = THREE.DoubleSide;
+  }
+  // ---------- poderes (cena do Kagura) ----------
+  // corte de fogo: lua crescente de fogo que sai da espada e sobe até o céu. dir = ângulo (rad) para onde o golpe vai.
+  corteFogo(origem, dir, u, { alcance = 70, cor = '#ff5a10' } = {}) {
+    const o = new THREE.Vector3(...origem), f = new THREE.Vector3(-Math.sin(dir), 0, -Math.cos(dir));
+    const sobe = new THREE.Vector3(0, 1, 0), lado = new THREE.Vector3().crossVectors(sobe, f).normalize();
+    // a lua de fogo viaja para frente e para cima, crescendo
+    const k = sai(u), c = o.clone().addScaledVector(f, 4 + k * alcance * 0.55).addScaledVector(sobe, 1 + k * alcance * 0.85);
+    for (let cam = 0; cam < 4; cam++) {
+      const m = this.peca(G.arco, neon(['#fff4d0', '#ffd040', '#ff8a20', cor][cam], Math.max(0, 1 - u * 0.9) * (cam ? 0.55 : 0.8)));
+      m.position.copy(c); const r = (2.5 + k * 16) * (1 + cam * 0.12);
+      m.scale.set(r, r, r * (0.6 + cam * 0.5));
+      m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(lado, sobe.clone().multiplyScalar(-1).addScaledVector(f, 0.6).normalize(), f));
+    }
+    // chamas soltas atrás da lua
+    for (let i = 0; i < 46; i++) {
+      const v = hash(i) * k; const p = o.clone().addScaledVector(f, 4 + v * alcance * 0.55).addScaledVector(sobe, 1 + v * alcance * 0.85)
+        .addScaledVector(lado, (hash(i + 7) - 0.5) * (4 + v * 26));
+      const m = this.peca(G.cone, neon(i % 3 ? cor : '#ffd040', Math.max(0, (1 - u) * (1 - (k - v)) * 0.6)));
+      m.position.copy(p); const s = 0.6 + hash(i + 3) * 1.8 * (1 + v * 3); m.scale.set(s * 0.5, s * 1.6, s * 0.5);
+    }
+    if (u < 0.25) this.clarao(0.18 * (1 - u / 0.25), '#ffb060');
+  }
+  // coluna de fogo que sobe até o céu (céu em chamas)
+  ceuFogo(pos, T, { alt = 90, larg = 10, forca = 1, cor = '#ff4a08' } = {}) {
+    const p = new THREE.Vector3(...pos);
+    for (let i = 0; i < 70; i++) {
+      const v = (T * (0.35 + hash(i) * 0.3) + hash(i + 11)) % 1;
+      const m = this.peca(G.cone, neon(i % 4 ? cor : '#ffc030', forca * (1 - v) * 0.9));
+      const a = hash(i + 5) * 6.28, r = larg * (0.2 + hash(i + 9) * 0.8) * (0.6 + v);
+      m.position.set(p.x + Math.cos(a) * r, p.y + v * alt, p.z + Math.sin(a) * r);
+      const s = (2 + hash(i + 2) * 4) * (1 - v * 0.5); m.scale.set(s * 0.6, s * 2, s * 0.6);
+    }
+    for (let i = 0; i < 40; i++) {   // brasas
+      const v = (T * (0.2 + hash(i + 70) * 0.25) + hash(i + 90)) % 1;
+      const m = this.peca(G.bola, neon('#ffb040', forca * (1 - v)));
+      m.position.set(p.x + (hash(i + 30) - 0.5) * larg * 4, p.y + v * alt * 1.2, p.z + (hash(i + 50) - 0.5) * larg * 4); m.scale.setScalar(0.18 + hash(i) * 0.25);
+    }
+  }
+  // faíscas de raio pulando em volta do corpo
+  faiscas(ator, T, { cor = '#ffd23a', n = 7, raio = 1.6 } = {}) {
+    const c = ator.ponto('UpperTorso'), h = ator.altura(); const sem = Math.floor(T * 18);
+    for (let i = 0; i < n; i++) {
+      if (hash(sem * 13 + i) < 0.35) continue;
+      const a = hash(sem * 7 + i) * 6.28, y = (hash(sem * 3 + i) - 0.5) * h * 0.9;
+      const de = [c.x + Math.cos(a) * raio * 0.4, c.y + y, c.z + Math.sin(a) * raio * 0.4];
+      const ate = [c.x + Math.cos(a + 0.8) * raio, c.y + y + (hash(i + sem) - 0.5) * 2, c.z + Math.sin(a + 0.8) * raio];
+      this.raio(de, ate, T + i, { cor: i % 2 ? cor : '#fff6c0', grosso: 0.05 });
+    }
+  }
+  // rastro de raio: a pessoa vira um risco de luz que corre de A até B (cabeça do raio em u)
+  rastroRaio(de, ate, u, T, { cor = '#ffcf30', grosso = 0.35, cauda = 0.55 } = {}) {
+    const a = new THREE.Vector3(...de), b = new THREE.Vector3(...ate); const cab = Math.min(1, u * 1.4), rab = Math.max(0, cab - cauda);
+    if (cab <= rab) return; const n = 16; const sem = Math.floor(T * 24); let p0 = a.clone().lerp(b, rab);
+    for (let i = 1; i <= n; i++) {
+      const t = rab + (cab - rab) * i / n; const p1 = a.clone().lerp(b, t);
+      if (i < n) { p1.y += (hash(sem * 5 + i) - 0.5) * 1.1; p1.x += (hash(sem * 9 + i) - 0.5) * 0.9; }
+      const d = p1.clone().sub(p0), L = d.length(); const vida = i / n;
+      for (const [cc, gg, op] of [['#ffffff', grosso * 0.35, 1], [cor, grosso, 0.8], ['#ff8a10', grosso * 2.4, 0.35]]) {
+        const m = this.peca(G.caixa, neon(cc, op * vida)); m.position.copy(p0).addScaledVector(d, 0.5);
+        m.scale.set(gg, L, gg); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      }
+      p0 = p1;
+    }
+    const h = this.peca(G.bola, neon('#ffffff', 1)); h.position.copy(a.clone().lerp(b, cab)); h.scale.setScalar(grosso * 2.2);
+    for (let i = 0; i < 10; i++) {   // faíscas que ficam pelo caminho
+      const t = rab + (cab - rab) * hash(i + sem); const p = a.clone().lerp(b, t);
+      this.raio([p.x, p.y, p.z], [p.x + (hash(i + 3) - 0.5) * 3, p.y + (hash(i + 4) - 0.3) * 2.5, p.z + (hash(i + 6) - 0.5) * 3], T + i, { cor, grosso: 0.05 });
+    }
+  }
+  // água girando em fitas em volta de um ponto (respiração da água)
+  aguaGira(pos, T, { raio = 2.2, forca = 1, cor = '#3aa8ff' } = {}) {
+    const p = new THREE.Vector3(...pos);
+    for (let k = 0; k < 5; k++) {
+      const m = this.peca(G.arco, agua(k % 2 ? cor : '#bfeaff', forca * 0.7));
+      m.position.copy(p); const r = raio * (0.75 + k * 0.12); m.scale.set(r, r, r * 1.6);
+      m.rotation.set(0.9 + k * 0.35 + Math.sin(T + k) * 0.2, T * (2.2 + k * 0.5) * (k % 2 ? 1 : -1), 0.4 * k);
+    }
+    for (let i = 0; i < 26; i++) {   // gotas
+      const a = T * (2 + hash(i) * 2) + hash(i + 1) * 6.28, y = Math.sin(T * 3 + i) * raio * 0.5;
+      const m = this.peca(G.bola, agua('#e8f8ff', forca * 0.85)); m.position.set(p.x + Math.cos(a) * raio * 1.15, p.y + y, p.z + Math.sin(a) * raio * 1.15); m.scale.setScalar(0.07 + hash(i + 4) * 0.08);
+    }
+  }
+  // rocha (montanha) que racha no meio e as metades se afastam. u: 0 inteira -> 1 aberta
+  rocha(pos, u, { tam = 14, cor = '#8a8780', dir = 0 } = {}) {
+    const p = new THREE.Vector3(...pos); const abre = Math.max(0, (u - 0.25) / 0.75); const k = sai(abre);
+    const mat = mats['rocha' + cor] || (mats['rocha' + cor] = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.95, flatShading: true }));
+    for (const lado of [-1, 1]) {
+      const m = this.peca(G.meiaRocha, mat); m.position.copy(p); m.position.x += lado * k * tam * 0.35 * Math.cos(dir); m.position.z -= lado * k * tam * 0.35 * Math.sin(dir); m.position.y -= k * 0.8;
+      m.scale.set(tam * 0.5, tam * 0.75, tam * 0.5); m.rotation.set(0, dir + (lado < 0 ? Math.PI : 0), lado * k * 0.12); m.renderOrder = 0;
+    }
+    if (u > 0.1 && u < 0.55) {   // risco de luz na rachadura
+      const m = this.peca(G.caixa, neon('#ffcf80', 1 - Math.abs(u - 0.3) * 4)); m.position.copy(p); m.position.y += tam * 0.3; m.scale.set(0.25 + abre * 2, tam * 1.4, 0.25); m.rotation.y = dir;
+    }
+    if (abre > 0) this.estouro([p.x, p.y + 1, p.z], Math.min(1, abre * 1.2), { cor: '#c8b8a0', tam: tam * 0.35 });
+  }
+  // piscininha infantil (borda listrada + água)
+  piscina(pos, { raio = 3 } = {}) {
+    const p = new THREE.Vector3(...pos);
+    const ma = mats.piscinaAgua || (mats.piscinaAgua = new THREE.MeshStandardMaterial({ color: '#4fc8f0', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.85 }));
+    const mb = mats.piscinaBorda || (mats.piscinaBorda = new THREE.MeshStandardMaterial({ color: '#2e86e8', roughness: 0.5 }));
+    const mc = mats.piscinaBorda2 || (mats.piscinaBorda2 = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5 }));
+    for (let k = 0; k < 3; k++) { const m = this.peca(G.anelGrosso, k === 1 ? mc : mb); m.position.set(p.x, p.y + 0.35 + k * 0.55, p.z); m.rotation.x = Math.PI / 2; m.scale.setScalar(raio); m.renderOrder = 0; }
+    const w = this.peca(G.disco, ma); w.position.set(p.x, p.y + 1.15, p.z); w.rotation.x = -Math.PI / 2; w.scale.setScalar(raio * 0.95); w.renderOrder = 0;
+  }
+  // boia de braço (laranja) presa na parte de cima do braço
+  boias(ator) {
+    const mb = mats.boia || (mats.boia = new THREE.MeshStandardMaterial({ color: '#ff8a1a', roughness: 0.35 }));
+    for (const lado of ['Left', 'Right']) { const c = ator.ponto(lado + 'UpperArm'); const m = this.peca(G.anelGrosso, mb); m.position.copy(c); m.rotation.x = Math.PI / 2; m.scale.setScalar(0.42); m.renderOrder = 0; }
   }
   // tela branca (ou de cor) por cima de tudo
   clarao(forca, cor = '#ffffff') { if (forca > this.flash) { this.flash = forca; this.corFlash = cor; } }

@@ -70,7 +70,9 @@ export default async function (C) {
 | `C.povo(modo, { centro: [x, z], raio, n, buraco, olhaPara, y, semente })` | multidão: `mudo festa susto foge aplaude` |
 
 ## Efeitos (`fx`)
-`fx.fogo(pos, T, {tam})`, `fx.jato(de, ate, u, {cor, tam})`, `fx.raio(de, ate, T)`, `fx.anel(pos, u, {raio, cor, deitado})`, `fx.estouro(pos, u, {tam, cor})`, `fx.aura(ator, T, {cor, forca})`, `fx.estrelas(pos, T, {raio, n, cor})`, `fx.portal(pos, T, {raio, cor, olhaY})`, `fx.clarao(força 0-1, cor)`. Posições são arrays `[x, y, z]` (use `ator.ponto('LeftHand').toArray()`).
+`fx.fogo(pos, T, {tam})`, `fx.jato(de, ate, u, {cor, tam})`, `fx.raio(de, ate, T)`, `fx.anel(pos, u, {raio, cor, deitado})`, `fx.estouro(pos, u, {tam, cor})`, `fx.aura(ator, T, {cor, forca})`, `fx.estrelas(pos, T, {raio, n, cor})`, `fx.portal(pos, T, {raio, cor, olhaY})`, `fx.clarao(força 0-1, cor)`.
+Poderes (Kagura): `fx.corteFogo(origem, dir, u, {alcance})` lua de fogo que sai da espada e sobe; `fx.ceuFogo(pos, T, {alt, larg, forca})` céu em chamas; `fx.faiscas(ator, T, {n, raio})`; `fx.rastroRaio(de, ate, u, T, {grosso})` a pessoa vira um risco de luz; `fx.aguaGira(pos, T, {raio, forca})` fitas de água translúcidas; `fx.rocha(pos, u, {tam, dir})` montanha que racha ao meio; `fx.piscina(pos, {raio})` e `fx.boias(ator)`.
+Poses novas: `guarda`, `ergue`, `corta` (espada nas duas mãos: use `espada: 'mao'`), `largada`, `agua`, `decepcionado`. Posições são arrays `[x, y, z]` (use `ator.ponto('LeftHand').toArray()`).
 
 ## Texto na tela
 - Legenda automática a partir do `tempos.json` (1 ou 2 palavras, branca com contorno, a 70 % da altura).
@@ -83,3 +85,7 @@ export default async function (C) {
 - Folha: `node grava.mjs <pasta> --folha cortes --escala 0.5` (1º quadro de cada plano) ou `--folha 1.2,3.4,5`.
 - Trecho: `node grava.mjs <pasta> --de 40 --ate 60`.
 - Erro na cena aparece em vermelho na prévia e no terminal (`ERRO: ...`), com a linha.
+
+## Visual estilo RTX (visual.js)
+Ligado por padrão: desfoco do fundo pela profundidade (foco no alvo da câmera), bloom, ACES, correção de cor (contraste, saturação, sombras frias/luzes quentes), vinheta e grão. Ajuste em projeto.json: `"visual": { "desfoco": 1, "bloom": 0.9, "exposicao": 0.8, "contraste": 1.14, "saturacao": 1.22, "vinheta": 0.35 }` ou `"visual": false` para desligar.
+Efeito de luz (fogo, raio) usa material que soma luz e brilha no bloom; água usa material translúcido (não soma luz) para não estourar a tela.
