@@ -1,5 +1,6 @@
 // ator.js: bonecos R15 do Roblox (malhas reais do pacote), cabelos, roupas, rosto vivo ALTIWYRE e poses do AtorLib
 import * as THREE from 'three';
+import { veste } from './roupas.js';
 import { json, geoMalha, cfMat, cor8, montaPecas, material } from './mundo.js';
 
 const R = { corpo: null, extras: null, herois: {}, pack: null, img: {}, base: null, roupas: {} };
@@ -297,7 +298,7 @@ export class Ator {
         const tex = /Torso|Arm/.test(n) ? texRoupa(roupa.camisa) : /Leg|Foot/.test(n) ? texRoupa(roupa.calca) : null;
         mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : corDe(n), map: tex, roughness: ehPedra ? 0.95 : 0.62 }));
         mesh.scale.set(p.s[0] / sz.x, p.s[1] / sz.y, p.s[2] / sz.z);
-        if (n === 'UpperTorso' && ROUPA[roupa.camisa]?.estampa && !tex) obj.add(estampa(ROUPA[roupa.camisa].estampa, p.s));
+        if (n === 'UpperTorso' && ROUPA[roupa.camisa]?.estampa && !tex && !o.haori && !o.camisa && !o.semEstampa) obj.add(estampa(ROUPA[roupa.camisa].estampa, p.s));
       }
       if (mesh) { mesh.castShadow = true; mesh.receiveShadow = true; obj.add(mesh); }
     }
@@ -307,6 +308,7 @@ export class Ator {
       if (e.n === 'Marca' && !o.marca) continue;
       if (e.f === 'malha') {
         const parte = this.partes[e.anc]; if (!parte) continue;
+      if ((o.semLuva || o.luva === false) && /Hand/.test(e.anc) && (e.n === 'body_geom' || /^Luz\d/.test(e.n))) continue;
         const malhaConhecida = (e.n === 'body_geom' && /Hand/.test(e.anc)) ? (o.luva || LUVA[this.nome] || 'luvaGalaxia') : e.n === 'Vestido' ? 'vestido' : e.n === 'Coroa' ? 'coroa' : (/^Cabelo/.test(e.n) && (o.cabelo || CABELO_MALHA[o.base || this.nome])) || null;
         if (malhaConhecida && R.extras[malhaConhecida]) {
           const X = R.extras[malhaConhecida]; let mat;
@@ -340,6 +342,7 @@ export class Ator {
       (porAnc[e.anc] = porAnc[e.anc] || []).push(e);
     }
     for (const a in porAnc) if (this.partes[a]) this.partes[a].add(montaPecas(porAnc[a]));
+    veste(this, def, o);   // haori, faixa, polainas, espada (roupas.js)
     // pré-calcula a ordem das juntas a partir da raiz
     const filhos = {}; for (const j of def.juntas) (filhos[j.a] = filhos[j.a] || []).push(j);
     this.ordem = []; const fila = ['HumanoidRootPart'];

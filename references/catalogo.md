@@ -78,3 +78,5 @@ luvaGalaxia, luvaVelha, cabeloSaiyan, luvaFogo, luvaAgua, luvaRaio, luvaTerra, C
 ## Sons (`assets/sons`, use o nome sem .mp3 na partitura.json)
 
 apito, bass, boing, cellow, choir, correct, crowdahh, crowdooh, ding, dun, e_agua, e_batidas, e_bebe_soco, e_boom, e_buzina, e_cavalo, e_coracao, e_espada, e_festa, e_fosforo, e_gasp, e_glitch, e_grilos, e_grito, e_nenem, e_palmas, e_passos, e_rangido, e_relogio, e_riso, e_risos, e_sopro, e_tapete, e_trote, e_trovao, e_vaia, evil, evil2, gasp1, gasp2, gasp_f, gasp_multi, impact, kids, lv_agua, lv_carga, lv_explode, lv_fogo, lv_gelo, lv_magia, lv_palma, lv_para, lv_raio, lv_sino, lv_tec, lv_terra, lv_toque, lv_voo, m_flow, m_fofa, m_mist, m_piano, m_piano2, m_pizz, m_soft, m_susp, m_susphh, m_triunfo, mouthpop, notif, ooh, pop, pop1, pop2, quack, rei_ri, riser, scratch, scream, stab, stab2, star, sub, tcharam, trombone, what, whoosh1, whoosh2, wow, yay
+
+- **vila_feudal** (gerado, não veio de place): vila do Japão feudal com pagode, torii, casas de 2 andares, lanternas de pedra e de papel, pinheiros, cerejeiras, muro e montanhas-pilar. Coordenadas em `references/direcao.md`.
