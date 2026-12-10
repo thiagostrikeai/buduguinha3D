@@ -1,5 +1,5 @@
 // roupas.js: roupas de espadachim do Japão feudal por cima do corpo R15.
-// Opções do ator (use junto com semLuva: true para tirar a luva de herói): { haori: { cor, cor2, padrao: 'ondas' | 'raio' | 'liso' | 'chamas' }, faixa: '#eee', espada: 'cintura' | 'mao' | { onde, cor }, polainas: '#eee' }
+// Opções do ator (use junto com semLuva: true para tirar a luva de herói): { hakama: '#141418', haori: { cor, cor2, comprido: true, padrao: 'ondas' | 'raio' | 'liso' | 'chamas' }, faixa: '#eee', espada: 'cintura' | 'mao' | { onde, cor }, polainas: '#eee' }
 import * as THREE from 'three';
 
 const cache = {};
@@ -55,15 +55,15 @@ export function veste(ator, def, o) {
     const tex = h.padrao && h.padrao !== 'liso' ? estampa(h) : null;
     const mat = new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : (h.cor || '#1d3f6e'), map: tex, roughness: 0.78 });
     const forro = new THREE.MeshStandardMaterial({ color: h.forro || '#f0ece2', roughness: 0.8 });
-    const [w, ht, d] = S('UpperTorso'); const desce = 1.55, e = 0.07;
+    const [w, ht, d] = S('UpperTorso'); const desce = h.comprido ? 2.6 : 1.55, e = 0.07, folga = o.hakama ? 0.3 : 0;
     const H = ht + desce, yc = ht / 2 - H / 2;
     const T = P.UpperTorso;
-    T.add(caixa([w + 0.16, H, e], mat, [0, yc, d / 2 + 0.06]));                    // costas
+    T.add(caixa([w + 0.16 + folga, H, e], mat, [0, yc, d / 2 + 0.06 + folga / 2]));                    // costas
     for (const sx of [-1, 1]) {
-      T.add(caixa([e, H, d + 0.12], mat, [sx * (w / 2 + 0.06), yc, 0]));           // lados
+      T.add(caixa([e, H, d + 0.12 + folga], mat, [sx * (w / 2 + 0.06 + folga / 2), yc, 0]));           // lados
       const lf = w * 0.3;                                                         // abas da frente, abertas no meio
-      T.add(caixa([lf, H, e], mat, [sx * (w / 2 - lf / 2 + 0.06), yc, -d / 2 - 0.06]));
-      T.add(caixa([0.09, H, e * 1.2], forro, [sx * (w / 2 - lf + 0.1), yc, -d / 2 - 0.07]));   // barra clara da gola
+      T.add(caixa([lf, H, e], mat, [sx * (w / 2 - lf / 2 + 0.06 + folga / 2), yc, -d / 2 - 0.06 - folga / 2]));
+      T.add(caixa([0.09, H, e * 1.2], forro, [sx * (w / 2 - lf + 0.1 + folga / 2), yc, -d / 2 - 0.07 - folga / 2]));   // barra clara da gola
     }
     for (const lado of ['Left', 'Right']) {                                       // mangas largas
       const up = P[lado + 'UpperArm'], lo = P[lado + 'LowerArm'];
@@ -81,6 +81,12 @@ export function veste(ator, def, o) {
   if (o.faixa && P.LowerTorso) {
     const [w, ht, d] = S('LowerTorso');
     P.LowerTorso.add(caixa([w + 0.06, 0.32, d + 0.06], new THREE.MeshStandardMaterial({ color: o.faixa, roughness: 0.7 }), [0, ht / 2 - 0.12, 0]));
+  }
+  if (o.hakama && P.LowerTorso) {   // calça-saia larga do samurai (presa na cintura, vai até o tornozelo)
+    const cor = o.hakama === true ? '#141418' : o.hakama; const mat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.85 });
+    const [w, ht, d] = S('LowerTorso'); const perna = S('LeftUpperLeg')[1] + S('LeftLowerLeg')[1] + 0.15; const H = ht / 2 + perna;
+    P.LowerTorso.add(caixa([w + 0.12, H, d + 0.3], mat, [0, ht / 2 - H / 2, 0]));
+    for (let k = -2; k <= 2; k++) P.LowerTorso.add(caixa([0.06, H * 0.9, 0.04], new THREE.MeshStandardMaterial({ color: new THREE.Color(cor).multiplyScalar(0.6), roughness: 0.9 }), [k * (w + 0.12) / 5.5, ht / 2 - H / 2 - H * 0.03, -(d + 0.3) / 2 - 0.02]));   // pregas
   }
   if (o.polainas) {
     for (const lado of ['Left', 'Right']) {
