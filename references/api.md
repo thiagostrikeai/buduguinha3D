@@ -91,3 +91,4 @@ Ligado por padrão: desfoco do fundo pela profundidade (foco no alvo da câmera)
 Efeito de luz (fogo, raio) usa material que soma luz e brilha no bloom; água usa material translúcido (não soma luz) para não estourar a tela.
 
 - `projeto.json` `"afasta": 1.35` afasta a câmera em todos os `C.enquadra` (mais cenário em volta). Personagem deitado de costas: pés `{ x, z, y: piso + 0.45, ang, inclina: -1.5 }` com pose `caido`. `fx.corteFogo(..., { sobe: 0.05, paleta: 'agua' | 'sangue' })` corte reto e de outra cor; `fx.sol(pos, { cor, nucleo })` serve de lua vermelha. Povo novo: `C.povo('ri', ...)` gargalhando e apontando. Efeitos da cena 3: `fx.lousa`, `fx.ringue`, `fx.balcao(pos, yaw, { cortado })`, `fx.nuvemChuva`.
+- `fx.placa(pos, yaw, 'TEXTO\nEM LINHAS', { larg, alt, balanca })` placa de madeira pendurada com texto.

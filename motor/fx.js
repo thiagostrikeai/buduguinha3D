@@ -26,7 +26,7 @@ export class Efeitos {
     const p = new THREE.Vector3(...pos);
     for (let i = 0; i < n; i++) {
       const v = (T * (1.3 + hash(i) * 0.8) + hash(i + 9)) % 1;
-      const m = this.peca(G.cone, neon(paleta === 'agua' ? (i % 3 ? '#4ab8ff' : '#dff4ff') : paleta === 'sangue' ? (i % 3 ? '#c0102a' : '#ff4040') : (i % 3 ? cor : '#ffd040'), 1 - v));
+      const m = this.peca(G.cone, neon(i % 3 ? cor : '#ffd040', 1 - v));
       const a = hash(i + 3) * 6.28, r = (0.15 + hash(i + 5) * 0.35) * tam * (1 - v);
       m.position.set(p.x + Math.cos(a) * r, p.y + v * 2.2 * tam, p.z + Math.sin(a) * r);
       const s = (0.5 - v * 0.4) * tam; m.scale.set(s * 0.6, s * 1.4, s * 0.6);
@@ -259,6 +259,24 @@ export class Efeitos {
     this._caixa(mad, p, yaw, -2.6, 2.4, 0, 0.25, 4.8, 0.25); this._caixa(mad, p, yaw, 2.6, 2.4, 0, 0.25, 4.8, 0.25);
     this._caixa(mad, p, yaw, 0, 3.4, 0.02, 5.4, 3.4, 0.2);
     this._caixa(mats[k], p, yaw, 0, 3.4, 0.14, 5.0, 3.0, 0.04);
+  }
+  // placa de madeira pendurada com texto (a placa da padaria)
+  placa(pos, yaw = 0, texto = 'PADARIA', { larg = 6, alt = 2.4, balanca = 0 } = {}) {
+    const p = new THREE.Vector3(...pos); const k = 'placa' + texto + larg + alt;
+    if (!mats[k]) {
+      const W = 768, H = Math.round(768 * alt / larg); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#a8743e'); gr.addColorStop(1, '#7a4e26'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(60,30,10,0.35)'; g.lineWidth = 3; for (let y = 18; y < H; y += 26) { g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W / 3, y + 6, W * 2 / 3, y - 6, W, y); g.stroke(); }
+      g.strokeStyle = '#4a2a12'; g.lineWidth = 14; g.strokeRect(7, 7, W - 14, H - 14);
+      const linhas = texto.split('\n'); let fs = Math.min(110, (H - 40) / linhas.length * 0.82);
+      g.font = `${fs}px "Luckiest Guy", sans-serif`; while (Math.max(...linhas.map((l) => g.measureText(l).width)) > W - 60 && fs > 20) { fs -= 4; g.font = `${fs}px "Luckiest Guy", sans-serif`; }
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3d8'; g.strokeStyle = '#3a1e08'; g.lineWidth = fs * 0.16;
+      linhas.forEach((l, i) => { const y = H / 2 + (i - (linhas.length - 1) / 2) * fs * 1.05; g.strokeText(l, W / 2, y); g.fillText(l, W / 2, y); });
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; mats[k] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
+    }
+    const corda = this._solido('#d8c8a0');
+    const o = this._caixa(mats[k], p, yaw, 0, 0, 0, larg, alt, 0.18); o.rotation.set(0, yaw, balanca);
+    for (const sx of [-1, 1]) this._caixa(corda, p, yaw, sx * larg * 0.38, alt / 2 + 0.6, 0, 0.06, 1.2, 0.06);
   }
   // ringue da prova: postes de madeira e cordas
   ringue(pos, { raio = 9 } = {}) {
