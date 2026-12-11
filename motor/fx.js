@@ -89,11 +89,11 @@ export class Efeitos {
   }
   // ---------- poderes (cena do Kagura) ----------
   // corte de fogo: lua crescente de fogo que sai da espada e sobe até o céu. dir = ângulo (rad) para onde o golpe vai.
-  corteFogo(origem, dir, u, { alcance = 70, cor = '#ff5a10' } = {}) {
-    const o = new THREE.Vector3(...origem), f = new THREE.Vector3(-Math.sin(dir), 0, -Math.cos(dir));
+  corteFogo(origem, dir, u, { alcance = 70, cor = '#ff5a10' } = {}) {   // opção sobe (0-1): quanto o corte sobe para o céu (0.85 padrão; 0.05 = corte reto)
+    const o = new THREE.Vector3(...origem), f = new THREE.Vector3(-Math.sin(dir), 0, -Math.cos(dir)), subir = arguments[3]?.sobe ?? 0.85;
     const sobe = new THREE.Vector3(0, 1, 0), lado = new THREE.Vector3().crossVectors(sobe, f).normalize();
     // a lua de fogo viaja para frente e para cima, crescendo
-    const k = sai(u), c = o.clone().addScaledVector(f, 4 + k * alcance * 0.55).addScaledVector(sobe, 1 + k * alcance * 0.85);
+    const k = sai(u), c = o.clone().addScaledVector(f, 4 + k * alcance * 0.55).addScaledVector(sobe, 1 + k * alcance * subir);
     for (let cam = 0; cam < 4; cam++) {
       const m = this.peca(G.arco, neon(['#fff4d0', '#ffd040', '#ff8a20', cor][cam], Math.max(0, 1 - u * 0.9) * (cam ? 0.55 : 0.8)));
       m.position.copy(c); const r = (2.5 + k * 16) * (1 + cam * 0.12);
@@ -102,7 +102,7 @@ export class Efeitos {
     }
     // chamas soltas atrás da lua
     for (let i = 0; i < 46; i++) {
-      const v = hash(i) * k; const p = o.clone().addScaledVector(f, 4 + v * alcance * 0.55).addScaledVector(sobe, 1 + v * alcance * 0.85)
+      const v = hash(i) * k; const p = o.clone().addScaledVector(f, 4 + v * alcance * 0.55).addScaledVector(sobe, 1 + v * alcance * subir)
         .addScaledVector(lado, (hash(i + 7) - 0.5) * (4 + v * 26));
       const m = this.peca(G.cone, neon(i % 3 ? cor : '#ffd040', Math.max(0, (1 - u) * (1 - (k - v)) * 0.6)));
       m.position.copy(p); const s = 0.6 + hash(i + 3) * 1.8 * (1 + v * 3); m.scale.set(s * 0.5, s * 1.6, s * 0.5);
@@ -237,6 +237,57 @@ export class Efeitos {
     };
     add(ms, 0.8, 0.14, 2.0, 0, 0.07, 0);
     add(mt, 0.08, 0.08, 0.75, -0.2, 0.28, -0.25, 0.5, 0.35); add(mt, 0.08, 0.08, 0.75, 0.2, 0.28, -0.25, -0.5, 0.35);
+  }
+  // ---------- cena 3: escola, prova, padaria ----------
+  _solido(cor, extra = {}) { const k = 'sol' + cor + JSON.stringify(extra); return mats[k] || (mats[k] = new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: 0.8 }, extra))); }
+  _caixa(m, p, yaw, x, y, z, sx, sy, sz) {
+    const c = Math.cos(yaw), s = Math.sin(yaw); const o = this.peca(G.caixa, m);
+    o.position.set(p.x + x * c + z * s, p.y + y, p.z - x * s + z * c); o.rotation.set(0, yaw, 0); o.scale.set(sx, sy, sz); o.renderOrder = 0; o.castShadow = true; o.receiveShadow = true; return o;
+  }
+  // lousa verde num cavalete, com texto de giz
+  lousa(pos, yaw = 0, texto = 'RESPIRAÇÃO\n1ª AULA') {
+    const p = new THREE.Vector3(...pos); const mad = this._solido('#6b4a2e');
+    const k = 'lousa' + texto;
+    if (!mats[k]) {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 320; const g = cv.getContext('2d');
+      g.fillStyle = '#1f4a34'; g.fillRect(0, 0, 512, 320); g.fillStyle = 'rgba(255,255,255,0.08)'; for (let i = 0; i < 40; i++) g.fillRect(Math.random() * 512, Math.random() * 320, 60, 2);
+      g.fillStyle = '#f4f4ec'; g.font = 'bold 54px "Luckiest Guy", sans-serif'; g.textAlign = 'center';
+      texto.split('\n').forEach((l, i) => g.fillText(l, 256, 120 + i * 80));
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; mats[k] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 });
+    }
+    this._caixa(mad, p, yaw, -2.6, 2.4, 0, 0.25, 4.8, 0.25); this._caixa(mad, p, yaw, 2.6, 2.4, 0, 0.25, 4.8, 0.25);
+    this._caixa(mad, p, yaw, 0, 3.4, 0.02, 5.4, 3.4, 0.2);
+    this._caixa(mats[k], p, yaw, 0, 3.4, 0.14, 5.0, 3.0, 0.04);
+  }
+  // ringue da prova: postes de madeira e cordas
+  ringue(pos, { raio = 9 } = {}) {
+    const p = new THREE.Vector3(...pos); const mad = this._solido('#6b4a2e'), cor = this._solido('#e8dcc0');
+    for (let i = 0; i < 4; i++) {
+      const a = Math.PI / 4 + i * Math.PI / 2, a2 = a + Math.PI / 2;
+      const x = Math.cos(a) * raio, z = Math.sin(a) * raio, x2 = Math.cos(a2) * raio, z2 = Math.sin(a2) * raio;
+      this._caixa(mad, p, 0, x, 1.6, z, 0.5, 3.2, 0.5);
+      for (const y of [1.3, 2.4]) { const L = Math.hypot(x2 - x, z2 - z); const o = this._caixa(cor, p, Math.atan2(x2 - x, z2 - z) + Math.PI / 2, 0, 0, 0, L, 0.12, 0.12); o.position.set(p.x + (x + x2) / 2, p.y + y, p.z + (z + z2) / 2); o.rotation.y = -Math.atan2(z2 - z, x2 - x); }
+    }
+  }
+  // balcão da padaria com pães e toalha
+  balcao(pos, yaw = 0, { paes = 5, cortado = 0 } = {}) {
+    const p = new THREE.Vector3(...pos); const mad = this._solido('#8a5a34'), tampo = this._solido('#c89a64'), pano = this._solido('#cfc6b4'), pao = this._solido('#c47a2c', { roughness: 0.6 }), miolo = this._solido('#f2d8a0');
+    this._caixa(mad, p, yaw, 0, 1.4, 0, 7, 2.8, 2.2); this._caixa(tampo, p, yaw, 0, 2.88, 0, 7.4, 0.16, 2.5); this._caixa(pano, p, yaw, 0, 2.98, -0.2, 6.2, 0.04, 1.4);
+    for (let i = 0; i < paes; i++) {
+      const x = -2.4 + i * 1.2, m = this.peca(G.bola, pao); const c = Math.cos(yaw), s = Math.sin(yaw);
+      if (i === 2 && cortado > 0) {     // o pão do meio sai cortado em duas metades
+        for (const ld of [-1, 1]) { const mm = this.peca(G.bola, pao); const xx = x + ld * 0.25 * cortado; mm.position.set(p.x + xx * c, p.y + 3.25, p.z - xx * s); mm.scale.set(0.3, 0.28, 0.75); mm.rotation.y = yaw; mm.renderOrder = 0; }
+        const mo = this._caixa(miolo, p, yaw, x, 3.25, 0, 0.04 + 0.4 * cortado, 0.45, 1.3); continue;
+      }
+      m.position.set(p.x + x * c, p.y + 3.25, p.z - x * s); m.scale.set(0.5, 0.3, 0.75); m.rotation.y = yaw; m.renderOrder = 0; m.castShadow = true;
+    }
+  }
+  // nuvenzinha de chuva em cima de alguém (piada do "só água")
+  nuvemChuva(pos, T, { tam = 1 } = {}) {
+    const p = new THREE.Vector3(...pos); const n = this._solido('#9aa4b4', { roughness: 1 });
+    for (const [x, y, r] of [[0, 0, 0.9], [-0.8, -0.1, 0.65], [0.8, -0.1, 0.7], [0.3, 0.35, 0.6], [-0.4, 0.3, 0.55]]) { const m = this.peca(G.bola, n); m.position.set(p.x + x * tam, p.y + y * tam, p.z); m.scale.setScalar(r * tam); m.renderOrder = 0; }
+    const ag = mats.gotaChuva || (mats.gotaChuva = new THREE.MeshStandardMaterial({ color: '#7cc8ff', roughness: 0.1, transparent: true, opacity: 0.8 }));
+    for (let i = 0; i < 16; i++) { const v = (T * 1.8 + hash(i)) % 1; const m = this.peca(G.caixa, ag); m.position.set(p.x + (hash(i + 3) - 0.5) * 1.6 * tam, p.y - 0.4 - v * 2.6, p.z + (hash(i + 5) - 0.5) * 0.8); m.scale.set(0.04, 0.22, 0.04); m.renderOrder = 0; }
   }
   // sol nascendo atrás: disco brilhante com halo
   sol(pos, { tam = 14, cor = '#ffd27a', forca = 1 } = {}) {
