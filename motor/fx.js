@@ -295,7 +295,7 @@ export class Efeitos {
     for (let i = 0; i < paes; i++) {
       const x = -2.4 + i * 1.2, m = this.peca(G.bola, pao); const c = Math.cos(yaw), s = Math.sin(yaw);
       if (i === 2 && cortado > 0) {     // o pão do meio sai cortado em duas metades
-        for (const ld of [-1, 1]) { const mm = this.peca(G.bola, pao); const xx = x + ld * 0.25 * cortado; mm.position.set(p.x + xx * c, p.y + 3.25, p.z - xx * s); mm.scale.set(0.3, 0.28, 0.75); mm.rotation.y = yaw; mm.renderOrder = 0; }
+        for (const ld of [-1, 1]) { const mm = this.peca(G.bola, pao); const xx = x + ld * 0.9 * cortado; mm.position.set(p.x + xx * c, p.y + 3.25 + Math.sin(cortado * Math.PI) * 0.35, p.z - xx * s); mm.scale.set(0.3, 0.28, 0.75); mm.rotation.set(0, yaw, ld * cortado * 0.5); mm.renderOrder = 0; }
         const mo = this._caixa(miolo, p, yaw, x, 3.25, 0, 0.04 + 0.4 * cortado, 0.45, 1.3); continue;
       }
       m.position.set(p.x + x * c, p.y + 3.25, p.z - x * s); m.scale.set(0.5, 0.3, 0.75); m.rotation.y = yaw; m.renderOrder = 0; m.castShadow = true;

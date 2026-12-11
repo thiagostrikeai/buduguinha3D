@@ -148,7 +148,7 @@ export default async function (C) {
   });
   plano(q(15, 'Os'), (u, T) => {                              // os vizinhos na varanda, bravos, de pijama
     C.luz('noite'); NEVE(); fx.neve([-44, 8, 6], T, { raio: 10 });
-    ator('Vovo', olha(-43.6, 4.4, -30, 6, 7.9), 'bracosCruzados', 'bravo', null, false, VIZ);
+    ator('Vizinho', olha(-43.6, 4.4, -30, 6, 7.9), 'bracosCruzados', 'bravo', null, false, VIZ);
     ator('Mae', olha(-43.6, 7.6, -30, 6, 7.9), 'aponta', 'bravo', null, false, VIZ);
     return snap([V(-30, 6.5, 6), V(-44, 10, 6), 48], u);
   }, { livre: true });

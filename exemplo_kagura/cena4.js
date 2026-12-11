@@ -157,7 +157,7 @@ export default async function (C) {
   }, { livre: true });
   plano(q(28, 'Literalmente'), (u, T) => {                     // close cômico: o vovô de bochecha cheia, segurando o ar
     C.luz('noite'); lua();
-    const v = ator('VovoAr', olha(-6, 32, 0, 0, Y), 'sustoP', 'nervoso', null, false, { base: 'Vovo', semLuva: true });
+    const v = ator('Vizinho', olha(-6, 32, 0, 0, Y), 'sustoP', 'nervoso', null, false, { semLuva: true });   // o mesmo vizinho da varanda, segurando o ar
     return snap(C.enquadra(v, 'quase', { ang: 20 }), u, 1.5);
   });
 }

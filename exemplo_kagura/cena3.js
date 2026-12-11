@@ -13,18 +13,29 @@ export default async function (C) {
   const budu = (pes, pose, rosto) => ator('BuduEsp', pes, pose, rosto, null, false, { ...BUDU_E, base: 'Buduguinha' });
 
   // ---------- 16. "Então eu comecei a gritar também." ----------
-  plano(q(16, 'Entao'), (u, T) => {
+  // três planos encadeados: preparo (aberto, de baixo) -> ergue e grita (câmera girando em volta) -> o golpe inteiro de lado, num plano só
+  const t16 = q(16, 'Entao'), t16b = q(16, 'a'), t16c = q(16, 'tambem');
+  plano(t16, (u, T) => {                                       // aberto e de baixo: saca a espada, pés firmes, igual ao pai
     C.luz('dia');
-    const b = budu(olha(0, 12, 0, 60, Y), mistura('empe', 'guarda', sai(Math.min(1, u * 2))), 'esperto');
-    return snap(C.enquadra(b, 'medio', { ang: 25 }), u);
-  });
-  plano(q(16, 'gritar'), (u, T) => {                           // grita com tudo... e sai um fiozinho de água
+    const k = Math.min(1, (T - t16) / 0.7);
+    const b = budu(olha(0, 12, 0, 60, Y), mistura('empe', 'guarda', sai(k)), 'esperto');
+    fx.aura(b, T, { cor: '#9fd8ff', forca: 0.08 });
+    return snap([V(lerp(-6, -4, u), 1.2, 26), V(0, 4.2, 12), 46], u);
+  }, { livre: true });
+  plano(t16b, (u, T) => {                                      // a câmera gira em volta enquanto ele ergue a espada e solta o grito
     C.luz('dia');
-    const b = budu(olha(0, 12, 0, 60, Y), 'ergue', 'gritando');
-    const m = b.ponto('RightHand', [0, 0, -1.8]);
-    fx.aguaGira([m.x, m.y, m.z], T, { raio: 0.25, forca: 0.6 });
-    return snap(C.enquadra(b, 'quase', { ang: -15 }), u, 1.5);
-  });
+    const k = passa(Math.min(1, (T - t16b) / 0.45));
+    const b = budu(olha(0, 12, 0, 60, Y), mistura('guarda', 'ergue', k), k > 0.6 ? 'gritando' : 'bravo');
+    const a = lerp(0.9, 0.2, suave(u));
+    return [V(Math.sin(a) * 15, lerp(2.4, 3.4, u), 12 + Math.cos(a) * 15), V(0, 4, 12), 50];
+  }, { livre: true });
+  plano(t16c, (u, T) => {                                      // o golpe inteiro, de lado: desce a espada... e sai um respingo que pinga no chão
+    const dt = T - t16c; C.luz('dia');
+    const k = sai(Math.min(1, dt / 0.2));
+    const b = budu(olha(0, 12, 0, 60, Y), dt < 0.5 ? mistura('ergue', 'corta', k) : mistura('corta', 'decepcionado', suave(Math.min(1, (dt - 0.5) / 0.3))), dt < 0.45 ? 'gritando' : 'nervoso');
+    if (dt > 0.3) { const p = b.ponto('RightHand', [0, 0, -1.6]); fx.aguaGira([p.x, Math.max(Y + 0.3, p.y - (dt - 0.3) * 6), p.z], T, { raio: 0.25, forca: Math.max(0, 1 - (dt - 0.3) * 1.5) }); }
+    return [V(11, 3.4, 13.5), V(0, 3.4, 11), 48];
+  }, { livre: true });
 
   // ---------- 17. "Na escola: Hinokami Kagura! ... Nada aconteceu." ----------
   const ESC = [-16, Y, -16];
@@ -96,11 +107,14 @@ export default async function (C) {
     const b = budu(olha(PAD_P[0] + 2.6, PAD_P[2] + 1.5, 0, PAD_P[2] + 1.5, Y), mistura('guarda', 'ergue', passa(Math.min(1, u * 2.5))), 'gritando');
     return snap(C.enquadra(b, 'medio', { ang: 20 }), u);
   });
-  plano(q(19, 'Cortei'), (u, T) => {                           // ...e corta o pão. Close no pão abrindo.
+  plano(q(19, 'Cortei'), (u, T) => {                           // plano único e aberto: ergue, desce a espada e o pão abre ao meio
     const t0 = q(19, 'Cortei'), dt = T - t0; C.luz('dia');
-    fx.balcao(PAD_P, Math.PI / 2, { cortado: Math.min(1, Math.max(0, (dt - 0.15) / 0.3)) });
-    budu(olha(PAD_P[0] + 2.6, PAD_P[2] + 1.5, 0, PAD_P[2] + 1.5, Y), mistura('ergue', 'corta', sai(Math.min(1, dt / 0.18))), 'neutro');
-    return snap([V(PAD_P[0] - 4.5, 4.6, PAD_P[2] + 0.5), V(PAD_P[0], 3.2, PAD_P[2]), 40], u, 1.4);
+    const corte = 0.32;                                         // momento em que a lâmina passa no pão
+    fx.balcao(PAD_P, Math.PI / 2, { cortado: Math.min(1, Math.max(0, (dt - corte) / 0.35)) });
+    const pose = dt < corte ? mistura('guarda', 'ergue', passa(Math.min(1, dt / 0.22))) : mistura('ergue', 'corta', sai(Math.min(1, (dt - corte) / 0.15)));
+    budu(olha(PAD_P[0] + 2.6, PAD_P[2] + 1.5, 0, PAD_P[2] + 1.5, Y), pose, dt < corte + 0.1 ? 'gritando' : 'neutro');
+    ator('Padeiro', olha(PAD_P[0] + 2.6, PAD_P[2] - 2.5, PAD_P[0] + 2.6, PAD_P[2] + 10, Y), 'sustoP', dt < corte ? 'susto' : 'neutro', null, false, PAD);
+    return [V(lerp(PAD_P[0] - 12, PAD_P[0] - 11, u), lerp(5.6, 5.2, u), PAD_P[2] + lerp(4, 3, u)), V(PAD_P[0] + 1.2, 3.6, PAD_P[2]), 48];
   }, { livre: true });
   plano(q(19, 'So'), (u, T) => {                               // "Só isso." padeiro sem reação, Buduguinha sem graça
     C.luz('dia'); fx.balcao(PAD_P, Math.PI / 2, { cortado: 1 });
