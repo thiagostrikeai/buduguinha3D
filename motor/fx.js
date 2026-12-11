@@ -26,7 +26,7 @@ export class Efeitos {
     const p = new THREE.Vector3(...pos);
     for (let i = 0; i < n; i++) {
       const v = (T * (1.3 + hash(i) * 0.8) + hash(i + 9)) % 1;
-      const m = this.peca(G.cone, neon(i % 3 ? cor : '#ffd040', 1 - v));
+      const m = this.peca(G.cone, neon(paleta === 'agua' ? (i % 3 ? '#4ab8ff' : '#dff4ff') : paleta === 'sangue' ? (i % 3 ? '#c0102a' : '#ff4040') : (i % 3 ? cor : '#ffd040'), 1 - v));
       const a = hash(i + 3) * 6.28, r = (0.15 + hash(i + 5) * 0.35) * tam * (1 - v);
       m.position.set(p.x + Math.cos(a) * r, p.y + v * 2.2 * tam, p.z + Math.sin(a) * r);
       const s = (0.5 - v * 0.4) * tam; m.scale.set(s * 0.6, s * 1.4, s * 0.6);
@@ -89,13 +89,14 @@ export class Efeitos {
   }
   // ---------- poderes (cena do Kagura) ----------
   // corte de fogo: lua crescente de fogo que sai da espada e sobe até o céu. dir = ângulo (rad) para onde o golpe vai.
-  corteFogo(origem, dir, u, { alcance = 70, cor = '#ff5a10' } = {}) {   // opção sobe (0-1): quanto o corte sobe para o céu (0.85 padrão; 0.05 = corte reto)
+  corteFogo(origem, dir, u, { alcance = 70, cor = '#ff5a10', paleta = null } = {}) {   // opção sobe (0-1): quanto o corte sobe para o céu (0.85 padrão; 0.05 = corte reto)
     const o = new THREE.Vector3(...origem), f = new THREE.Vector3(-Math.sin(dir), 0, -Math.cos(dir)), subir = arguments[3]?.sobe ?? 0.85;
     const sobe = new THREE.Vector3(0, 1, 0), lado = new THREE.Vector3().crossVectors(sobe, f).normalize();
     // a lua de fogo viaja para frente e para cima, crescendo
     const k = sai(u), c = o.clone().addScaledVector(f, 4 + k * alcance * 0.55).addScaledVector(sobe, 1 + k * alcance * subir);
     for (let cam = 0; cam < 4; cam++) {
-      const m = this.peca(G.arco, neon(['#fff4d0', '#ffd040', '#ff8a20', cor][cam], Math.max(0, 1 - u * 0.9) * (cam ? 0.55 : 0.8)));
+      const PAL = paleta === 'agua' ? ['#7fd0ff', '#4ab8ff', '#2a8ae8', '#1f6ad8'] : paleta === 'sangue' ? ['#ff6060', '#e02030', '#a0101f', '#600018'] : ['#fff4d0', '#ffd040', '#ff8a20', cor];
+      const m = this.peca(G.arco, neon(PAL[cam], Math.max(0, 1 - u * 0.9) * (cam ? 0.55 : 0.8)));
       m.position.copy(c); const r = (2.5 + k * 16) * (1 + cam * 0.12);
       m.scale.set(r, r, r * (0.6 + cam * 0.5));
       m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(lado, sobe.clone().multiplyScalar(-1).addScaledVector(f, 0.6).normalize(), f));
@@ -104,10 +105,10 @@ export class Efeitos {
     for (let i = 0; i < 46; i++) {
       const v = hash(i) * k; const p = o.clone().addScaledVector(f, 4 + v * alcance * 0.55).addScaledVector(sobe, 1 + v * alcance * subir)
         .addScaledVector(lado, (hash(i + 7) - 0.5) * (4 + v * 26));
-      const m = this.peca(G.cone, neon(i % 3 ? cor : '#ffd040', Math.max(0, (1 - u) * (1 - (k - v)) * 0.6)));
+      const m = this.peca(G.cone, neon(paleta === 'agua' ? (i % 3 ? '#4ab8ff' : '#dff4ff') : paleta === 'sangue' ? (i % 3 ? '#c0102a' : '#ff4040') : (i % 3 ? cor : '#ffd040'), Math.max(0, (1 - u) * (1 - (k - v)) * 0.6)));
       m.position.copy(p); const s = 0.6 + hash(i + 3) * 1.8 * (1 + v * 3); m.scale.set(s * 0.5, s * 1.6, s * 0.5);
     }
-    if (u < 0.25) this.clarao(0.18 * (1 - u / 0.25), '#ffb060');
+    if (u < 0.25) this.clarao(0.18 * (1 - u / 0.25), paleta === 'agua' ? '#bfe6ff' : paleta === 'sangue' ? '#ff6060' : '#ffb060');
   }
   // coluna de fogo que sobe até o céu (céu em chamas)
   ceuFogo(pos, T, { alt = 90, larg = 10, forca = 1, cor = '#ff4a08' } = {}) {
@@ -290,9 +291,9 @@ export class Efeitos {
     for (let i = 0; i < 16; i++) { const v = (T * 1.8 + hash(i)) % 1; const m = this.peca(G.caixa, ag); m.position.set(p.x + (hash(i + 3) - 0.5) * 1.6 * tam, p.y - 0.4 - v * 2.6, p.z + (hash(i + 5) - 0.5) * 0.8); m.scale.set(0.04, 0.22, 0.04); m.renderOrder = 0; }
   }
   // sol nascendo atrás: disco brilhante com halo
-  sol(pos, { tam = 14, cor = '#ffd27a', forca = 1 } = {}) {
+  sol(pos, { tam = 14, cor = '#ffd27a', forca = 1, nucleo = '#fff6dc' } = {}) {
     for (let k = 0; k < 3; k++) {
-      const m = this.peca(G.disco, neon(k ? cor : '#fff6dc', forca * [1, 0.35, 0.15][k])); m.position.set(...pos); m.scale.setScalar(tam * [1, 1.6, 2.6][k]); m.lookAt(this.cena.userData.cam ? this.cena.userData.cam.position : new THREE.Vector3(0, 0, 1e4));
+      const m = this.peca(G.disco, neon(k ? cor : nucleo, forca * [1, 0.35, 0.15][k])); m.position.set(...pos); m.scale.setScalar(tam * [1, 1.6, 2.6][k]); m.lookAt(this.cena.userData.cam ? this.cena.userData.cam.position : new THREE.Vector3(0, 0, 1e4));
     }
   }
   // tela branca (ou de cor) por cima de tudo

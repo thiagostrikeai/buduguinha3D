@@ -129,7 +129,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       }
       c.divideScalar(alvos.length); chao /= alvos.length; const fr = (fs || fc) ? Math.atan2(fs, fc) : 0;
       let esp = 0; for (const p of pts) esp = Math.max(esp, Math.hypot(p.x - c.x, p.z - c.z) * 2);
-      const k = h / 5; let d = dist ?? (Q[0] * k + esp * 0.85);
+      const k = h / 5; let d = dist ?? (Q[0] * k + esp * 0.85) * (P.afasta || 1);   // projeto.json "afasta": 1.4 = câmera mais longe em todos os enquadramentos
       const a = fr + ang * Math.PI / 180; const dir = V(-Math.sin(a), 0, -Math.cos(a));
       const alvoY = chao + h * (mira ?? Q[2]);
       const alvo = V(c.x, alvoY, c.z).add(V(Math.cos(a), 0, -Math.sin(a)).multiplyScalar(-lado));

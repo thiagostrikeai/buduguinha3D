@@ -89,3 +89,5 @@ Poses novas: `guarda`, `ergue`, `corta` (espada nas duas mãos: use `espada: 'ma
 ## Visual estilo RTX (visual.js)
 Ligado por padrão: desfoco do fundo pela profundidade (foco no alvo da câmera), bloom, ACES, correção de cor (contraste, saturação, sombras frias/luzes quentes), vinheta e grão. Ajuste em projeto.json: `"visual": { "desfoco": 1, "bloom": 0.9, "exposicao": 0.8, "contraste": 1.14, "saturacao": 1.22, "vinheta": 0.35 }` ou `"visual": false` para desligar.
 Efeito de luz (fogo, raio) usa material que soma luz e brilha no bloom; água usa material translúcido (não soma luz) para não estourar a tela.
+
+- `projeto.json` `"afasta": 1.35` afasta a câmera em todos os `C.enquadra` (mais cenário em volta). Personagem deitado de costas: pés `{ x, z, y: piso + 0.45, ang, inclina: -1.5 }` com pose `caido`. `fx.corteFogo(..., { sobe: 0.05, paleta: 'agua' | 'sangue' })` corte reto e de outra cor; `fx.sol(pos, { cor, nucleo })` serve de lua vermelha. Povo novo: `C.povo('ri', ...)` gargalhando e apontando. Efeitos da cena 3: `fx.lousa`, `fx.ringue`, `fx.balcao(pos, yaw, { cortado })`, `fx.nuvemChuva`.
