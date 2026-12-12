@@ -18,7 +18,19 @@ export async function carregaAtores(assets, nomesHerois = []) {
   // rostos: carrega todos os desenhos do pack (são poucos MB) para nunca trocar rosto borrado
   const ids = new Set(); const junta = (o) => { if (Array.isArray(o)) o.forEach(junta); else if (o && typeof o === 'object') Object.values(o).forEach(junta); else if (typeof o === 'number') ids.add(o); };
   junta(pack);
-  await Promise.all([...ids].map(carregaImg));
+  const carregaPadrao = (arq) => new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => ok(im);
+    im.onerror = () => ok(null);
+    im.src = `${ASSETS}/rostos/padrao/${arq}`;
+  });
+  const [olhoAb, olhoFe, bocaPad] = await Promise.all([
+    carregaPadrao('olho_aberto.png'),
+    carregaPadrao('olho_fechado.png'),
+    carregaPadrao('boca_padrao.png'),
+    ...[...ids].map(carregaImg),
+  ]);
+  R.padrao = (olhoAb && bocaPad) ? { olhoAb, olhoFe: olhoFe || olhoAb, bocaPad } : null;
   return R;
 }
 export function carregaImg(id) {
@@ -67,7 +79,9 @@ export function camadas(f, t, s = 0, fem = false) {
 }
 export function ficha(rosto, fala) {
   if (rosto && typeof rosto === 'object') return fala ? { ...rosto, f: true } : rosto;
-  const p = PRONTAS[rosto] || PRONTAS.neutro; return fala ? { ...p, f: true } : p;
+  const nome = typeof rosto === 'string' ? rosto : 'padrao';
+  const p = PRONTAS[nome] || PRONTAS.neutro;
+  return { ...p, nome, ...(fala ? { f: true } : {}) };
 }
 
 // ---------- poses (AtorLib) ----------
@@ -119,7 +133,7 @@ export function soma(...ps) { const o = {}; for (let p of ps) { if (!p) continue
 
 // ---------- cores de roupa (as texturas do Roblox não vêm no pacote; ver baixa_roupas.py) ----------
 const ROUPA = {
-  '14377311843': { cor: '#d8312c', estampa: 'BUDUGA' }, '398633811': { cor: '#34507f' },
+  '14377311843': { cor: '#f2c935', estampa: 'BUDUGA' }, '398633811': { cor: '#141418' },
   '382537084': { cor: '#f08fb5' }, '382537805': { cor: '#3c4f86' }, '398635080': { cor: '#2f8f4e' }, '144076759': { cor: '#2b2b33' },
   '4047886039': { cor: '#8b5fbf' }, '398634485': { cor: '#253457' }, '398633582': { cor: '#6c8a3a' }, '398635336': { cor: '#4a3a2c' },
   '398634294': { cor: '#e7b33c' }, '382538058': { cor: '#2d77c9' }, '382537568': { cor: '#222831' }, '382538502': { cor: '#7a2f5a' },
@@ -286,7 +300,17 @@ export class Ator {
       return pele;
     };
     let her = null; if (H) her = await heroi(H[0]);
-    const texRoupa = (id) => id && R.roupas[id] ? new THREE.TextureLoader().load(`${ASSETS}/roupas/${id}.png`, t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; }) : null;
+    const usaTexCam = !ehPedra && !o.skinAtlas && !o.skinSolo && !o.camisa && !o.haori && roupa.camisa && R.roupas[roupa.camisa];
+    const usaTexCal = !ehPedra && !o.skinAtlas && !o.skinSolo && !o.calca && !o.hakama && roupa.calca && R.roupas[roupa.calca];
+    const [tCam, tCal, tAtlas, gokuPack, tSolo, soloPack, narutoPack] = await Promise.all([
+      usaTexCam ? carregaTexRoupa(roupa.camisa) : null,
+      usaTexCal ? carregaTexRoupa(roupa.calca) : null,
+      o.skinAtlas ? carregaTexArq(o.skinAtlas) : null,
+      o.cabeloGoku ? carregaGokuPack() : null,
+      o.skinSolo ? carregaTexArq(o.skinSolo === true ? 'solo_diff.png' : o.skinSolo) : null,
+      (o.cabeloSolo || o.rostoSolo) ? carregaSoloPack() : null,
+      (o.cabeloNaruto || o.rostoNaruto) ? carregaNarutoPack() : null,
+    ]);
     // escala do herói: o boneco do Roblox pode ser maior que a malha extraída
     let escHer = 1;
     if (her && def.partes.UpperTorso && her.partes.UpperTorso) { const c = her.partes.UpperTorso.caixa; escHer = def.partes.UpperTorso.s[1] / (c[1][1] - c[0][1]); }
@@ -297,15 +321,26 @@ export class Ator {
       if (n === 'HumanoidRootPart' || (p.tr >= 0.99 && n !== 'Head' && !((o.semLuva || o.luva === false) && /Hand/.test(n)))) continue;   // sem luva: a mão escondida volta a aparecer
       let mesh;
       if (n === 'Head') {
-        geoCabeca();
-        mesh = new THREE.Mesh(GEO_CABECA, new THREE.MeshStandardMaterial({ color: corDe(n), roughness: 0.6 }));
-        mesh.scale.set(...p.s);
-        // rosto pintado
-        const cv = document.createElement('canvas'); cv.width = cv.height = 512; this.cvRosto = cv; this.gRosto = cv.getContext('2d');
-        this.texRosto = new THREE.CanvasTexture(cv); this.texRosto.colorSpace = THREE.SRGBColorSpace; this.texRosto.anisotropy = 8;
-        const placa = new THREE.Mesh(GEO_PLACA, new THREE.MeshStandardMaterial({ map: this.texRosto, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
-        placa.scale.set(p.s[0] * 0.92, p.s[1] * 0.92, p.s[2] * 1.035); placa.position.z = -0.012; placa.renderOrder = 2; placa.castShadow = false;
-        obj.add(placa); this.placa = placa;
+        if (o.rostoNaruto && tAtlas && narutoPack?.cabeca) {
+          mesh = new THREE.Mesh(narutoPack.cabeca, new THREE.MeshStandardMaterial({ map: tAtlas, roughness: 0.6 }));
+          mesh.scale.set(p.s[0] / 1.2, p.s[1] / 1.2, p.s[2] / 1.2);
+        } else if (o.rostoSolo && tSolo && soloPack?.cabeca) {
+          mesh = new THREE.Mesh(soloPack.cabeca, new THREE.MeshStandardMaterial({ map: tSolo, roughness: 0.6 }));
+          mesh.scale.set(p.s[0] / 1.2, p.s[1] / 1.2, p.s[2] / 1.2);
+        } else if (o.rostoAtlas && tAtlas && gokuPack?.cabeca) {
+          mesh = new THREE.Mesh(gokuPack.cabeca, new THREE.MeshStandardMaterial({ map: tAtlas, roughness: 0.6 }));
+          mesh.scale.set(p.s[0] / 1.2, p.s[1] / 1.2, p.s[2] / 1.2);
+        } else {
+          geoCabeca();
+          mesh = new THREE.Mesh(GEO_CABECA, new THREE.MeshStandardMaterial({ color: corDe(n), roughness: 0.6 }));
+          mesh.scale.set(...p.s);
+          // rosto pintado
+          const cv = document.createElement('canvas'); cv.width = cv.height = 512; this.cvRosto = cv; this.gRosto = cv.getContext('2d');
+          this.texRosto = new THREE.CanvasTexture(cv); this.texRosto.colorSpace = THREE.SRGBColorSpace; this.texRosto.anisotropy = 8;
+          const placa = new THREE.Mesh(GEO_PLACA, new THREE.MeshStandardMaterial({ map: this.texRosto, transparent: true, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
+          placa.scale.set(p.s[0] * 0.92, p.s[1] * 0.92, p.s[2] * 1.035); placa.position.z = -0.012; placa.renderOrder = 2; placa.castShadow = false;
+          obj.add(placa); this.placa = placa;
+        }
       } else if (her && her.partes[n]) {
         const g = her.partes[n].geo;
         const mat = new THREE.MeshStandardMaterial({ map: texturaHeroi(H[1]), roughness: 0.55, emissive: new THREE.Color(H[1] === 'fogo' ? '#ff4010' : H[1] === 'raio' ? '#806000' : H[1] === 'galaxiaV' ? '#300008' : '#10082a'), emissiveIntensity: H[1] === 'fogo' ? 0.35 : 0.25 });
@@ -313,17 +348,66 @@ export class Ator {
         // malha está no espaço da raiz do herói: leva para o espaço da peça
         const inv = rest.clone().invert(); mesh.matrixAutoUpdate = false; mesh.matrix.copy(inv).multiply(new THREE.Matrix4().makeScale(escHer, escHer, escHer));
       } else if (R.corpo[n]) {
-        const g = R.corpo[n]; const bb = g.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
-        const tex = /Torso|Arm/.test(n) ? texRoupa(roupa.camisa) : /Leg|Foot/.test(n) ? texRoupa(roupa.calca) : null;
+        const gOrig = R.corpo[n]; const bb = gOrig.boundingBox, sz = new THREE.Vector3(); bb.getSize(sz);
+        const usaSolo = tSolo && !/Hand/.test(n);
+        const usaAtlas = !usaSolo && tAtlas && !/Hand/.test(n);
+        const tex = usaSolo ? tSolo : usaAtlas ? tAtlas : (/Torso|Arm/.test(n) ? tCam : /Leg|Foot/.test(n) ? tCal : null);
+        const g = usaSolo ? geoSoloR15(n, gOrig) : usaAtlas ? geoAtlasR15(n, gOrig) : (tex ? geoRoupaRoblox(n, gOrig) : gOrig);
         mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: tex ? 0xffffff : corDe(n), map: tex, roughness: ehPedra ? 0.95 : 0.62 }));
         mesh.scale.set(p.s[0] / sz.x, p.s[1] / sz.y, p.s[2] / sz.z);
         if (n === 'UpperTorso' && ROUPA[roupa.camisa]?.estampa && !tex && !o.haori && !o.camisa && !o.semEstampa) obj.add(estampa(ROUPA[roupa.camisa].estampa, p.s));
       }
       if (mesh) { mesh.castShadow = true; mesh.receiveShadow = true; obj.add(mesh); }
     }
+    if (o.cabeloSolo && soloPack?.cabelo && this.partes.Head) {
+      const hs = def.partes.Head?.s || [1.2, 1.2, 1.2];
+      const tCab = tSolo || (await carregaTexArq('solo_diff.png'));
+      const cab = new THREE.Mesh(
+        soloPack.cabelo,
+        new THREE.MeshStandardMaterial({ color: '#d8d6e2', map: tCab, roughness: 0.72 })
+      );
+      cab.scale.set(hs[0] / 1.2, hs[1] / 1.2, hs[2] / 1.2);
+      cab.castShadow = true; cab.receiveShadow = true;
+      this.partes.Head.add(cab);
+    }
+    if (o.cabeloGoku && gokuPack && this.partes.Head) {
+      const hs = def.partes.Head?.s || [1.2, 1.2, 1.2];
+      const ehSSJ = o.cabeloGoku !== 'preto';
+      const matCab = new THREE.MeshStandardMaterial({
+        color: ehSSJ ? '#ffe124' : '#14151c',
+        emissive: ehSSJ ? '#d97706' : '#000000',
+        emissiveIntensity: ehSSJ ? 0.2 : 0,
+        normalMap: gokuPack.nmap || null,
+        normalScale: new THREE.Vector2(0.35, 0.35),
+        roughness: ehSSJ ? 0.46 : 0.72,
+      });
+      const cab = new THREE.Mesh(gokuPack.cabelo, matCab);
+      cab.scale.set(hs[0] / 1.2, hs[1] / 1.2, hs[2] / 1.2);
+      cab.castShadow = true; cab.receiveShadow = true;
+      this.partes.Head.add(cab);
+      if (ehSSJ && gokuPack.auraCabelo) {
+        const aura = new THREE.Mesh(
+          gokuPack.auraCabelo,
+          new THREE.MeshBasicMaterial({ color: '#fff04d', transparent: true, opacity: 0.16, depthWrite: false })
+        );
+        aura.scale.set(hs[0] / 1.2, hs[1] / 1.2, hs[2] / 1.2);
+        this.partes.Head.add(aura);
+      }
+    }
+    if (o.cabeloNaruto && narutoPack?.cabelo && this.partes.Head) {
+      const hs = def.partes.Head?.s || [1.2, 1.2, 1.2];
+      const cab = new THREE.Mesh(
+        narutoPack.cabelo,
+        new THREE.MeshStandardMaterial({ color: 0xffffff, map: narutoPack.tex, roughness: 0.62, side: THREE.DoubleSide })
+      );
+      cab.scale.set(hs[0] / 1.2, hs[1] / 1.2, hs[2] / 1.2);
+      cab.castShadow = true; cab.receiveShadow = true;
+      this.partes.Head.add(cab);
+    }
     // acessórios e peças extras (coroa, capa, luvas, cabelo...)
     const porAnc = {};
     for (const e of def.extras || []) {
+      if ((o.cabeloGoku || o.cabeloSolo || o.cabeloNaruto) && e.anc === 'Head') continue;
       if (e.n === 'Marca' && !o.marca) continue;
       if ((o.semLuva || o.luva === false) && /Hand/.test(e.anc) && (e.n === 'body_geom' || /^Luz\d/.test(e.n))) continue;   // sem luva de herói
       if (o.semEnfeites && e.anc === 'Head' && e.f !== 'malha') continue;   // tira bolinhas/marcas da cabeça do boneco de base
@@ -391,9 +475,66 @@ export class Ator {
   }
   rosto(f, T) {
     if (!this.gRosto) return;
+    if (this.opts.semRosto) {
+      if (this.chave !== 'SEM') { this.chave = 'SEM'; this.gRosto.clearRect(0, 0, 512, 512); this.texRosto.needsUpdate = true; }
+      return;
+    }
     if (this.opts.olhos6) { // rosto desenhado: 6 olhos de demônio (roupas.js)
-      const ch = rosto6(this.gRosto, T, this.semente || 0, typeof f === 'string' ? f : '', this.chave);
+      const ch = rosto6(this.gRosto, T, this.semente || 0, typeof f === 'string' ? f : (f?.nome || ''), this.chave);
       if (ch !== this.chave) { this.chave = ch; this.texRosto.needsUpdate = true; } return;
+    }
+    // Cara padrão oficial do Thiago (olho_aberto + olho_fechado + boca_padrao) para todos os modelos
+    // (exceto quando pedir meme {m:...} ou ficha customizada explícita sem nome ou opts.rostoAntigo)
+    const usaPadrao = R.padrao && !this.opts.rostoAntigo && !(f && (f.m || (!f.nome && (f.o || f.b))));
+    if (usaPadrao) {
+      const nome = (typeof f === 'string' ? f : f?.nome) || 'padrao';
+      const fala = !!(f && f.f);
+      const q = T + this.semente * 0.37;
+      const kPisca = Math.floor(q / 2.8);
+      const uPisca = q - kPisca * 2.8 - ((kPisca * 0.618) % 1) * 1.7;
+      const piscando = nome === 'dormindo' || (uPisca >= 0.03 && uPisca < 0.15);
+      const passoFala = fala ? (Math.floor(q / 0.09) % 4) : -1;
+      const chave = `PAD:${nome}:${piscando ? 1 : 0}:${passoFala}`;
+      if (chave === this.chave) return;
+      this.chave = chave;
+
+      const g = this.gRosto;
+      g.clearRect(0, 0, 512, 512);
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+
+      // Calibrado abaixo da franja/bandana: x=28..484 (456px), y=56..512 (456px)
+      const X0 = 28, Y0 = 56, SZ = 456;
+      const imOlho = piscando ? R.padrao.olhoFe : R.padrao.olhoAb;
+      g.drawImage(imOlho, X0, Y0, SZ, SZ);
+
+      // Boca padrão (com suporte a fala e reações pontuais mantendo o mesmo estilo cartoon)
+      const cyBoca = Y0 + (88.5 / 128) * SZ;
+      if (nome === 'susto') {
+        g.save();
+        g.fillStyle = '#0c0c0f'; g.strokeStyle = '#0c0c0f'; g.lineWidth = 8;
+        g.beginPath(); g.ellipse(256, cyBoca + 4, 34, 28, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#d9383a';
+        g.beginPath(); g.ellipse(256, cyBoca + 14, 22, 11, 0, 0, Math.PI * 2); g.fill();
+        g.restore();
+      } else if (nome === 'triste') {
+        g.save();
+        g.strokeStyle = '#0c0c0f'; g.lineWidth = 12; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(204, cyBoca + 18); g.quadraticCurveTo(256, cyBoca - 16, 308, cyBoca + 18); g.stroke();
+        g.restore();
+      } else {
+        const escFala = [0.48, 0.92, 1.16, 0.72];
+        const ky = fala ? escFala[passoFala] : (nome === 'gritando' ? 1.25 : 1.0);
+        g.save();
+        g.translate(256, cyBoca);
+        g.scale(1, ky);
+        g.translate(-256, -cyBoca);
+        g.drawImage(R.padrao.bocaPad, X0, Y0, SZ, SZ);
+        g.restore();
+      }
+
+      this.texRosto.needsUpdate = true;
+      return;
     }
     const c = camadas(f, T, this.semente, this.fem);
     const chave = CAM.map(k => c[k] || '').join(',');
@@ -431,4 +572,301 @@ export function materialExtra(nome) {
   if (nome === 'vestido') return new THREE.MeshStandardMaterial({ color: '#f2a0d0', roughness: 0.6 });
   if (nome === 'pedra') return new THREE.MeshStandardMaterial({ color: '#8a8580', roughness: 0.95 });
   return new THREE.MeshStandardMaterial({ color: '#cccccc', roughness: 0.7 });
+}
+
+// ---------- Mapeamento direto do template clássico Roblox (585x559) nas partes R15 ----------
+const _texRoupaCache = {};
+function carregaTexRoupa(id) {
+  const v = R.roupas[id];
+  if (!v) return Promise.resolve(null);
+  const arq = typeof v === 'string' ? v : `${id}.png`;
+  if (_texRoupaCache[arq]) return _texRoupaCache[arq];
+  _texRoupaCache[arq] = new Promise((ok) => {
+    new THREE.TextureLoader().load(
+      `${ASSETS}/roupas/${arq}`,
+      (t) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; ok(t); },
+      undefined,
+      () => ok(null)
+    );
+  });
+  return _texRoupaCache[arq];
+}
+
+const _geoRoupaCache = {};
+function geoRoupaRoblox(nomeParte, geoOrig) {
+  if (_geoRoupaCache[nomeParte]) return _geoRoupaCache[nomeParte];
+  const TW = 585, TH = 559;
+  const g = geoOrig.toNonIndexed();
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  const bb = g.boundingBox;
+  const P = g.attributes.position, N = g.attributes.normal;
+  const dx = (bb.max.x - bb.min.x) || 1, dy = (bb.max.y - bb.min.y) || 1, dz = (bb.max.z - bb.min.z) || 1;
+
+  // Caixas [x, y, w, h] no template 585x559 para cada membro
+  const TORSO = {
+    front: [231, 74, 128, 128], back: [427, 74, 128, 128],
+    right: [165, 74, 64, 128],  left: [361, 74, 64, 128],
+    // Evita o círculo branco central do pescoço nos ombros usando faixa limpa do topo/frente
+    top: [235, 78, 24, 18],     bottom: [231, 204, 128, 64],
+    mid: [250, 155, 80, 20],
+  };
+  const RIGHT_LIMB = {
+    left: [19, 355, 64, 128],   back: [85, 355, 64, 128],
+    right: [151, 355, 64, 128], front: [217, 355, 64, 128],
+    top: [217, 289, 64, 64],    bottom: [217, 485, 64, 64],
+  };
+  const LEFT_LIMB = {
+    front: [308, 355, 64, 128], left: [374, 355, 64, 128],
+    back: [440, 355, 64, 128],  right: [506, 355, 64, 128],
+    top: [308, 289, 64, 64],    bottom: [308, 485, 64, 64],
+  };
+
+  let boxes = TORSO, v0 = 0, v1 = 1, capTop = 'top', capBot = 'bottom';
+  if (nomeParte === 'UpperTorso') { boxes = TORSO; v0 = 0.0; v1 = 0.88; capTop = 'top'; capBot = 'mid'; }
+  else if (nomeParte === 'LowerTorso') { boxes = TORSO; v0 = 0.88; v1 = 1.0; capTop = 'mid'; capBot = 'bottom'; }
+  else if (/UpperArm$/.test(nomeParte)) { boxes = /^Right/.test(nomeParte) ? RIGHT_LIMB : LEFT_LIMB; v0 = 0.0; v1 = 0.50; capBot = 'midSide'; }
+  else if (/LowerArm$/.test(nomeParte)) { boxes = /^Right/.test(nomeParte) ? RIGHT_LIMB : LEFT_LIMB; v0 = 0.50; v1 = 0.99; capTop = 'midSide'; capBot = 'cuffSide'; }
+  else if (/UpperLeg$/.test(nomeParte)) { boxes = /^Right/.test(nomeParte) ? RIGHT_LIMB : LEFT_LIMB; v0 = 0.0; v1 = 0.43; capBot = 'midSide'; }
+  else if (/LowerLeg$/.test(nomeParte)) { boxes = /^Right/.test(nomeParte) ? RIGHT_LIMB : LEFT_LIMB; v0 = 0.43; v1 = 0.70; capTop = 'midSide'; capBot = 'midSide'; }
+  else if (/Foot$/.test(nomeParte)) { boxes = /^Right/.test(nomeParte) ? RIGHT_LIMB : LEFT_LIMB; v0 = 0.71; v1 = 1.0; capTop = 'shoeTop'; capBot = 'bottom'; }
+
+  // No UpperTorso (formato trapezoidal), mede a meia-largura X em 16 faixas de altura Y para não cortar a estampa nas laterais
+  const bins = 16, halfW = new Float32Array(bins);
+  for (let i = 0; i < P.count; i++) {
+    const ny = Math.min(0.999, Math.max(0, (P.getY(i) - bb.min.y) / dy));
+    const b = Math.floor(ny * bins);
+    halfW[b] = Math.max(halfW[b], Math.abs(P.getX(i)));
+  }
+  for (let b = 0; b < bins; b++) if (halfW[b] < dx * 0.25) halfW[b] = dx * 0.5;
+
+  const uv = new Float32Array(P.count * 2);
+  const pad = 1.5;
+
+  for (let i = 0; i < P.count; i += 3) {
+    // Normal média do triângulo define a face do bloco
+    const nxm = (N.getX(i) + N.getX(i + 1) + N.getX(i + 2)) / 3;
+    const nym = (N.getY(i) + N.getY(i + 1) + N.getY(i + 2)) / 3;
+    const nzm = (N.getZ(i) + N.getZ(i + 1) + N.getZ(i + 2)) / 3;
+    const ax = Math.abs(nxm), ay = Math.abs(nym), az = Math.abs(nzm);
+    let face = 'front';
+    if (az >= ax && az >= ay) face = nzm < 0 ? 'front' : 'back';
+    else if (ax >= ay) face = nxm > 0 ? 'right' : 'left';
+    else face = nym > 0 ? 'top' : 'bottom';
+
+    for (let k = 0; k < 3; k++) {
+      const idx = i + k;
+      const ny = (P.getY(idx) - bb.min.y) / dy; // 0 (base) .. 1 (topo)
+      const hw = nomeParte === 'UpperTorso' ? halfW[Math.min(bins - 1, Math.max(0, Math.floor(ny * bins)))] : dx * 0.5;
+      const nx = nomeParte === 'UpperTorso' ? Math.min(1, Math.max(0, 0.5 + P.getX(idx) / (2 * hw))) : (P.getX(idx) - bb.min.x) / dx;
+      const nz = (P.getZ(idx) - bb.min.z) / dz; // 0 (-Z frente) .. 1 (+Z costas)
+
+      let bx, tx, ty;
+      if (face === 'top' || face === 'bottom') {
+        const cap = face === 'top' ? capTop : capBot;
+        if (cap === 'mid') { bx = TORSO.mid; tx = 1 - nx; ty = nz; }
+        else if (cap === 'midSide') { const f = boxes.front; bx = [f[0] + 8, f[1] + 40, f[2] - 16, 20]; tx = 1 - nx; ty = nz; }
+        else if (cap === 'cuffSide') { const f = boxes.front; bx = [f[0] + 8, f[1] + f[3] - 16, f[2] - 16, 12]; tx = 1 - nx; ty = nz; }
+        else if (cap === 'shoeTop') { const f = boxes.front; bx = [f[0] + 4, f[1] + Math.round(f[3] * 0.74), f[2] - 8, Math.round(f[3] * 0.22)]; tx = 1 - nx; ty = nz; }
+        else { bx = boxes[face]; tx = 1 - nx; ty = face === 'top' ? nz : 1 - nz; }
+      } else {
+        bx = boxes[face];
+        if (face === 'front') tx = 1 - nx;
+        else if (face === 'back') tx = nx;
+        else if (face === 'right') tx = 1 - nz;
+        else tx = nz;
+        ty = v0 + (1 - ny) * (v1 - v0);
+      }
+
+      const x0 = bx[0] + pad, x1 = bx[0] + bx[2] - pad;
+      const y0 = bx[1] + pad, y1 = bx[1] + bx[3] - pad;
+      uv[idx * 2] = (x0 + tx * (x1 - x0)) / TW;
+      uv[idx * 2 + 1] = (y0 + ty * (y1 - y0)) / TH;
+    }
+  }
+
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return (_geoRoupaCache[nomeParte] = g);
+}
+
+function carregaTexArq(arq, linear = false) {
+  const k = arq + (linear ? ':lin' : '');
+  if (_texRoupaCache[k]) return _texRoupaCache[k];
+  _texRoupaCache[k] = new Promise((ok) => {
+    new THREE.TextureLoader().load(
+      `${ASSETS}/roupas/${arq}`,
+      (t) => {
+        if (!linear) t.colorSpace = THREE.SRGBColorSpace;
+        t.flipY = false;
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = 8;
+        ok(t);
+      },
+      undefined,
+      () => ok(null)
+    );
+  });
+  return _texRoupaCache[k];
+}
+
+let _gokuPack = null;
+function carregaGokuPack() {
+  if (!_gokuPack) {
+    _gokuPack = Promise.all([
+      json(`${ASSETS}/malhas/goku_ssj.json`),
+      carregaTexArq('Handle2_nmap.png', true),
+    ]).then(([d, nmap]) => ({
+      cabelo: geoMalha(d.cabelo),
+      auraCabelo: d.auraCabelo ? geoMalha(d.auraCabelo) : null,
+      cabeca: d.cabeca ? geoMalha(d.cabeca) : null,
+      nmap,
+    }));
+  }
+  return _gokuPack;
+}
+
+const _geoAtlasCache = {};
+function geoAtlasR15(nomeParte, geoOrig) {
+  if (_geoAtlasCache[nomeParte]) return _geoAtlasCache[nomeParte];
+  // Sub-regiões calibradas do atlas composto R15 do Roblox (ex: Gokussj1_diff.png 916x568)
+  let su = 1, ou = 0, sv = 1, ov = 0;
+  if (nomeParte === 'UpperTorso') { su = 0.4245; ou = 0.0; sv = 0.478; ov = 0.0004; }
+  else if (nomeParte === 'LowerTorso') { su = 0.4245; ou = 0.0; sv = 0.4815; ov = -0.0019; }
+  else if (/^Left.*Arm$/.test(nomeParte)) { su = 0.2888; ou = 0.4234; sv = 0.5013; ov = -0.0007; }
+  else if (/^Right.*Arm$/.test(nomeParte)) { su = 0.2888; ou = 0.7116; sv = 0.5013; ov = -0.0007; }
+  else if (/^Left.*(Leg|Foot)$/.test(nomeParte)) { su = 0.2888; ou = 0.4235; sv = 0.5015; ov = 0.4985; }
+  else if (/^Right.*(Leg|Foot)$/.test(nomeParte)) { su = 0.2888; ou = 0.7116; sv = 0.5015; ov = 0.4985; }
+  const g = geoOrig.clone();
+  const U = g.attributes.uv;
+  const arr = new Float32Array(U.count * 2);
+  for (let i = 0; i < U.count; i++) {
+    arr[i * 2] = ou + U.getX(i) * su;
+    arr[i * 2 + 1] = ov + U.getY(i) * sv;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(arr, 2));
+  return (_geoAtlasCache[nomeParte] = g);
+}
+
+let _soloPack = null;
+function carregaSoloPack() {
+  if (!_soloPack) {
+    _soloPack = json(`${ASSETS}/malhas/solo_jinwoo.json`).then((d) => ({
+      cabelo: geoMalha(d.cabelo),
+      cabeca: d.cabeca ? geoMalha(d.cabeca) : null,
+    }));
+  }
+  return _soloPack;
+}
+
+let _narutoPack = null;
+function carregaNarutoPack() {
+  if (!_narutoPack) {
+    _narutoPack = Promise.all([
+      json(`${ASSETS}/malhas/naruto_acc.json`),
+      carregaTexArq('Naruto_hair.png'),
+    ]).then(([d, tex]) => ({
+      cabelo: geoMalha(d.cabelo),
+      cabeca: d.cabeca ? geoMalha(d.cabeca) : null,
+      tex,
+    }));
+  }
+  return _narutoPack;
+}
+
+const _geoSoloCache = {};
+function geoSoloR15(nomeParte, geoOrig) {
+  if (_geoSoloCache[nomeParte]) return _geoSoloCache[nomeParte];
+  // Projeção direta R6 -> R15 do atlas rotacionado 90° de Solo Leveling (solo_diff.png 1024x512)
+  const g = geoOrig.toNonIndexed();
+  g.computeVertexNormals();
+  g.computeBoundingBox();
+  const bb = g.boundingBox;
+  const P = g.attributes.position, N = g.attributes.normal;
+  const dx = (bb.max.x - bb.min.x) || 1, dy = (bb.max.y - bb.min.y) || 1, dz = (bb.max.z - bb.min.z) || 1;
+
+  const TORSO = {
+    u: [0.0255, 0.1150],
+    front: [0.370, 0.130], back: [0.505, 0.745], right: [0.120, 0.005], left: [0.380, 0.495],
+    top: [0.088, 0.112, 0.385, 0.490], bottom: [0.249, 0.335, 0.758, 0.644],
+  };
+  const R_ARM = {
+    u: [0.1720, 0.2615],
+    front: [0.495, 0.380], back: [0.130, 0.245], right: [0.370, 0.255], left: [0.505, 0.620],
+    top: [0.665, 0.706, 0.760, 0.646], bottom: [0.560, 0.600, 0.760, 0.646],
+  };
+  const L_ARM = {
+    u: [0.3185, 0.4080],
+    front: [0.245, 0.130], back: [0.380, 0.495], right: [0.120, 0.005], left: [0.255, 0.370],
+    top: [0.149, 0.190, 0.905, 0.790], bottom: [0.612, 0.653, 0.760, 0.646],
+  };
+  const R_LEG = {
+    u: [0.4650, 0.5545],
+    front: [0.495, 0.380], back: [0.130, 0.245], right: [0.370, 0.255], left: [0.505, 0.620],
+    top: [0.349, 0.389, 0.760, 0.646], bottom: [0.454, 0.495, 0.760, 0.646],
+  };
+  const L_LEG = {
+    u: [0.6114, 0.7010],
+    front: [0.245, 0.130], back: [0.380, 0.495], right: [0.120, 0.005], left: [0.255, 0.370],
+    top: [0.401, 0.442, 0.760, 0.646], bottom: [0.507, 0.548, 0.760, 0.646],
+  };
+
+  let cfg = TORSO, h0 = 0, h1 = 1, capTop = 'top', capBot = 'bottom';
+  if (nomeParte === 'UpperTorso') { cfg = TORSO; h0 = 0.22; h1 = 1.0; capBot = 'mid'; }
+  else if (nomeParte === 'LowerTorso') { cfg = TORSO; h0 = 0.0; h1 = 0.22; capTop = 'mid'; }
+  else if (/UpperArm$/.test(nomeParte)) { cfg = /^Right/.test(nomeParte) ? R_ARM : L_ARM; h0 = 0.48; h1 = 1.0; capBot = 'mid'; }
+  else if (/LowerArm$/.test(nomeParte)) { cfg = /^Right/.test(nomeParte) ? R_ARM : L_ARM; h0 = 0.04; h1 = 0.48; capTop = 'mid'; capBot = 'bottom'; }
+  else if (/UpperLeg$/.test(nomeParte)) { cfg = /^Right/.test(nomeParte) ? R_LEG : L_LEG; h0 = 0.54; h1 = 1.0; capBot = 'mid'; }
+  else if (/LowerLeg$/.test(nomeParte)) { cfg = /^Right/.test(nomeParte) ? R_LEG : L_LEG; h0 = 0.20; h1 = 0.54; capTop = 'mid'; capBot = 'mid'; }
+  else if (/Foot$/.test(nomeParte)) { cfg = /^Right/.test(nomeParte) ? R_LEG : L_LEG; h0 = 0.0; h1 = 0.20; capTop = 'mid'; capBot = 'bottom'; }
+
+  const bins = 16, halfW = new Float32Array(bins);
+  for (let i = 0; i < P.count; i++) {
+    const ny = Math.min(0.999, Math.max(0, (P.getY(i) - bb.min.y) / dy));
+    halfW[Math.floor(ny * bins)] = Math.max(halfW[Math.floor(ny * bins)], Math.abs(P.getX(i)));
+  }
+  for (let b = 0; b < bins; b++) if (halfW[b] < dx * 0.25) halfW[b] = dx * 0.5;
+
+  const uv = new Float32Array(P.count * 2);
+  for (let i = 0; i < P.count; i += 3) {
+    const nxm = (N.getX(i) + N.getX(i + 1) + N.getX(i + 2)) / 3;
+    const nym = (N.getY(i) + N.getY(i + 1) + N.getY(i + 2)) / 3;
+    const nzm = (N.getZ(i) + N.getZ(i + 1) + N.getZ(i + 2)) / 3;
+    const ax = Math.abs(nxm), ay = Math.abs(nym), az = Math.abs(nzm);
+    let face = 'front';
+    if (az >= ax && az >= ay) face = nzm < 0 ? 'front' : 'back';
+    else if (ax >= ay) face = nxm > 0 ? 'right' : 'left';
+    else face = nym > 0 ? 'top' : 'bottom';
+
+    for (let k = 0; k < 3; k++) {
+      const idx = i + k;
+      const ny = (P.getY(idx) - bb.min.y) / dy; // 0 (base) .. 1 (topo)
+      const hw = nomeParte === 'UpperTorso' ? halfW[Math.min(bins - 1, Math.max(0, Math.floor(ny * bins)))] : dx * 0.5;
+      const nx = nomeParte === 'UpperTorso' ? Math.min(1, Math.max(0, 0.5 + P.getX(idx) / (2 * hw))) : (P.getX(idx) - bb.min.x) / dx;
+      const nz = (P.getZ(idx) - bb.min.z) / dz;
+
+      let u, v;
+      if (face === 'top' || face === 'bottom') {
+        const cap = face === 'top' ? capTop : capBot;
+        if (cap === 'mid') {
+          const hm = face === 'top' ? h1 : h0;
+          u = cfg.u[0] + hm * (cfg.u[1] - cfg.u[0]);
+          v = cfg.front[0] + nx * (cfg.front[1] - cfg.front[0]);
+        } else {
+          const c = cfg[face];
+          u = c[0] + nz * (c[1] - c[0]);
+          v = c[2] + nx * (c[3] - c[2]);
+        }
+      } else {
+        const hGlob = h0 + ny * (h1 - h0);
+        u = cfg.u[0] + hGlob * (cfg.u[1] - cfg.u[0]);
+        const t = (face === 'front' || face === 'back') ? nx : nz;
+        const fv = cfg[face];
+        v = fv[0] + t * (fv[1] - fv[0]);
+      }
+      uv[idx * 2] = u;
+      uv[idx * 2 + 1] = v;
+    }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return (_geoSoloCache[nomeParte] = g);
 }

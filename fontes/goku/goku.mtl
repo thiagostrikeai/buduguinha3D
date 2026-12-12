@@ -1,0 +1,40 @@
+newmtl Gokussj1Mtl
+Material Color
+Ka 1 0.612066 0.325037
+Kd 1 0.612066 0.325037
+Ks 0.0627451 0.0384041 0.0203945 
+
+d 1
+
+Ns 0
+
+map_Ka Gokussj1_diff.png
+map_Kd Gokussj1_diff.png
+map_d Gokussj1_diff.png
+
+newmtl Handle1Mtl
+Material Color
+Ka 1 1 0
+Kd 1 1 0
+Ks 0.0901961 0.0901961 0 
+
+d 0.152941
+
+Ns 0
+
+newmtl Handle2Mtl
+Material Color
+Ka 1 1 0
+Kd 1 1 0
+Ks 0.396078 0.396078 0 
+
+d 1
+
+Ns 0
+
+map_Ka Handle2_diff.png
+map_Kd Handle2_diff.png
+map_d Handle2_diff.png
+
+map_Bump Handle2_nmap.png
+

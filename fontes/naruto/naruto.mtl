@@ -1,0 +1,30 @@
+newmtl Hair1Mtl
+Material Color
+Ka 0.373615 0.368591 0.383775
+Kd 0.373615 0.368591 0.383775
+Ks 0.249077 0.245727 0.25585 
+
+d 1
+
+Ns 255
+
+map_Ka Hair1_diff.png
+map_Kd Hair1_diff.png
+map_d Hair1_diff.png
+
+rbx_doublesided 1
+
+newmtl Naruto1Mtl
+Material Color
+Ka 0.827726 0.487765 0.293216
+Kd 0.827726 0.487765 0.293216
+Ks 0.551817 0.325177 0.195477 
+
+d 1
+
+Ns 255
+
+map_Ka Naruto1_diff.png
+map_Kd Naruto1_diff.png
+map_d Naruto1_diff.png
+

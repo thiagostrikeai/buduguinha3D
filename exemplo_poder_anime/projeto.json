@@ -1,0 +1,21 @@
+{
+  "nome": "poder_anime",
+  "fim": 24.0,
+  "fps": 30,
+  "cenas": ["cena1_abertura.js"],
+  "luz": "dia",
+  "afasta": 1.18,
+  "movCamera": 0.28,
+  "maoCamera": 0.12,
+  "visual": {
+    "desfoco": 0.22,
+    "bloom": 0.20,
+    "limiarBloom": 1.35,
+    "exposicao": 0.85,
+    "contraste": 1.07,
+    "saturacao": 1.18,
+    "vinheta": 0.08,
+    "tom": 0.02,
+    "grao": 0.0
+  }
+}

@@ -52,7 +52,7 @@ const GRADE = {
 };
 
 export function montaVisual(comp, gl, cam, largura, altura, P) {
-  const v = Object.assign({ desfoco: 1, bloom: 0.9, exposicao: 0.8, contraste: 1.14, saturacao: 1.22, vinheta: 0.35, tom: 0.12, grao: 0.025 }, P.visual || {});
+  const v = Object.assign({ desfoco: 0.25, bloom: 0.22, limiarBloom: 1.35, exposicao: 0.85, contraste: 1.07, saturacao: 1.18, vinheta: 0.1, tom: 0.03, grao: 0.0 }, P.visual || {});
   for (const rt of [comp.renderTarget1, comp.renderTarget2]) { rt.depthTexture = new THREE.DepthTexture(largura, altura); rt.depthTexture.type = THREE.UnsignedIntType; }
   const dof = new ShaderPass(DOF); dof.uniforms.res.value.set(largura, altura); dof.uniforms.maxRaio.value = 7 * v.desfoco * largura / 1080;
   const r0 = dof.render.bind(dof);
@@ -71,7 +71,7 @@ export function montaVisual(comp, gl, cam, largura, altura, P) {
       dof.enabled = v.desfoco > 0;
       gl.toneMappingExposure *= v.exposicao;   // o ACES clareia mais que o tonemapping antigo
       grade.uniforms.T.value = T;
-      bloom.strength = v.bloom; bloom.radius = 0.6; bloom.threshold = 0.82;
+      bloom.strength = v.bloom; bloom.radius = 0.55; bloom.threshold = v.limiarBloom ?? 1.35;
       const noite = /noite|breu|penumbra|roxo|fogo/.test(luz);
       grade.uniforms.tom.value = v.tom * (noite ? 1.6 : 1);
     },

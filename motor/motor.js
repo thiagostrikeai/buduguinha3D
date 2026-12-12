@@ -4,7 +4,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha } from './mundo.js';
 import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
 import { Efeitos } from './fx.js';
@@ -49,12 +48,6 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   comp.addPass(new RenderPass(cena, cam));
   const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
   if (VIS) comp.addPass(VIS.dof);
-  // "olhoPeixe": 0.3 no projeto.json = lente de olho de peixe (vídeos em primeira pessoa / POV)
-  if (P.olhoPeixe) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, k: { value: P.olhoPeixe }, asp: { value: largura / altura } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float k, asp; varying vec2 vUv;
-      void main(){ vec2 p = vUv * 2.0 - 1.0; vec2 q = vec2(p.x * asp, p.y); float r2 = dot(q, q);
-        vec2 s = p * (1.0 + k * r2) / (1.0 + k * (asp * asp + 1.0)); gl_FragColor = texture2D(tDiffuse, s * 0.5 + 0.5); }` }));
   const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   if (VIS) comp.addPass(VIS.grade);
@@ -189,7 +182,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       while (i < ws.length) {
         let n = 1; if (i + 1 < ws.length && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
         const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
-        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
+        pedacos.push({ t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
       }
     }
   }
@@ -200,7 +193,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     g2.save(); g2.font = `900 ${tam}px Montserrat`; const larg = g2.measureText(p.txt.toUpperCase()).width; if (larg > largura * 0.9) { tam *= largura * 0.9 / larg; g2.font = `900 ${tam}px Montserrat`; } g2.textAlign = 'center'; g2.textBaseline = 'middle';
     const txt = p.txt.toUpperCase(); const y = altura * (P.alturaLegenda || 0.7);
     g2.lineJoin = 'round'; g2.lineWidth = tam * 0.2; g2.strokeStyle = '#0b0b0f'; g2.strokeText(txt, largura / 2, y);
-    g2.fillStyle = p.cor || (p.txt.split(' ').some(w => destaque.has(norm(w))) ? '#ffe03a' : '#ffffff'); g2.fillText(txt, largura / 2, y); g2.restore();
+    g2.fillStyle = p.txt.split(' ').some(w => destaque.has(norm(w))) ? '#ffe03a' : '#ffffff'; g2.fillText(txt, largura / 2, y); g2.restore();
   }
 
   // ---------- desenha um quadro ----------
@@ -216,20 +209,24 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     for (const n in atores) if (!S.usados.has(n)) atores[n].grupo.visible = false;
     for (const k in objetos) if (!S.objsUsados.has(k)) objetos[k].visible = false;
     fx.fim();
-    // câmera calma: push in / push out / arco curto, em rodízio (regra do Thiago, 05-12)
+    // câmera calma: slow push in / slow push out / arco bem curto (ajustável por P.movCamera, padrão 0.32 = suave e contido)
     const livre = p.opts.livre || C.LIVRE.has(p.t0) || r[3]?.livre;
-    if (C.CAMERA_CALMA && !livre) {
+    const kMov = P.movCamera ?? 0.32;
+    if (C.CAMERA_CALMA && !livre && kMov > 0) {
       const m = calmaModo[p.i % 5], d = pos.distanceTo(alvo), us = suave(u);
       const dir = alvo.clone().sub(pos).normalize();
-      if (m === 'in') pos.addScaledVector(dir, d * 0.07 * us);
-      else if (m === 'out') pos.addScaledVector(dir, -d * 0.07 * (1 - us)).addScaledVector(dir, d * 0.035);
-      else { const a = (us - 0.5) * 0.17 * (p.i % 2 ? 1 : -1); const o = pos.clone().sub(alvo); o.applyAxisAngle(V(0, 1, 0), a); pos.copy(alvo).add(o); }
+      if (m === 'in') pos.addScaledVector(dir, d * (0.07 * kMov) * us);
+      else if (m === 'out') pos.addScaledVector(dir, -d * (0.07 * kMov) * (1 - us)).addScaledVector(dir, d * (0.035 * kMov));
+      else { const a = (us - 0.5) * (0.15 * kMov) * (p.i % 2 ? 1 : -1); const o = pos.clone().sub(alvo); o.applyAxisAngle(V(0, 1, 0), a); pos.copy(alvo).add(o); }
     }
-    // mão (balanço leve) e tremor de impacto
-    const mao = V(Math.sin(T * 1.3) * 0.05 + Math.sin(T * 2.9) * 0.02, Math.sin(T * 1.7) * 0.04, Math.cos(T * 1.1) * 0.03);
-    pos.add(mao);
+    // mão (micro-respiração quase imperceptível) e tremor de impacto
+    const kMao = P.maoCamera ?? 0.15;
+    if (kMao > 0) {
+      const mao = V((Math.sin(T * 1.1) * 0.05 + Math.sin(T * 2.3) * 0.02) * kMao, Math.sin(T * 1.4) * 0.04 * kMao, Math.cos(T * 0.9) * 0.03 * kMao);
+      pos.add(mao);
+    }
     for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
-    cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo); if (r[3]?.roll) cam.rotateZ(r[3].roll);
+    cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo);
     // luz
     const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
     const dia = hora >= 6 && hora <= 18.5;
