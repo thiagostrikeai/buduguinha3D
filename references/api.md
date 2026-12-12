@@ -92,3 +92,11 @@ Efeito de luz (fogo, raio) usa material que soma luz e brilha no bloom; água us
 
 - `projeto.json` `"afasta": 1.35` afasta a câmera em todos os `C.enquadra` (mais cenário em volta). Personagem deitado de costas: pés `{ x, z, y: piso + 0.45, ang, inclina: -1.5 }` com pose `caido`. `fx.corteFogo(..., { sobe: 0.05, paleta: 'agua' | 'sangue' })` corte reto e de outra cor; `fx.sol(pos, { cor, nucleo })` serve de lua vermelha. Povo novo: `C.povo('ri', ...)` gargalhando e apontando. Efeitos da cena 3: `fx.lousa`, `fx.ringue`, `fx.balcao(pos, yaw, { cortado })`, `fx.nuvemChuva`.
 - `fx.placa(pos, yaw, 'TEXTO\nEM LINHAS', { larg, alt, balanca })` placa de madeira pendurada com texto.
+
+## Primeira pessoa (POV, plano-sequência sem cortes)
+Exemplo completo: `pov_escola/` (sala de aula feita com `fx._caixa`, simulado de terremoto, 20 s num plano só).
+- `projeto.json` → `"olhoPeixe": 0.28` liga a lente olho de peixe (0 ou ausente = desligada).
+- `tempos.json` → cada fala aceita `"cor": "#FFD23F"`: a legenda daquela fala sai nessa cor (uma cor por personagem).
+- Plano `livre` pode devolver `{ pos, alvo, fov, roll, livre: true }`: `roll` inclina a câmera (radianos).
+- A câmera é o olho do Budu: o ator é posto de modo que a cabeça fique 0,55 atrás do olho; depois `b.partes.Head.visible = false` e `b.partes.UpperTorso.visible = false`. Mãos sentado na mesa: `soma('senta', { RightShoulder: [38, 0, -48], RightElbow: [32, 0, 0], LeftShoulder: [38, 0, 48], LeftElbow: [32, 0, 0] })`.
+- Quem fala com o Budu vira para a câmera (`olha(x, z, olho.x, olho.z)` + `Neck`). Altura do olho: em pé ~4,6, sentado 3,5, agachado embaixo da mesa ~1,55.
