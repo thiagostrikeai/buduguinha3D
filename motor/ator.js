@@ -483,9 +483,9 @@ export class Ator {
       const ch = rosto6(this.gRosto, T, this.semente || 0, typeof f === 'string' ? f : (f?.nome || ''), this.chave);
       if (ch !== this.chave) { this.chave = ch; this.texRosto.needsUpdate = true; } return;
     }
-    // Cara padrão oficial do Thiago (olho_aberto + olho_fechado + boca_padrao) para todos os modelos
-    // (exceto quando pedir meme {m:...} ou ficha customizada explícita sem nome ou opts.rostoAntigo)
-    const usaPadrao = R.padrao && !this.opts.rostoAntigo && !(f && (f.m || (!f.nome && (f.o || f.b))));
+    // Rostos: o padrão voltou a ser o pack ALTIWYRE (rostos expressivos de sempre).
+    // A cara "olho_aberto + olho_fechado + boca_padrao" só entra se pedir: opts.rostoPadrao = true.
+    const usaPadrao = R.padrao && this.opts.rostoPadrao && !this.opts.rostoAntigo && !(f && (f.m || (!f.nome && (f.o || f.b))));
     if (usaPadrao) {
       const nome = (typeof f === 'string' ? f : f?.nome) || 'padrao';
       const fala = !!(f && f.f);

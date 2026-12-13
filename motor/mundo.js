@@ -81,12 +81,13 @@ function geos() {
   // cunha: base inteira, parede atrás (+Z), rampa da quina de cima de trás até a quina de baixo da frente (-Z)
   const v = [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5], [-.5, .5, .5], [.5, .5, .5]];
   const f = [[0, 2, 1], [0, 3, 2], [3, 5, 2], [3, 4, 5], [0, 1, 5], [0, 5, 4], [0, 4, 3], [1, 2, 5]];
-  const pos = []; f.forEach(t => t.forEach(i => pos.push(...v[i])));
+  // triângulos em ordem anti-horária vista de fora (antes estavam virados para dentro: normais invertidas e listras de sombra piscando nos telhados)
+  const pos = []; f.forEach(t => [t[0], t[2], t[1]].forEach(i => pos.push(...v[i])));
   cunha.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cunha.computeVertexNormals();
   const quina = new THREE.BufferGeometry();
   const w = [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5], [.5, .5, -.5]];
   const g = [[0, 2, 1], [0, 3, 2], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]];
-  const p2 = []; g.forEach(t => t.forEach(i => p2.push(...w[i])));
+  const p2 = []; g.forEach(t => [t[0], t[2], t[1]].forEach(i => p2.push(...w[i])));
   quina.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); quina.computeVertexNormals();
   const cone = new THREE.ConeGeometry(0.5, 1, 20);
   GEO = { bloco: new THREE.BoxGeometry(1, 1, 1), bola: new THREE.SphereGeometry(0.5, 24, 16), cilindro: cil, cunha, quina, cone, uniao: new THREE.BoxGeometry(1, 1, 1) };

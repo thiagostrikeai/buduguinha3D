@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha } from './mundo.js';
 import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
 import { Efeitos } from './fx.js';
@@ -48,6 +49,14 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   comp.addPass(new RenderPass(cena, cam));
   const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
   if (VIS) comp.addPass(VIS.dof);
+  // "olhoPeixe": 0.3 no projeto.json = lente de olho de peixe (vídeos em primeira pessoa / POV)
+  if (P.olhoPeixe) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, k: { value: P.olhoPeixe }, asp: { value: largura / altura } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float k, asp; varying vec2 vUv;
+      void main(){ vec2 p = vUv * 2.0 - 1.0; vec2 q = vec2(p.x * asp, p.y); float r2 = dot(q, q);
+        vec2 s = p * (1.0 + k * r2) / (1.0 + k * (asp * asp + 1.0)); gl_FragColor = texture2D(tDiffuse, s * 0.5 + 0.5); }` }));
+  // olhoPeixe que muda no tempo: C.lente(k) dentro do plano (0 = sem lente)
+  if (P.olhoPeixe) { const pass = comp.passes[comp.passes.length - 1]; window.__lente = (k) => { pass.uniforms.k.value = k; pass.enabled = k > 0.001; }; }
   const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   if (VIS) comp.addPass(VIS.grade);
@@ -182,7 +191,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       while (i < ws.length) {
         let n = 1; if (i + 1 < ws.length && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
         const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
-        pedacos.push({ t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
+        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
       }
     }
   }
@@ -193,7 +202,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     g2.save(); g2.font = `900 ${tam}px Montserrat`; const larg = g2.measureText(p.txt.toUpperCase()).width; if (larg > largura * 0.9) { tam *= largura * 0.9 / larg; g2.font = `900 ${tam}px Montserrat`; } g2.textAlign = 'center'; g2.textBaseline = 'middle';
     const txt = p.txt.toUpperCase(); const y = altura * (P.alturaLegenda || 0.7);
     g2.lineJoin = 'round'; g2.lineWidth = tam * 0.2; g2.strokeStyle = '#0b0b0f'; g2.strokeText(txt, largura / 2, y);
-    g2.fillStyle = p.txt.split(' ').some(w => destaque.has(norm(w))) ? '#ffe03a' : '#ffffff'; g2.fillText(txt, largura / 2, y); g2.restore();
+    g2.fillStyle = p.cor || (p.txt.split(' ').some(w => destaque.has(norm(w))) ? '#ffe03a' : '#ffffff'); g2.fillText(txt, largura / 2, y); g2.restore();
   }
 
   // ---------- desenha um quadro ----------
@@ -226,13 +235,22 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       pos.add(mao);
     }
     for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
-    cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo);
+    cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo); if (r[3]?.roll) cam.rotateZ(r[3].roll);
     // luz
     const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
     const dia = hora >= 6 && hora <= 18.5;
     const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = dia ? (hora - 12) * 15 + 30 : 140;
     const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az));
-    sol.position.copy(alvo).addScaledVector(sd, 300); sol.target.position.copy(alvo); sol.target.updateMatrixWorld();
+    // sombra: área cresce em planos abertos (drone) para a borda não passar pelas casas, e o centro anda em
+    // degraus de um texel do mapa de sombra (sem isso os telhados "piscam" quando a câmera se move)
+    let extS = P.sombraAlcance || Math.min(200, (pos.distanceTo(alvo) + Math.max(0, pos.y)) * 1.1);
+    extS = extS <= 45 ? 45 : Math.ceil(extS / 25) * 25;
+    const sc = sol.shadow.camera;
+    if (sc.right !== extS) { Object.assign(sc, { left: -extS, right: extS, top: extS, bottom: -extS }); sc.updateProjectionMatrix(); sol.shadow.normalBias = 0.04 * extS / 45; }
+    const centroS = extS > 45 ? alvo.clone().lerp(V(pos.x, alvo.y, pos.z), 0.5) : alvo.clone();
+    { const fw = sd.clone().negate(), dir = V(0, 1, 0).cross(fw).normalize(), cima = fw.clone().cross(dir).normalize(), tx = 2 * extS / sol.shadow.mapSize.x;
+      const a1 = centroS.dot(dir), a2 = centroS.dot(cima); centroS.addScaledVector(dir, Math.round(a1 / tx) * tx - a1).addScaledVector(cima, Math.round(a2 / tx) * tx - a2); }
+    sol.position.copy(centroS).addScaledVector(sd, 300); sol.target.position.copy(centroS); sol.target.updateMatrixWorld();
     sol.color.set(dia ? (hora > 16 ? '#ffd2a0' : '#fff6e8') : '#9fb2ff'); sol.intensity = brilho * (dia ? 1.15 : 0.7);
     hemi.color.copy(cor8(ext)); hemi.groundColor.copy(cor8(amb)); hemi.intensity = 2.1;
     gl.toneMappingExposure = 1 + expo * 0.8;

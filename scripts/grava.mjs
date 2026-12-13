@@ -26,7 +26,8 @@ const folha = opt('folha', null);
 
 // ---------- servidor local: /motor, /assets, /projeto ----------
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.wav': 'audio/wav', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
-const RAIZ = { motor: path.join(SKILL, 'motor'), assets: ASSETS, projeto: PROJ };
+// /vizinhos = pasta onde fica o projeto (um vídeo pode importar o elenco de outro: '/vizinhos/exemplo_poder_anime/personagens.js')
+const RAIZ = { motor: path.join(SKILL, 'motor'), assets: ASSETS, projeto: PROJ, vizinhos: path.dirname(PROJ) };
 const srv = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname).split('/').filter(Boolean);
   const raiz = RAIZ[u.shift()]; const f = raiz && path.join(raiz, ...u);
