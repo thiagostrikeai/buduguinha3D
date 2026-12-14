@@ -1,0 +1,43 @@
+{
+ "nome": "nessa_cidade",
+ "fim": 191.9,
+ "fps": 30,
+ "cenas": [
+  "cena1.js"
+ ],
+ "luz": "solbaixo",
+ "realista": true,
+ "reflexo": 0.06,
+ "preenchimento": 0.9,
+ "movCamera": 0.5,
+ "maoCamera": 0.35,
+ "visual": {
+  "desfoco": 0.8,
+  "bloom": 0.6,
+  "limiarBloom": 1.08,
+  "exposicao": 0.95,
+  "contraste": 1.12,
+  "saturacao": 1.38,
+  "vinheta": 0.22,
+  "tom": 0.0
+ },
+ "ceu": {
+  "topo": "#0f6cf0",
+  "horiz": "#5aa6ee",
+  "brilho": 1.85
+ },
+ "neblina": false,
+ "corSol": "#fff8ef",
+ "narracao": "narracao.wav",
+ "fonteLegenda": "luckiest",
+ "destaque": [
+  "real",
+  "reais",
+  "rico",
+  "max",
+  "ok",
+  "mano",
+  "ouro",
+  "geraldo"
+ ]
+}

@@ -199,8 +199,10 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   function legenda(t) {
     const p = pedacos.find(p => t >= p.t0 && t < p.t1); if (!p) return;
     const k = passa(clamp((t - p.t0) / 0.14)); let tam = (P.tamLegenda || 104) * UI * (0.6 + 0.4 * k);
-    g2.save(); g2.font = `900 ${tam}px Montserrat`; const larg = g2.measureText(p.txt.toUpperCase()).width; if (larg > largura * 0.9) { tam *= largura * 0.9 / larg; g2.font = `900 ${tam}px Montserrat`; } g2.textAlign = 'center'; g2.textBaseline = 'middle';
-    const txt = p.txt.toUpperCase(); const y = altura * (P.alturaLegenda || 0.7);
+    const FL = P.fonteLegenda === 'luckiest' ? '"Luckiest Guy"' : '900 Montserrat'; const caixa = (x) => P.fonteLegenda === 'luckiest' ? x.toLowerCase() : x.toUpperCase();   // "fonteLegenda": "luckiest" = estilo R6 (minúsculas)
+    const fnt = (z) => FL.startsWith('900') ? `900 ${z}px Montserrat` : `${z}px "Luckiest Guy"`;
+    g2.save(); g2.font = fnt(tam); const larg = g2.measureText(caixa(p.txt)).width; if (larg > largura * 0.9) { tam *= largura * 0.9 / larg; g2.font = fnt(tam); } g2.textAlign = 'center'; g2.textBaseline = 'middle';
+    const txt = caixa(p.txt); const y = altura * (P.alturaLegenda || 0.7);
     g2.lineJoin = 'round'; g2.lineWidth = tam * 0.2; g2.strokeStyle = '#0b0b0f'; g2.strokeText(txt, largura / 2, y);
     g2.fillStyle = p.cor || (p.txt.split(' ').some(w => destaque.has(norm(w))) ? '#ffe03a' : '#ffffff'); g2.fillText(txt, largura / 2, y); g2.restore();
   }
