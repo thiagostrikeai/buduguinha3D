@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha } from './mundo.js';
+import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha, setRealista } from './mundo.js';
 import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
 import { Efeitos } from './fx.js';
 import { montaVisual } from './visual.js';
@@ -29,7 +29,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   }
   const P = await json(projeto + '/projeto.json');
   let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
-  await carregaAtores(assets);
+  setRealista(P.realista); await carregaAtores(assets);
 
   // ---------- renderizador ----------
   const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -206,7 +206,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   }
 
   // ---------- desenha um quadro ----------
-  const calmaModo = ['in', 'out', 'in', 'out', 'arco'];
+  const calmaModo = ['in', 'out', 'in', 'out', 'arco']; let envLuz = null;
   function quadro(T) {
     S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
     fx.inicio();
@@ -239,7 +239,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     // luz
     const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
     const dia = hora >= 6 && hora <= 18.5;
-    const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = dia ? (hora - 12) * 15 + 30 : 140;
+    const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = L[8] ?? (dia ? (hora - 12) * 15 + 30 : 140);
     const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az));
     // sombra: área cresce em planos abertos (drone) para a borda não passar pelas casas, e o centro anda em
     // degraus de um texel do mapa de sombra (sem isso os telhados "piscam" quando a câmera se move)
@@ -251,12 +251,24 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     { const fw = sd.clone().negate(), dir = V(0, 1, 0).cross(fw).normalize(), cima = fw.clone().cross(dir).normalize(), tx = 2 * extS / sol.shadow.mapSize.x;
       const a1 = centroS.dot(dir), a2 = centroS.dot(cima); centroS.addScaledVector(dir, Math.round(a1 / tx) * tx - a1).addScaledVector(cima, Math.round(a2 / tx) * tx - a2); }
     sol.position.copy(centroS).addScaledVector(sd, 300); sol.target.position.copy(centroS); sol.target.updateMatrixWorld();
-    sol.color.set(dia ? (hora > 16 ? '#ffd2a0' : '#fff6e8') : '#9fb2ff'); sol.intensity = brilho * (dia ? 1.15 : 0.7);
+    sol.color.set(P.corSol || (dia ? (hora > 16 ? '#ffd2a0' : '#fff6e8') : '#9fb2ff'));   // "corSol": "#fff8ee" no projeto.json deixa o sol branco em qualquer hora sol.intensity = brilho * (dia ? 1.15 : 0.7);
     hemi.color.copy(cor8(ext)); hemi.groundColor.copy(cor8(amb)); hemi.intensity = 2.1;
     gl.toneMappingExposure = 1 + expo * 0.8;
     ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sd);
     ceu.material.uniforms.corSol.value.set(dia ? '#fff2c0' : '#c8d4ff'); ceu.position.copy(cam.position);
+    // "ceu": { "topo": "#3aa8f9", "horiz": "#9cd0f5", "brilho": 1.6 } no projeto.json: cor do céu igual a uma referência (em sRGB)
+    if (P.ceu) { const kb = P.ceu.brilho ?? 1; if (P.ceu.topo) ceu.material.uniforms.topo.value.set(P.ceu.topo).multiplyScalar(kb); if (P.ceu.horiz) ceu.material.uniforms.horiz.value.set(P.ceu.horiz).multiplyScalar(kb); }
+    if (P.neblina === false) cena.fog.far = 1e6; else if (P.neblina) { cena.fog.near = P.neblina[0]; cena.fog.far = P.neblina[1]; }
     cena.fog.color.copy(cor8(horiz));
+    if (P.realista) {   // reflexo: o céu de cada luz vira mapa de ambiente (PMREM) para todos os materiais; preenchimento vem do céu (azulado)
+      ceu.material.uniforms.real.value = 1;
+      if (envLuz !== S.luz) {
+        envLuz = S.luz; const sc = new THREE.Scene(); const c2 = new THREE.Mesh(ceu.geometry, ceu.material); sc.add(c2);
+        const chaoEnv = new THREE.Mesh(new THREE.CircleGeometry(3000, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: cor8(amb).multiplyScalar(0.55) })); chaoEnv.position.y = -2; sc.add(chaoEnv);
+        const pm = new THREE.PMREMGenerator(gl); if (cena.environment) cena.environment.dispose(); cena.environment = pm.fromScene(sc, 0.02, 0.1, 5000).texture; pm.dispose();
+      }
+      cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
+    }
     if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
     comp.render();
     // 2D por cima: imagem, clarão, letreiros, balões, legenda

@@ -1,0 +1,10 @@
+{
+ "nome": "inthistown_r6",
+ "fim": 8,
+ "fps": 30,
+ "cenas": ["cena.js"],
+ "luz": "ouro",
+ "movCamera": 0.5,
+ "maoCamera": 0.35,
+ "visual": { "desfoco": 1.3, "contraste": 0.98, "saturacao": 1.18, "vinheta": 0.25, "limiarBloom": 1.35 }
+}

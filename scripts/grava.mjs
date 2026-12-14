@@ -3,6 +3,7 @@
 //   node grava.mjs <pasta_do_projeto>                       -> <pasta>/imagem.mp4 (vídeo inteiro)
 //   node grava.mjs <pasta> --de 0 --ate 15                   -> só um trecho
 //   node grava.mjs <pasta> --folha 0.5,1.7,3.2 [--saida f.jpg] -> folha de quadros para conferir (não grava vídeo)
+//   node grava.mjs <pasta> --folha 1,2 --quadros <pasta>     -> também salva cada quadro em tamanho cheio
 //   node grava.mjs <pasta> --folha cortes                     -> folha com o 1º quadro depois de cada corte
 //   opções: --escala 0.5 (rascunho rápido)  --fps 30  --chrome "C:\...\chrome.exe"  --crf 17
 import http from 'node:http';
@@ -66,6 +67,8 @@ if (folha) {
   let ts = folha === 'cortes' ? planos.map(p => Math.min(p[0] + 0.05, p[1] - 0.01)) : folha.split(',').map(Number);
   ts = ts.filter(t => t >= de && t <= ate);
   const imgs = []; for (const t of ts) imgs.push([t, await foto(t)]);
+  // --quadros <pasta>: também salva cada quadro em tamanho cheio (quadro_1.20.jpg ...)
+  const qd = opt('quadros', null); if (qd) { fs.mkdirSync(qd, { recursive: true }); for (const [t, b] of imgs) fs.writeFileSync(path.join(qd, `quadro_${t.toFixed(2)}.jpg`), Buffer.from(b, 'base64')); console.log('quadros:', qd); }
   const saida = opt('saida', path.join(PROJ, 'folha.jpg'));
   const b64 = await pg.evaluate(async (imgs) => {
     const col = Math.min(6, imgs.length), w = 270, h = 480, lin = Math.ceil(imgs.length / col);

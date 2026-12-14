@@ -1,0 +1,8 @@
+{
+ "nome": "inthistown_quadros",
+ "fim": 8,
+ "fps": 30,
+ "cenas": ["cena.js"],
+ "luz": "dia",
+ "visual": { "limiarBloom": 1.35 }
+}

@@ -316,4 +316,61 @@ export class Efeitos {
   }
   // tela branca (ou de cor) por cima de tudo
   clarao(forca, cor = '#ffffff') { if (forca > this.flash) { this.flash = forca; this.corFlash = cor; } }
+
+  // placa preta com borda neon e texto branco (estilo "In this Town": +R$1, MAX, OK)
+  // pos = centro; yaw = virada (use C.viraPara para encarar a câmera); pop 0..1 = cresce com pulo; tilt = inclinação em graus
+  placaNeon(pos, yaw = 0, texto = '+R$1', { larg = 3, alt = 1.6, borda = '#43f08a', pop = 1, tilt = 0, cor = '#ffffff' } = {}) {
+    const k = 'neon' + texto + larg + alt + borda + cor;
+    if (!mats[k]) {
+      const W = 1024, H = Math.round(1024 * alt / larg); const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      const r = H * 0.12, b = Math.max(18, H * 0.07);
+      g.fillStyle = borda; g.beginPath(); g.roundRect(0, 0, W, H, r); g.fill();
+      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#26262c'); gr.addColorStop(1, '#0c0c10');
+      g.fillStyle = gr; g.beginPath(); g.roundRect(b, b, W - 2 * b, H - 2 * b, r * 0.7); g.fill();
+      const linhas = texto.split('\n'); let fs = (H - 2 * b) / linhas.length * 0.78;
+      g.font = `${fs}px "Luckiest Guy", sans-serif`; while (Math.max(...linhas.map((l) => g.measureText(l).width)) > W - 2 * b - 50 && fs > 20) { fs -= 4; g.font = `${fs}px "Luckiest Guy", sans-serif`; }
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = cor; g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowOffsetY = fs * 0.06;
+      linhas.forEach((l, i) => g.fillText(l, W / 2, H / 2 + fs * 0.08 + (i - (linhas.length - 1) / 2) * fs * 1.0));
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      mats[k] = new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(0.92, 0.92, 0.92), transparent: true, toneMapped: false, side: THREE.DoubleSide });
+      mats[k + 'g'] = new THREE.MeshBasicMaterial({ color: new THREE.Color(borda).multiplyScalar(1.1), transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending });
+    }
+    G.plano = G.plano || new THREE.PlaneGeometry(1, 1);
+    const s = Math.max(0.001, pop);
+    const brilho = this.peca(G.plano, mats[k + 'g']); brilho.position.set(...pos); brilho.rotation.set(0, yaw, tilt * Math.PI / 180); brilho.scale.set(larg * 1.08 * s, alt * 1.14 * s, 1); brilho.translateZ(-0.02);
+    const m = this.peca(G.plano, mats[k]); m.position.set(...pos); m.rotation.set(0, yaw, tilt * Math.PI / 180); m.scale.set(larg * s, alt * s, 1); m.renderOrder = 6;
+    return m;
+  }
+  _matNota() {
+    if (mats.nota) return mats.nota;
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 120; const g = cv.getContext('2d');
+    g.fillStyle = '#3fbf5c'; g.fillRect(0, 0, 256, 120); g.strokeStyle = '#1f7a35'; g.lineWidth = 10; g.strokeRect(8, 8, 240, 104);
+    g.fillStyle = '#9af0a8'; g.beginPath(); g.ellipse(128, 60, 30, 36, 0, 0, 6.3); g.fill();
+    g.fillStyle = '#1f7a35'; g.font = 'bold 56px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 128, 62);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    return (mats.nota = new THREE.MeshStandardMaterial({ map: t, roughness: 0.7, side: THREE.DoubleSide }));
+  }
+  // chuva de notas: caem girando em volta de um ponto (alt = de onde caem)
+  notas(centro, T, { raio = 4, alt = 9, n = 60, vel = 0.5, tam = 0.55, chao = null } = {}) {
+    const c = new THREE.Vector3(...centro); const piso = chao ?? c.y; G.plano = G.plano || new THREE.PlaneGeometry(1, 1);
+    for (let i = 0; i < n; i++) {
+      const v = (T * vel * (0.8 + hash(i + 1) * 0.5) + hash(i + 2)) % 1;
+      const a = hash(i + 3) * 6.28, r = Math.sqrt(hash(i + 4)) * raio, bal = Math.sin(T * 3 + i) * 0.4;
+      const m = this.peca(G.plano, this._matNota()); m.renderOrder = 0;
+      m.position.set(c.x + Math.cos(a) * r + bal, piso + alt * (1 - v), c.z + Math.sin(a) * r);
+      m.rotation.set(T * (2 + hash(i + 5) * 3) + i, T * (1.5 + hash(i + 6) * 2) + i * 2, i);
+      m.scale.set(tam, tam * 0.47, 1);
+    }
+  }
+  // pilha de notas no chão
+  pilhaNotas(centro, { raio = 1.5, n = 40, tam = 0.6, semente = 1 } = {}) {
+    const c = new THREE.Vector3(...centro); G.caixa2 = G.caixa2 || new THREE.BoxGeometry(1, 0.04, 0.47);
+    for (let i = 0; i < n; i++) {
+      const h = (k) => hash(i * 7 + semente * 31 + k);
+      const r = Math.sqrt(h(1)) * raio, a = h(2) * 6.28, alto = (1 - r / raio) * raio * 0.35;
+      const m = this.peca(G.caixa2, this._matNota()); m.renderOrder = 0; m.castShadow = true;
+      m.position.set(c.x + Math.cos(a) * r, c.y + 0.03 + alto * h(3), c.z + Math.sin(a) * r);
+      m.rotation.set((h(4) - 0.5) * 0.5, h(5) * 6.28, (h(6) - 0.5) * 0.5); m.scale.setScalar(tam);
+    }
+  }
 }

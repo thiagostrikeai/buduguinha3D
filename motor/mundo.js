@@ -46,8 +46,15 @@ float ruido(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f*f*(3.0-2.0*f);
  return mix(mix(mix(hash3(i),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }`;
 const cacheMat = {};
+// modo realista (projeto.json "realista": true): superfícies menos foscas (refletem o céu) e textura procedural mais marcada
+let REAL = false; export function setRealista(v) { REAL = !!v; }
+const DETALHE = `
+ d = mix(1.0, d, 1.9);
+ d *= 0.9 + 0.2 * ruido(p * 0.06) ;                              // manchas grandes (sujeira, desbotado)
+ d *= 0.95 + 0.07 * ruido(p * 13.0);                            // poro fino
+`;
 export function material(tipo, opts = {}) {
-  const k = tipo + JSON.stringify(opts);
+  const k = tipo + JSON.stringify(opts) + (REAL ? 'R' : '');
   if (cacheMat[k]) return cacheMat[k];
   let m;
   if (tipo === 'neon') {
@@ -55,17 +62,18 @@ export function material(tipo, opts = {}) {
     m.userData.neon = true;
   } else {
     const rough = { liso: 0.55, plastico: 0.7, metal: 0.35, vidro: 0.1, gelo: 0.15, marmore: 0.3 }[tipo] ?? 0.85;
-    m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: tipo === 'metal' ? 0.35 : 0, transparent: tipo === 'vidro' || !!opts.tr || tipo === 'campo', opacity: tipo === 'vidro' ? Math.min(0.55, 1 - (opts.tr || 0)) : 1 - (opts.tr || 0) });
+    const roughR = { liso: 0.42, plastico: 0.5, metal: 0.28, vidro: 0.05, gelo: 0.1, marmore: 0.2, concreto: 0.62, paralelepipedo: 0.6, asfalto: 0.7, tijolo: 0.75, madeira: 0.6, tabuas: 0.6, grama: 0.9, areia: 0.9 }[tipo] ?? 0.65;
+    m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: REAL ? roughR : rough, metalness: tipo === 'metal' ? 0.35 : 0, transparent: tipo === 'vidro' || !!opts.tr || tipo === 'campo', opacity: tipo === 'vidro' ? Math.min(0.55, 1 - (opts.tr || 0)) : 1 - (opts.tr || 0) });
     if (tipo === 'campo') { m.opacity = 0.35; m.emissive = new THREE.Color(0.3, 0.5, 1); }
-    const pad = PADRAO[tipo];
-    if (pad && tipo !== 'liso') {
+    const pad = REAL ? (PADRAO[tipo] || PADRAO.plastico) + DETALHE : PADRAO[tipo];
+    if (pad && (tipo !== 'liso' || REAL) && tipo !== 'vidro') {
       m.onBeforeCompile = (s) => {
         s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;')
           .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vec4 wpz = vec4(transformed,1.0);\n #ifdef USE_INSTANCING\n wpz = instanceMatrix*wpz;\n #endif\n vMundo = (modelMatrix*wpz).xyz;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMundo;' + RUIDO)
           .replace('#include <color_fragment>', '#include <color_fragment>\n { vec3 p = vMundo; ' + pad + ' diffuseColor.rgb *= d; }');
       };
-      m.customProgramCacheKey = () => 'rbx_' + tipo;
+      m.customProgramCacheKey = () => 'rbx_' + tipo + (REAL ? '_R' : '');
     }
   }
   cacheMat[k] = m;
@@ -191,6 +199,8 @@ export const LUZ = {
   quarto: [0, 23, 0.6, [120, 108, 140], [90, 90, 130], 0.2, [10, 10, 30], [30, 30, 60]],
   penumbra: [0, 23, 0.4, [80, 80, 138], [80, 80, 138], 0.2, [5, 5, 20], [20, 20, 45]],
   breu: [0, 23, 0, [32, 32, 60], [32, 32, 60], 0.05, [0, 0, 5], [5, 5, 15]],
+  // sol baixo de fim de tarde vindo de lado, céu azul de verdade, preenchimento azulado nas sombras (modo realista)
+  solbaixo: [16.3, 35, 4.2, [128, 132, 150], [170, 178, 200], 0.0, [18, 78, 196], [150, 196, 238], 35],
   salao: [13.6, 60, 1.2, [150, 140, 150], [150, 140, 150], 0.1, [70, 150, 235], [196, 224, 250]],
 };
 
@@ -198,13 +208,28 @@ export function criaCeu() {
   const geo = new THREE.SphereGeometry(4000, 32, 16);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { topo: { value: new THREE.Color() }, horiz: { value: new THREE.Color() }, estrelas: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, corSol: { value: new THREE.Color(1, 1, 0.9) } },
+    uniforms: { real: { value: 0 }, topo: { value: new THREE.Color() }, horiz: { value: new THREE.Color() }, estrelas: { value: 0 }, sol: { value: new THREE.Vector3(0, 1, 0) }, corSol: { value: new THREE.Color(1, 1, 0.9) } },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position.z = gl_Position.w*0.9999; }',
-    fragmentShader: `uniform vec3 topo, horiz, sol, corSol; uniform float estrelas; varying vec3 vD;
+    fragmentShader: `uniform vec3 topo, horiz, sol, corSol; uniform float estrelas, real; varying vec3 vD;
       float h(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164)))*43758.5453); }
+      float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
+      float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 6; i++){ v += a*n2(p); p = p*2.03 + 1.7; a *= 0.5; } return v; }
       void main(){ float y = max(vD.y, 0.0); vec3 c = mix(horiz, topo, pow(y, 0.55));
         if (vD.y < 0.0) c = horiz*0.9;
-        float s = max(dot(vD, normalize(sol)), 0.0); c += corSol*pow(s, 600.0)*2.0 + corSol*pow(s, 8.0)*0.15;
+        float s = max(dot(vD, normalize(sol)), 0.0);
+        if (real > 0.5) {
+          c = mix(horiz, topo, pow(y, 0.42));                                        // azul mais fundo no alto
+          c = mix(c, vec3(1.0, 0.86, 0.68), pow(s, 6.0) * 0.55 * (1.0 - y));       // halo quente em volta do sol baixo
+          if (vD.y > 0.0) {                                                           // nuvens (fbm projetado num teto)
+            vec2 uv = vD.xz / (vD.y + 0.12) * 1.6;
+            float n = fbm(uv + vec2(3.1, 7.4)); float cob = smoothstep(0.52, 0.78, n) * smoothstep(0.0, 0.25, vD.y);
+            float lado = fbm(uv * 1.7 + 11.0);
+            vec3 cn = mix(vec3(0.72, 0.78, 0.9), vec3(1.0, 0.93, 0.84), clamp(lado * 1.2 + pow(s, 4.0), 0.0, 1.0));
+            c = mix(c, cn * 1.05, cob * 0.85);
+          }
+          c += corSol*pow(s, 1800.0)*14.0 + corSol*pow(s, 60.0)*0.6;                 // disco do sol forte (brilha no bloom)
+        } else c += corSol*pow(s, 600.0)*2.0 + corSol*pow(s, 8.0)*0.15;
         if (estrelas > 0.0) { vec3 q = floor(vD*300.0); float e = step(0.996, h(q)); c += vec3(e)*estrelas*smoothstep(0.0,0.2,vD.y); }
         gl_FragColor = vec4(c, 1.0); }`,
   });
