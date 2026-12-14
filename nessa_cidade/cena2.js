@@ -50,16 +50,13 @@ export default async function (C) {
     { placas: [['2 ANOS', { em: [0, 3.3, Z], larg: 1.8, alt: 0.8, borda: '#43f08a', t0: q(27, 'anos') }]] });
   // "E eu?" - o Buduguinha aponta para si
   U(q(28), [['Budu', B, 0, Z, { RightShoulder: [60, 0, -40] }, 'curioso']], { tipo: 'quase', ang: 8, alt: 3.5, mira: 0.95 });
-  // "Meu nome é Ignácio."
+  // "Meu nome é Buduguinha."
   U(q(29), [['Budu', B, 0, Z, 'maosNaCintura', 'orgulhoso']], { tipo: 'medio', ang: -10, alt: 3, mira: 0.95 },
-    { placas: [['IGNÁCIO', { larg: 3.6, alt: 1.3, borda: '#43f08a', t0: q(29, 'ignacio') }]] });
-  // "Ninguém fala Ignácio, é comprido demais."
+    { placas: [['BUDUGUINHA', { larg: 4.2, alt: 1.3, borda: '#43f08a', t0: q(29, 'buduguinha') }]] });
+  // "Ninguém fala Buduguinha, é comprido demais."
   U(q(30), [['Budu', B, 0, Z, 'empe', 'triste'], ['Zeca', E.ZECA, -3, Z + 1.5, 'empe', 'tedio', { ox: 0, oz: Z }], ['Nora', E.NORA, 3, Z + 1.5, 'empe', 'tedio', { ox: 0, oz: Z }]],
     { tipo: 'corpo', alvo: 0, ang: 0, alt: 3, mira: 0.8, dist: 14 },
-    { placas: [['I-G-N-Á-C-I-O', { em: 0, h: 2, larg: 5.4, alt: 1.2, borda: '#ff5050', tilt: -4, t0: q(30, 'comprido') }]] });
-  // "Todo mundo me chama de Nacinho."
-  U(q(31) + 0.05, [['Zeca', E.ZECA, -2, Z, 'acena', 'falando', { fala: true }], ['Nora', E.NORA, 2, Z, 'acena', 'falando', { fala: true }]], { tipo: 'corpo', ang: 0, alt: 3, mira: 0.8 },
-    { placas: [['NACINHO!', { em: [0, 7.4, Z], larg: 3.6, alt: 1.3, borda: '#ffffff', t0: q(31, 'nacinho') }]] });
+    { placas: [['BU-DU-GUI-NHA', { em: 0, h: 2, larg: 5.4, alt: 1.2, borda: '#ff5050', tilt: -4, t0: q(30, 'comprido') }]] });
   // "E apelido não conta." / "Nem um centavo."
   U(q(32), [['Budu', B, 0, Z, 'empe', 'nervoso']], { tipo: 'medio', ang: 12, alt: 3, mira: 0.95 },
     { placas: [['+R$0', { larg: 2.2, alt: 1.2, borda: '#ff5050', t0: q(32, 'conta') }]] });
@@ -71,10 +68,10 @@ export default async function (C) {
   }, { placas: [['eco... eco...', { em: [0, 6.6, Z + 1.3], larg: 3.4, alt: 1, borda: '#9fa8b8', t0: q(34, 'eco') }]] });
   // "Minha melhor amiga, a Nora, fala meu nome completo toda manhã,"
   U(q(35), [['Nora', E.NORA, 0, Z, 'acena', 'feliz']], { tipo: 'medio', ang: 10, alt: 3, mira: 0.95 },
-    { placas: [['NORA', { larg: 2.6, alt: 1.2, borda: '#ff5fb4', t0: q(35, 'nora') }]] });
+    { placas: [['JOANA', { larg: 2.8, alt: 1.2, borda: '#ff5fb4', t0: q(35, 'joana') }]] });
   U(q(35, 'fala'), [['Nora', E.NORA, -1.8, Z, 'acena', 'falando', { ox: 1.8, oz: Z, fala: true }], ['Budu', B, 1.8, Z, 'empe', 'feliz', { ox: -1.8, oz: Z }]],
     { tipo: 'corpo', ang: 0, alt: 3, mira: 0.8 },
-    { placas: [['IGNÁCIO!', { em: 0, h: 2.1, larg: 3.2, alt: 1.2, borda: '#ffffff', t0: q(35, 'nome') }]] });
+    { placas: [['BUDUGUINHA!', { em: 0, h: 2.1, larg: 4, alt: 1.2, borda: '#ffffff', t0: q(35, 'nome') }]] });
   // "…só pra me manter vivo."
   U(q(35, 'so'), [['Budu', B, 0, Z, 'vitoria', 'rindo']], { tipo: 'medio', ang: -12, alt: 3, mira: 0.95 },
     { placas: [['+R$1', { larg: 2, alt: 1.1, t0: q(35, 'vivo') }]] });
