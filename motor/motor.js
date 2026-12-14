@@ -259,7 +259,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sd);
     ceu.material.uniforms.corSol.value.set(dia ? '#fff2c0' : '#c8d4ff'); ceu.position.copy(cam.position);
     // "ceu": { "topo": "#3aa8f9", "horiz": "#9cd0f5", "brilho": 1.6 } no projeto.json: cor do céu igual a uma referência (em sRGB)
-    if (P.ceu) { const kb = P.ceu.brilho ?? 1; if (P.ceu.topo) ceu.material.uniforms.topo.value.set(P.ceu.topo).multiplyScalar(kb); if (P.ceu.horiz) ceu.material.uniforms.horiz.value.set(P.ceu.horiz).multiplyScalar(kb); }
+    if (P.ceu && S.luz === (P.luz || 'dia')) { const kb = P.ceu.brilho ?? 1; if (P.ceu.topo) ceu.material.uniforms.topo.value.set(P.ceu.topo).multiplyScalar(kb); if (P.ceu.horiz) ceu.material.uniforms.horiz.value.set(P.ceu.horiz).multiplyScalar(kb); }
     if (P.neblina === false) cena.fog.far = 1e6; else if (P.neblina) { cena.fog.near = P.neblina[0]; cena.fog.far = P.neblina[1]; }
     cena.fog.color.copy(cor8(horiz));
     if (P.realista) {   // reflexo: o céu de cada luz vira mapa de ambiente (PMREM) para todos os materiais; preenchimento vem do céu (azulado)

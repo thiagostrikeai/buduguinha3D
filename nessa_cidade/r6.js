@@ -155,11 +155,17 @@ export async function criaR6(C) {
   const R = {
     ator(nome, pes, pose = 'empe', rosto = 'neutro', extra = null, o = {}) {
       if (!bonecos[nome]) { const b = monta(nome, o); if (!b) return { pes, altura: () => 5.25, ponto: () => C.V(pes.x, 5, pes.z) }; b.semente = nome.length * 1.7; bonecos[nome] = b; }
-      const b = bonecos[nome]; b.raiz.visible = true; b.usado = true; b.pes = pes;
+      const b = bonecos[nome]; b.raiz.visible = true; b.usado = true; b.pes = pes; const esc = o.escala || 1; b.raiz.scale.setScalar(esc);
       posa(b, pes, pose, rosto, extra, C.T, o.fala);
       { const k = o.sumir || 0, m = b.calca; if (!m.userData.proprio) { b.calca = m.clone(); b.pD.children[0].material = b.calca; b.pE.children[0].material = b.calca; b.calca.userData.proprio = 1; }   // pernas somem (some pelos pés)
         if (b.calca.transparent !== (k > 0)) { b.calca.transparent = k > 0; b.calca.needsUpdate = true; } b.calca.opacity = 1 - k; b.calca.depthWrite = k < 0.5; }
-      return { pes, raiz: b.raiz, altura: () => 5.25, ponto: (parte = 'Head', off = [0, 0, 0]) => { b.raiz.updateMatrixWorld(true); return new THREE.Vector3(...off).applyMatrix4(b.cab.matrixWorld); } };
+      { // sumirCorpo: tronco e braços ficam transparentes; soCabeca: só a cabeça (e o cabelo/boné) aparece
+        const k = o.sumirCorpo || 0;
+        if (!b.camProp) { const m0 = b.torso.children[0].material; b.camProp = m0.clone(); b.torso.children[0].material = b.camProp; for (const j of [b.bD, b.bE]) j.traverse(x => { if (x.isMesh) { x.material = x.material === m0 ? b.camProp : x.material.clone(); } }); }
+        const mats = new Set([b.camProp]); for (const j of [b.bD, b.bE]) j.traverse(x => { if (x.isMesh) mats.add(x.material); });
+        for (const m of mats) { if (m.transparent !== (k > 0)) { m.transparent = k > 0; m.needsUpdate = true; } m.opacity = 1 - k; m.depthWrite = k < 0.5; }
+        const v = !o.soCabeca; b.torso.children[0].visible = v; b.bD.visible = v; b.bE.visible = v; b.pD.visible = v; b.pE.visible = v; }
+      return { pes, raiz: b.raiz, altura: () => 5.25 * esc, ponto: (parte = 'Head', off = [0, 0, 0]) => { b.raiz.updateMatrixWorld(true); return new THREE.Vector3(...off).applyMatrix4(b.cab.matrixWorld); } };
     },
     // chamar no começo de cada plano: esconde quem não está nele e zera a escolha de rostos
     molde: carregaMolde,

@@ -193,9 +193,4 @@ export default async function (C) {
     const cam = C.enquadra(o, 'medio', { ang: -12, alt: 3, mira: 0.95 });
     return placa(cam, cabeca(o, 2.1), '+R$1\nOK', { larg: 2.8, alt: 2, borda: '#ff5fb4', t0: q(19, 'ela') });
   });
-  // fim do trecho 1 (a cena 2 continua em q(20))
-  P(q(20), (u, T) => {
-    const o = R.ator('Ok', olha(0, Z, 0, 40, Y), 'vitoria', 'rindo', null, E.OK);
-    return C.enquadra(o, 'aberto', { ang: 0, alt: 4 });
-  });
 }

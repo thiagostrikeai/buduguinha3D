@@ -3,7 +3,10 @@
  "fim": 191.9,
  "fps": 30,
  "cenas": [
-  "cena1.js"
+  "cena1.js",
+  "cena2.js",
+  "cena3.js",
+  "cena4.js"
  ],
  "luz": "solbaixo",
  "realista": true,
