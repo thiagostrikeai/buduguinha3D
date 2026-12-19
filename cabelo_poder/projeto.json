@@ -1,10 +1,8 @@
 {
- "nome": "buduguinha_hd",
- "fim": 42,
+ "nome": "cabelo_poder",
+ "fim": 117.0,
  "fps": 30,
- "cenas": [
-  "cena.js"
- ],
+ "cenas": ["cena1.js", "cena2.js", "cena3.js"],
  "luz": "solbaixo",
  "realista": true,
  "reflexo": 0.1,
@@ -14,20 +12,9 @@
  "fonteLegenda": "montserrat",
  "tamLegenda": 92,
  "alturaLegenda": 0.62,
- "visual": {
-  "desfoco": 2.2,
-  "bloom": 0.45,
-  "limiarBloom": 1.25,
-  "exposicao": 0.95,
-  "contraste": 1.08,
-  "saturacao": 1.4,
-  "vinheta": 0.16,
-  "tom": 0.04
- },
- "ceu": {
-  "topo": "#1d68dc",
-  "horiz": "#86c0f0",
-  "brilho": 1.5
- },
- "corSol": "#fff6ea"
+ "visual": { "desfoco": 2.2, "bloom": 0.45, "limiarBloom": 1.25, "exposicao": 0.95, "contraste": 1.08, "saturacao": 1.4, "vinheta": 0.16, "tom": 0.04 },
+ "ceu": { "topo": "#1d68dc", "horiz": "#86c0f0", "brilho": 1.5 },
+ "corSol": "#fff6ea",
+ "narracao": "narracao.wav",
+ "destaque": ["careca", "poder", "cabelo"]
 }
