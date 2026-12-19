@@ -7,10 +7,10 @@
  ],
  "luz": "solbaixo",
  "realista": true,
- "reflexo": 0.05,
+ "reflexo": 0.1,
  "preenchimento": 1.0,
  "movCamera": 0,
- "maoCamera": 0,
+ "maoCamera": 0.12,
  "legenda": false,
  "visual": {
   "desfoco": 2.2,
