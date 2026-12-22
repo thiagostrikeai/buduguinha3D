@@ -112,11 +112,11 @@ export function criaMundo(C) {
     const p = membros[l > 0 ? 'pD' : 'pE'] = J(l * 3.5, 12.6, 0, cof); paredao(p, 0, -3, 0, 4, 5, 4.6, 2, 3, l + 11); paredao(p, 0, -8, 0.2, 4.7, 4.8, 5.2, 2, 3, l + 13); malha(bloco(5.6, 2.4, 8, 0.5), aco[1], p, [0, -11.3, 1.2]); for (let i = 0; i < 3; i++) malha(bloco(1.7, 1.7, 1.8, 0.35), aco[2], p, [-1.8 + i * 1.8, -11.6, 5.2]);
     // corrente (cadarço!) no tornozelo
     for (let i = 0; i < 9; i++) malha(new THREE.TorusGeometry(0.62, 0.2, 6, 12), ouro, p, [-2.6 + i * 0.65, -9.7 + Math.abs(i - 4) * 0.12, 3.2], [i % 2 ? Math.PI / 2 : 0, 0.3, 0]); for (let i = 0; i < 6; i++) malha(new THREE.TorusGeometry(0.62, 0.2, 6, 12), ouro, p, [l * (2.6 + i * 0.35), -9.9 - i * 0.42, 3.4 + i * 0.5], [i % 2 ? Math.PI / 2 : 0, 0, 0.6]); }
-  function cofrao({ x, z, ang = 0, fase = 0, amp = 1, bracos = 0, abre = 0.6, olha = 0 }) {
-    cof.visible = true; const s = Math.sin(fase), k = Math.abs(Math.cos(fase)); cof.position.set(x, altura(x, z) + k * 0.5 * amp, z); cof.rotation.set(0, ang, s * 0.05 * amp);
+  function cofrao({ x, z, ang = 0, fase = 0, amp = 1, bracos = 0, abre = 0.6, olha = 0, y = null, vira = 0, junto = 0 }) {
+    cof.visible = true; const s = Math.sin(fase), k = Math.abs(Math.cos(fase)); cof.position.set(x, (y ?? altura(x, z)) + k * 0.5 * amp, z); membros.pD.position.x = 3.5 - junto * 0.7; membros.pE.position.x = -membros.pD.position.x; cof.rotation.set(0, ang, s * 0.05 * amp);
     membros.pD.rotation.x = -s * 0.5 * amp; membros.pE.rotation.x = s * 0.5 * amp; membros.pD.position.y = 12.6 + Math.max(0, s) * 1.3 * amp; membros.pE.position.y = 12.6 + Math.max(0, -s) * 1.3 * amp;
     for (const [n, l] of [['bD', 1], ['bE', -1]]) { membros[n].rotation.set(l * s * 0.45 * amp - bracos * 1.1, 0, l * (0.22 + bracos * 0.75)); membros[n].userData.cot.rotation.set(-0.5 - bracos * 0.5, 0, 0); }
-    tr.rotation.set(0.1 + bracos * -0.1, s * 0.1 * amp, 0); cb.rotation.set(olha, -s * 0.1 * amp, 0); boca.scale.set(1, 0.5 + abre, 1); vol.rotation.z = fase * 0.7; sobr[0].position.y = sobr[1].position.y = 4.7 - 0.15 * abre; return cof; }
+    tr.rotation.set(0.1 + bracos * -0.1, s * 0.1 * amp, 0); cb.rotation.set(olha, vira - s * 0.1 * amp, 0); boca.scale.set(1, 0.5 + abre, 1); vol.rotation.z = fase * 0.7; sobr[0].position.y = sobr[1].position.y = 4.7 - 0.15 * abre; return cof; }
 
   // poeira em desenho (bolinhas chapadas que crescem e somem) e riscos de vento
   const poV = novoToon('#a5e04a', { forca: 0.1, emissive: new THREE.Color('#3c6a10'), emissiveIntensity: 0.35 }), poM = novoToon('#e6b6c4', { forca: 0.05, emissive: new THREE.Color('#7a4a5a'), emissiveIntensity: 0.3 }); const po = Array.from({ length: 60 }, () => { const o = malha(bola, poM); o.castShadow = false; return o; });
