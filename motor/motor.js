@@ -9,6 +9,7 @@ import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha, setRealista } from './m
 import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
 import { Efeitos } from './fx.js';
 import { montaVisual } from './visual.js';
+import { PasseTinta } from './tinta.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -29,6 +30,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   }
   const P = await json(projeto + '/projeto.json');
   let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
+  if (P.horizontal) [largura, altura] = [Math.round(altura), Math.round(largura)];   // "horizontal": true = 16:9
   setRealista(P.realista); await carregaAtores(assets);
 
   // ---------- renderizador ----------
@@ -48,6 +50,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   cena.userData.cam = cam;   // efeitos que olham para a câmera (fx.sol)
   comp.addPass(new RenderPass(cena, cam));
   const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
+  const TINTA = P.tinta ? new PasseTinta(cena, cam, largura, altura, P.tinta) : null; if (TINTA) { comp.addPass(TINTA); gl.toneMapping = THREE.NeutralToneMapping; if (VIS) VIS.prof = TINTA.rt.depthTexture; }
   if (VIS) comp.addPass(VIS.dof);
   // "olhoPeixe": 0.3 no projeto.json = lente de olho de peixe (vídeos em primeira pessoa / POV)
   if (P.olhoPeixe) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, k: { value: P.olhoPeixe }, asp: { value: largura / altura } },
@@ -61,12 +64,12 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   comp.addPass(new OutputPass());
   if (VIS) comp.addPass(VIS.grade);
   const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d');
-  const fx = new Efeitos(cena); const UI = largura / 1080;
+  const fx = new Efeitos(cena); const UI = Math.min(largura, altura) / 1080;
 
   // ---------- estado da cena ----------
   const planos = []; const atores = {}; const pedidosAtor = new Map(); const objetos = {}; const cenarios = {};
   let objDefs = null; const malhaNome = {};
-  const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
+  const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], huds: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
 
   const C = {
     THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
@@ -112,6 +115,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     fx,
     tremor(t, forca = 0.35) { S.tremores.push([t, forca]); },
     texto(txt, { y = 0.22, tam = 120, cor = '#ffffff', borda = '#111', t0 = null, fonte = 'Luckiest Guy' } = {}) { S.textos.push({ txt, y, tam, cor, borda, t0: t0 ?? S.plano?.t0 ?? 0, fonte }); },
+    hud(fn) { S.huds.push(fn); },   // desenho 2D livre por cima: fn(g2, largura, altura, UI)
     balao(ator, txt, { t0 = null } = {}) { S.baloes.push({ ator, txt, t0: t0 ?? S.plano?.t0 ?? 0 }); },
     povo(modo = 'mudo', { centro = [0, 0], raio = 10, n = 14, olhaPara = null, semente = 1, y = 0, buraco = 3 } = {}) {
       for (let i = 0; i < n; i++) {
@@ -211,7 +215,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   // ---------- desenha um quadro ----------
   const calmaModo = ['in', 'out', 'in', 'out', 'arco']; let envLuz = null;
   function quadro(T) {
-    S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
+    S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
     fx.inicio();
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
@@ -273,10 +277,12 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
     if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
+    if (TINTA) TINTA.antes();
     comp.render();
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
     g2.drawImage(gl.domElement, 0, 0);
     if (fx.flash > 0) { g2.globalAlpha = clamp(fx.flash); g2.fillStyle = fx.corFlash; g2.fillRect(0, 0, largura, altura); g2.globalAlpha = 1; }
+    for (const f of S.huds) { g2.save(); f(g2, largura, altura, UI, cam); g2.restore(); }
     for (const t of S.textos) {
       const k = passa(clamp((T - t.t0) / 0.2)); const tam = t.tam * UI * (0.5 + 0.5 * k);
       g2.save(); g2.font = `${t.fonte === 'Montserrat' ? '900 ' : ''}${tam}px "${t.fonte}"`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';

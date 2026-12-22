@@ -214,6 +214,7 @@ export async function criaR6HD(C) {
     const im = await img(`/assets/rostos/${pack.MEME[m - 1]}.png`);
     const cv = canvas(FW, FH), g = cv.getContext('2d');
     const w = FW * 0.93, h = FH * 0.6, cy = FH * 0.54;     // decal cobre ~±60° da frente e ~60% da altura da cabeça
+    if (m === 124) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 9; for (const q of [-0.115, 0.115]) { g.beginPath(); g.ellipse(FW / 2 + q * w, cy - h * 0.13, w * 0.095, h * 0.16, 0, 0, 7); g.fill(); g.stroke(); } }   // olho branco atrás do cifrão
     g.drawImage(im, FW / 2 - w / 2, cy - h / 2, w, h);
     const t = texDe(cv); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
     return (memes[m] = new THREE.MeshPhysicalMaterial({ map: t, transparent: true, roughness: 0.45, clearcoat: 0.2, clearcoatRoughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false }));
@@ -260,7 +261,7 @@ export async function criaR6HD(C) {
       else {
         j.add(malha(mCal ? (lado > 0 ? GEO.pDirT : GEO.pEsqT) : GEO.perna, calca, -0.81));
         const t = malha(GEO.tenis, new THREE.MeshPhysicalMaterial({ color: o.corTenis || '#f2f2f4', roughness: 0.55, clearcoat: 0.3 }), -1.79); j.add(t);
-        const s = malha(GEO.sola, new THREE.MeshStandardMaterial({ color: '#8d9098', roughness: 0.7 }), -1.95); j.add(s);
+        const s = malha(GEO.sola, new THREE.MeshStandardMaterial({ color: '#8d9098', roughness: 0.7 }), -1.965); j.add(s);
         const fx = malha(caixa(1.03, 0.07, 1.05, 0.03), new THREE.MeshStandardMaterial({ color: '#b4b8c0', roughness: 0.6 }), -1.66); j.add(fx);
       }
       return j;

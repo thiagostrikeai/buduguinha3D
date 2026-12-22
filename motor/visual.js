@@ -56,11 +56,12 @@ export function montaVisual(comp, gl, cam, largura, altura, P) {
   for (const rt of [comp.renderTarget1, comp.renderTarget2]) { rt.depthTexture = new THREE.DepthTexture(largura, altura); rt.depthTexture.type = THREE.UnsignedIntType; }
   const dof = new ShaderPass(DOF); dof.uniforms.res.value.set(largura, altura); dof.uniforms.maxRaio.value = 7 * v.desfoco * largura / 1080;
   const r0 = dof.render.bind(dof);
-  dof.render = (r, w, read, dt, m) => { dof.uniforms.tDepth.value = read.depthTexture; r0(r, w, read, dt, m); };
+  const api = {};
+  dof.render = (r, w, read, dt, m) => { dof.uniforms.tDepth.value = api.prof || read.depthTexture; r0(r, w, read, dt, m); };
   const grade = new ShaderPass(GRADE); grade.uniforms.res.value.set(largura, altura);
   for (const k of ['contraste', 'saturacao', 'vinheta', 'tom', 'grao']) grade.uniforms[k].value = v[k];
   gl.toneMapping = THREE.ACESFilmicToneMapping;
-  return {
+  return Object.assign(api, {
     dof, grade, v,
     // a cada quadro: foco na distância do alvo; faixa nítida cresce com a distância (plano aberto quase sem desfoco)
     quadro(T, pos, alvo, bloom, luz) {
@@ -75,5 +76,5 @@ export function montaVisual(comp, gl, cam, largura, altura, P) {
       const noite = /noite|breu|penumbra|roxo|fogo/.test(luz);
       grade.uniforms.tom.value = v.tom * (noite ? 1.6 : 1);
     },
-  };
+  });
 }

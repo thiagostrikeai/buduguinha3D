@@ -1,0 +1,1 @@
+../trancaforte/mundo.js

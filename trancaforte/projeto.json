@@ -1,0 +1,34 @@
+{
+ "nome": "trancaforte",
+ "fim": 189.79,
+ "fps": 30,
+ "horizontal": true,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0.1,
+ "legenda": false,
+ "corSol": "#fff0d8",
+ "neblina": [
+  90,
+  900
+ ],
+ "sombraAlcance": 45,
+ "visual": {
+  "desfoco": 0.3,
+  "bloom": 0.35,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.06,
+  "saturacao": 1.08,
+  "vinheta": 0.12,
+  "tom": 0.03
+ },
+ "legendaTela": false
+}

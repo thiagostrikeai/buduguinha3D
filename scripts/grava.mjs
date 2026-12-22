@@ -58,6 +58,7 @@ await pg.waitForFunction('window.MOTOR_PRONTO || window.MOTOR_ERRO', { timeout: 
 const err = await pg.evaluate('window.MOTOR_ERRO'); if (err) { console.error(err); await nav.close(); process.exit(1); }
 const planos = await pg.evaluate('MOTOR.planos.map(p => [p.t0, p.t1])');
 fs.writeFileSync(path.join(PROJ, 'cortes.json'), JSON.stringify(planos.map(p => p[0])));
+const nomes = await pg.evaluate('globalThis.PLANOS_NOMES || null'); if (nomes) fs.writeFileSync(path.join(PROJ, 'planos.json'), JSON.stringify(nomes));
 const media = planos.reduce((s, p) => s + (p[1] - p[0]), 0) / planos.length;
 console.log(`${planos.length} planos, média ${media.toFixed(2)} s por plano (meta 1 a 1,5)`);
 const foto = (t) => pg.evaluate((t) => { MOTOR.quadro(t); return MOTOR.out.toDataURL('image/jpeg', 0.93).split(',')[1]; }, t);
