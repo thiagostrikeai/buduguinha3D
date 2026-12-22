@@ -34,7 +34,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   setRealista(P.realista); await carregaAtores(assets);
 
   // ---------- renderizador ----------
-  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const gl = new THREE.WebGLRenderer({ antialias: !P.tinta, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   gl.setPixelRatio(1); gl.setSize(largura, altura, false);
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   gl.toneMapping = THREE.NeutralToneMapping; gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -42,7 +42,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const cam = new THREE.PerspectiveCamera(60, largura / altura, 0.1, 6000);
   const ceu = criaCeu(); cena.add(ceu);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.4); cena.add(hemi);
-  const sol = new THREE.DirectionalLight(0xffffff, 2.5); sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096);
+  const sol = new THREE.DirectionalLight(0xffffff, 2.5); sol.castShadow = true; sol.shadow.mapSize.set(P.sombraMapa || 4096, P.sombraMapa || 4096);
   Object.assign(sol.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 800 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   cena.add(sol); cena.add(sol.target);
   cena.fog = new THREE.Fog(0xcfe6ff, 220, 1400);
@@ -63,7 +63,14 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   if (VIS) comp.addPass(VIS.grade);
-  const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d');
+  if (P.suaviza) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / largura, 1 / altura) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv; float L(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
+      void main(){ vec3 m = texture2D(tDiffuse, vUv).rgb; float a = L(texture2D(tDiffuse, vUv + vec2(-.5,-.5)*px*2.).rgb), b = L(texture2D(tDiffuse, vUv + vec2(.5,-.5)*px*2.).rgb), c = L(texture2D(tDiffuse, vUv + vec2(-.5,.5)*px*2.).rgb), d = L(texture2D(tDiffuse, vUv + vec2(.5,.5)*px*2.).rgb), M = L(m);
+        float mn = min(M, min(min(a,b), min(c,d))), mx = max(M, max(max(a,b), max(c,d))); if (mx - mn < max(.03, mx*.08)) { gl_FragColor = vec4(m, 1.); return; }
+        vec2 dir = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float rd = max((a+b+c+d)*.03125, .0078); dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + rd), -8., 8.) * px;
+        vec3 A = .5*(texture2D(tDiffuse, vUv + dir*(-1./6.)).rgb + texture2D(tDiffuse, vUv + dir*(1./6.)).rgb), B = A*.5 + .25*(texture2D(tDiffuse, vUv - dir*.5).rgb + texture2D(tDiffuse, vUv + dir*.5).rgb); float lb = L(B);
+        gl_FragColor = vec4((lb < mn || lb > mx) ? A : B, 1.); }` }));
+  const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d', { willReadFrequently: !!P.leituraDireta }); let S_px, S_im;
   const fx = new Efeitos(cena); const UI = Math.min(largura, altura) / 1080;
 
   // ---------- estado da cena ----------
@@ -277,10 +284,13 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
     if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
-    if (TINTA) TINTA.antes();
+    if (TINTA) TINTA.antes(); cena.userData.antes?.(cam);
     comp.render();
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
-    g2.drawImage(gl.domElement, 0, 0);
+    if (P.leituraDireta) {   // gravação sem placa de vídeo: ler os pixels direto é bem mais rápido que drawImage
+      const g = gl.getContext(), n = largura * 4; if (!S_px) { S_px = new Uint8Array(n * altura); S_im = new ImageData(largura, altura); }
+      gl.setRenderTarget(null); g.readPixels(0, 0, largura, altura, g.RGBA, g.UNSIGNED_BYTE, S_px); for (let y = 0; y < altura; y++) S_im.data.set(S_px.subarray(y * n, y * n + n), (altura - 1 - y) * n); g2.putImageData(S_im, 0, 0);
+    } else g2.drawImage(gl.domElement, 0, 0);
     if (fx.flash > 0) { g2.globalAlpha = clamp(fx.flash); g2.fillStyle = fx.corFlash; g2.fillRect(0, 0, largura, altura); g2.globalAlpha = 1; }
     for (const f of S.huds) { g2.save(); f(g2, largura, altura, UI, cam); g2.restore(); }
     for (const t of S.textos) {
@@ -299,5 +309,5 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     legenda(T);
     return { plano: p.i, t0: p.t0, atores: [...S.usados] };
   }
-  return { quadro, planos, C, out, P, cam, atores, cena };
+  return { gl, comp, sol, quadro, planos, C, out, P, cam, atores, cena };
 }

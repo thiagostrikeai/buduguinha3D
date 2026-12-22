@@ -66,6 +66,7 @@ export async function monta(C) {
     for (let i = 0; i < 16; i++) M(bloco(2, 15, 0.5, 0.02), i % 2 ? p1 : p2, c, [-15 + i * 2, 7.5, -10]); for (let i = 0; i < 11; i++) M(bloco(0.5, 15, 2, 0.02), i % 2 ? p1 : p2, c, [-15.5, 7.5, -9 + i * 2]);
     M(bloco(31, 0.9, 0.7, 0.08), br, c, [0, 0.45, -9.7]);
     for (let i = 0; i < 11; i++) M(bloco(0.5, 15, 2, 0.02), i % 2 ? p1 : p2, c, [16, 7.5, -9 + i * 2]);
+    { const te = M(bloco(33, 0.6, 27, 0.05), br, c, [0.3, 15.3, 3.4]); te.castShadow = false; }
     // armário aberto com caixas
     const ar = J(-8.5, 0, -8.3, c); M(bloco(8, 11, 0.3, 0.05), mad2, ar, [0, 5.5, -1.2]); for (const l of [-1, 1]) { M(bloco(0.4, 11, 3, 0.08), mad, ar, [l * 4, 5.5, 0]); M(bloco(3.9, 10.6, 0.35, 0.1), mad, ar, [l * 5.9, 5.5, 1.6], [0, l * -0.35, 0]); M(esf, ouro, ar, [l * 7.2, 5.5, 2.4]).scale.setScalar(0.22); } for (const y of [0.2, 7.6, 10.9]) M(bloco(8.2, 0.4, 3.1, 0.08), mad, ar, [0, y, 0]); M(cil(0.1, 0.1, 7.6).rotateZ(Math.PI / 2), ferro, ar, [0, 6.8, 0]);
     ['#2f6df0', '#e2453c', '#3aa76d', '#8a5fd0', '#f2b53a', '#2f6df0'].forEach((k, i) => M(bloco(0.45, 3.6, 2, 0.15), novoToon(k), ar, [-3 + i * 1.05, 4.8, 0], [0, 0, 0.02 * (i % 3 - 1)])); M(bloco(2, 1.5, 2, 0.08), novoToon('#c59a68'), ar, [-2.4, 8.6, 0]); M(bloco(1.6, 1.1, 1.8, 0.08), novoToon('#7fb0d6'), ar, [2.6, 8.4, 0]);

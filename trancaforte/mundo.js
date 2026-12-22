@@ -28,7 +28,10 @@ export function criaMundo(C) {
     for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i); x = Math.sign(x) * Math.pow(Math.abs(x) / 800, 1.7) * 800; { const q = (z + 800) / 1600; z = q < 0.4 ? -1.9 * 800 * Math.pow((0.4 - q) / 0.4, 1.7) * 0.5 : q < 0.8 ? (q - 0.4) / 0.4 * 120 : 120 + Math.pow((q - 0.8) / 0.2, 1.8) * 640; } p.setXYZ(i, x, altura(x, z), z);
       const n = 0.5 + 0.5 * Math.sin(x * 0.09 + Math.sin(z * 0.07) * 2) * Math.cos(z * 0.08); c.copy(b).lerp(a, n); c.lerp(t, 1 - C.suave((trilha(x, z) - 2.6) / 1.6)); const hh = altura(x, z), g0 = altura(x, z > 67 ? 100 : 40); if (z > 45 && z < 89.5 && hh < g0 - 1.2) { const f = Math.sin(hh * 0.9 + Math.sin(x * 0.1) * 1.5); c.set(f > 0.35 ? '#c9707a' : f > -0.4 ? '#8d4a86' : '#5c3a7c'); } cor.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(cor, 3)); g.computeVertexNormals();
-    const m = malha(g, novoToon('#ffffff', { vertexColors: true, pincel: 0.35, forca: 0.35 })); m.castShadow = false; }
+    // terreno em ladrilhos: só desenha o que a câmera vê
+    const mt = novoToon('#ffffff', { vertexColors: true, pincel: 0.35, forca: 0.35 }), ix = g.index.array, lad = new Map();
+    for (let i = 0; i < ix.length; i += 3) { const x = p.getX(ix[i]), z = p.getZ(ix[i]), k = Math.round(Math.sign(x) * Math.sqrt(Math.abs(x) / 9)) + '_' + Math.round(Math.sign(z - 60) * Math.sqrt(Math.abs(z - 60) / 9)); if (!lad.has(k)) lad.set(k, []); lad.get(k).push(ix[i], ix[i + 1], ix[i + 2]); }
+    for (const L of lad.values()) { const mapa = new Map(), ps = [], ns = [], cs = [], id = []; for (const v of L) { if (!mapa.has(v)) { mapa.set(v, ps.length / 3); ps.push(p.getX(v), p.getY(v), p.getZ(v)); const n = g.attributes.normal; ns.push(n.getX(v), n.getY(v), n.getZ(v)); cs.push(cor[v * 3], cor[v * 3 + 1], cor[v * 3 + 2]); } id.push(mapa.get(v)); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(ps, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(ns, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3)); q.setIndex(id); const o = malha(q, mt); o.castShadow = false; o.renderOrder = 2; } }
 
   // ---------- grama ----------
   const relogio = { value: 0 }; let grama;
@@ -40,11 +43,14 @@ export function criaMundo(C) {
       s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.,1.,0.);').replace('#include <begin_vertex>', `vec3 transformed = position; { vec4 w0 = instanceMatrix * vec4(0.,0.,0.,1.); float o = sin(uT*2.1 + w0.x*.35 + w0.z*.22) + .5*sin(uT*4.7 + w0.x*1.3); transformed.z += o * .13 * position.y * position.y; transformed.x += o * .06 * position.y * position.y; }`);
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize((viewMatrix * vec4(0.,1.,0.,0.)).xyz);'); };
     m.customProgramCacheKey = () => 'grama';
-    const planta = (n, cx, cz, R0, R1) => { const grama = new THREE.InstancedMesh(g, m, n); const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cc = new THREE.Color();
+    const planta = (n, cx, cz, R0, R1) => { const grama = new THREE.Group(), cel = new Map(); const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), cc = new THREE.Color();
     for (let i = 0; i < n; i++) { let x, z; do { const r = R0 + R1 * Math.pow(rnd(), 0.72), a = rnd() * Math.PI * 2; x = cx + Math.cos(a) * r; z = cz + Math.sin(a) * r; } while ((trilha(x, z) < 2.6 + rnd() * 1.3 && rnd() > 0.04) || (z > 47 && z < 88 && altura(x, z) < -0.6));
-      const h = 0.55 + rnd() * 0.75; e.set(0, rnd() * 6.28, (rnd() - 0.5) * 0.5); q.setFromEuler(e); M.compose(V(x, altura(x, z) - 0.03, z), q, V(1 + rnd() * 0.6, h, h)); grama.setMatrixAt(i, M);
-      const l = 0.78 + rnd() * 0.36; grama.setColorAt(i, cc.setRGB(l, l * (0.88 + rnd() * 0.18), l)); }
-    grama.receiveShadow = true; grama.frustumCulled = false; grama.layers.set(1); cena.add(grama); return grama; }; grama = [planta(95000, 0, 0, 3, 72), planta(60000, 2, 34, 1, 40), planta(60000, 4, 102, 1, 40)]; }
+      const h = 0.55 + rnd() * 0.75; e.set(0, rnd() * 6.28, (rnd() - 0.5) * 0.5); q.setFromEuler(e); M.compose(V(x, altura(x, z) - 0.03, z), q, V(1 + rnd() * 0.6, h, h)); const kc = Math.floor(x / 9) + '_' + Math.floor(z / 9); if (!cel.has(kc)) cel.set(kc, []); const it = [M.clone()]; cel.get(kc).push(it);
+      const l = 0.78 + rnd() * 0.36; it.push(l, l * (0.88 + rnd() * 0.18)); }
+    for (const L of cel.values()) { const im = new THREE.InstancedMesh(g, m, L.length); L.forEach(([mm, a, b], i) => { im.setMatrixAt(i, mm); im.setColorAt(i, cc.setRGB(a, b, a)); }); im.receiveShadow = true; im.layers.set(1); im.computeBoundingSphere(); im.boundingSphere.radius += 1; im.matrixAutoUpdate = false; celulas.push(im); grama.add(im); } cena.add(grama); return grama; }; const celulas = [];
+    // lâminas longe da câmera usam malha mais leve (mesmo desenho, menos divisões)
+    const leve = (S) => { const q = g.clone(), id = []; for (let i = 0; i < L; i += S) { const a = i * 2, b = Math.min(L, i + S) * 2; id.push(a, a + 1, b, a + 1, b + 1, b); } q.setIndex(id); return q; };
+    const g2 = leve(2), g3 = leve(3); cena.userData.antes = (cam) => { for (const c of celulas) { const d = c.boundingSphere.center.distanceTo(cam.position); c.renderOrder = d * 0.001; c.geometry = d < 24 ? g : d < 45 ? g2 : g3; } }; grama = [planta(95000, 0, 0, 3, 72), planta(60000, 2, 34, 1, 40), planta(60000, 4, 102, 1, 40)]; }
 
   // ---------- pedras e árvores ----------
   const pedraM = [novoToon('#7d86a8', { pincel: 1.1 }), novoToon('#66709a', { pincel: 1.1 })];
@@ -80,7 +86,7 @@ export function criaMundo(C) {
         vec2 p = v.xz/(abs(y)+.18); p = mat2(.86,.5,-.5,.86)*p; float s = fb(vec2(p.x*.55+uT*.012, p.y*2.6)+fb(p*1.3)*.6); c = mix(c, vec3(1.,.86,.78), smoothstep(.5,.78,s)*.55*smoothstep(.02,.2,y));
         { vec3 e = mix(vec3(.95,.4,.42), vec3(.3,.2,.5), smoothstep(-.02,.2,y)); e = mix(e, vec3(.05,.07,.24), smoothstep(.15,.7,y)); e = mix(e, vec3(.75,.4,.6), smoothstep(.5,.78,s)*.35*smoothstep(.02,.2,y)); c = mix(c, e, uN); }
         float st = step(.9985, h(floor(v.xy*420.)))*smoothstep(.35,.7,y); c += st*.8; gl_FragColor = vec4(c,1.); }` }));
-  ceu.layers.set(1); ceu.renderOrder = -10; ceu.frustumCulled = false; cena.add(ceu);
+  ceu.layers.set(1); ceu.renderOrder = 999; ceu.frustumCulled = false; cena.add(ceu);
   const lua = (x, y, z, R, cor, fechadura) => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'); g.fillStyle = cor[0]; g.beginPath(); g.arc(256, 256, 232, 0, 7); g.fill(); g.save(); g.clip();
     g.fillStyle = cor[1]; for (let i = 0; i < 26; i++) { g.globalAlpha = 0.5; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, 14 + rnd() * 46, 10 + rnd() * 34, rnd() * 3, 0, 7); g.fill(); } g.globalAlpha = 0.35; g.beginPath(); g.arc(330, 300, 250, 0, 7); g.arc(215, 225, 250, 0, 7, true); g.fill(); g.globalAlpha = 1; g.restore();
     if (fechadura) { g.fillStyle = '#153a55'; g.strokeStyle = '#c99a6a'; g.lineWidth = 12; g.beginPath(); g.moveTo(226, 268); g.lineTo(196, 392); g.lineTo(316, 392); g.lineTo(286, 268); g.arc(256, 210, 66, 1.1, Math.PI - 1.1, true); g.closePath(); g.stroke(); g.fill(); }

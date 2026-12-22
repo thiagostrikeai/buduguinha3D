@@ -28,7 +28,11 @@
   "contraste": 1.06,
   "saturacao": 1.08,
   "vinheta": 0.12,
-  "tom": 0.03
+  "tom": 0.03,
+  "amostras": 11
  },
- "legendaTela": false
+ "legendaTela": true,
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true
 }

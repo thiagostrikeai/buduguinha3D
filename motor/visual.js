@@ -19,8 +19,8 @@ const DOF = {
       vec4 base = texture2D(tDiffuse, vUv);
       if (r < 0.6) { gl_FragColor = base; return; }
       vec3 soma = base.rgb; float peso = 1.0;
-      for (int i = 0; i < 24; i++) {                       // disco de Vogel (bokeh redondo)
-        float fi = float(i); float rr = sqrt((fi + 0.5) / 24.0) * r; float a = fi * 2.39996;
+      for (int i = 0; i < AMOSTRAS; i++) {                       // disco de Vogel (bokeh redondo)
+        float fi = float(i); float rr = sqrt((fi + 0.5) / float(AMOSTRAS)) * r; float a = fi * 2.39996;
         vec2 o = vec2(cos(a), sin(a)) * rr / res;
         float cs = abs(coc(dist(vUv + o))) * maxRaio;      // não deixa o fundo borrado "vazar" por cima do que está em foco
         float w = smoothstep(rr - 1.0, rr + 1.0, cs + 0.5);
@@ -54,7 +54,7 @@ const GRADE = {
 export function montaVisual(comp, gl, cam, largura, altura, P) {
   const v = Object.assign({ desfoco: 0.25, bloom: 0.22, limiarBloom: 1.35, exposicao: 0.85, contraste: 1.07, saturacao: 1.18, vinheta: 0.1, tom: 0.03, grao: 0.0 }, P.visual || {});
   for (const rt of [comp.renderTarget1, comp.renderTarget2]) { rt.depthTexture = new THREE.DepthTexture(largura, altura); rt.depthTexture.type = THREE.UnsignedIntType; }
-  const dof = new ShaderPass(DOF); dof.uniforms.res.value.set(largura, altura); dof.uniforms.maxRaio.value = 7 * v.desfoco * largura / 1080;
+  const dof = new ShaderPass({ defines: { AMOSTRAS: v.amostras || 24 }, ...DOF }); dof.uniforms.res.value.set(largura, altura); dof.uniforms.maxRaio.value = 7 * v.desfoco * largura / 1080;
   const r0 = dof.render.bind(dof);
   const api = {};
   dof.render = (r, w, read, dt, m) => { dof.uniforms.tDepth.value = api.prof || read.depthTexture; r0(r, w, read, dt, m); };
