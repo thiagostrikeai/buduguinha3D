@@ -1,0 +1,120 @@
+{
+ "nome": "tf_short",
+ "fim": 189.79,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0.1,
+ "legenda": false,
+ "corSol": "#fff0d8",
+ "neblina": [
+  90,
+  900
+ ],
+ "sombraAlcance": 45,
+ "visual": {
+  "desfoco": 0.3,
+  "bloom": 0.35,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.06,
+  "saturacao": 1.08,
+  "vinheta": 0.12,
+  "tom": 0.03,
+  "amostras": 11
+ },
+ "legendaTela": true,
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true,
+ "vertical": true,
+ "quadros916": {
+  "Um sapo": {
+   "px": -0.6,
+   "ay": -0.4
+  },
+  "Pra passar, 50 moedas": {
+   "k": 1.85,
+   "ay": -0.6
+  },
+  "Zero": {
+   "px": -0.7,
+   "ay": -0.5
+  },
+  "Mexe no bolso": {
+   "k": 1.85,
+   "ay": -0.5
+  },
+  "O sapo senta": {
+   "k": 1.85,
+   "px": -0.2,
+   "ay": -0.6
+  },
+  "AQUELE PEIDÃO!": {
+   "k": 2.0,
+   "px": -0.9,
+   "ay": -0.8
+  },
+  "Silêncio...": {
+   "k": 1.7,
+   "ay": -0.5
+  },
+  "Sapo cai na gargalhada": {
+   "k": 1.85,
+   "px": -0.9,
+   "ay": 0.2
+  },
+  "O Buduguinha ri também": {
+   "k": 1.75,
+   "ay": -0.6
+  },
+  "Mas acha estranho": {
+   "px": -0.3,
+   "ay": -0.4
+  },
+  "Não era pra feder": {
+   "k": 1.7,
+   "px": 0.3,
+   "ay": -0.4
+  },
+  "...FEDEU (snap zoom)": {
+   "k": 1.6,
+   "px": -0.2,
+   "ay": -0.4
+  },
+  "O sapo ri mais ainda": {
+   "k": 1.75,
+   "ay": -0.6
+  },
+  "\"Aproveitei o barulho da almofada!\"": {
+   "px": -0.3,
+   "ay": -0.4
+  },
+  "CORRE!": {
+   "k": 1.7,
+   "px": -1,
+   "ax": -3
+  },
+  "O abismo e a ponte": {
+   "k": 1.75,
+   "ax": 4
+  },
+  "Cofrão, nível 40": {
+   "ay": -2.5
+  },
+  "Vindo na direção dele": {
+   "ax": -1,
+   "ay": -2
+  },
+  "Atravessa correndo": {
+   "ay": -1.2
+  }
+ }
+}
