@@ -1,0 +1,100 @@
+// Elenco de "Nesse jogo, todo ovo que você rouba vira seu pet": Buduguinha, Dragãozinho (com variações de cor), Budugão, ovos e objetos.
+// Mesmo visual de Trancaforte (tinta + toon + pro). Frente dos bonecos = -Z; ângulo 180 = de frente para +Z.
+import { monta as montaTF } from '/vizinhos/trancaforte/elenco.js';
+export const CORES = {   // corpo, barriga, asa/crista, chifre
+  coral: ['#ff5a48', '#ffe3a6', '#12b3a2', '#ffbe35'], azul: ['#3d8bff', '#dff3ff', '#ff8a2b', '#fff0c2'], verde: ['#55c94a', '#f3f6b0', '#ff5fa0', '#ffbe35'], roxo: ['#9a58ec', '#f6dcff', '#ffc52e', '#fff0c2'],
+  rosa: ['#ff7db8', '#fff0e0', '#5a6cf0', '#ffd45a'], amarelo: ['#ffc92b', '#fff6cf', '#f0523d', '#a5562c'], gelo: ['#7fe3ea', '#ffffff', '#4a63d8', '#e7f6ff'], sombra: ['#4a4668', '#c9bfe6', '#ff4b5c', '#ffbe35'],
+};
+export async function monta(C) {
+  if (C.__ovo) return C.__ovo; const K = await montaTF(C), { THREE, V } = C, cena = C.fx.cena, { W, R, cv, txt } = K, { malha, bloco, novoToon } = W, O = { K };
+  const esf = new THREE.SphereGeometry(1, 28, 20), M = (g, m, p, pos = [0, 0, 0], rot = [0, 0, 0], s = null) => { const o = malha(g, m, p, pos, rot); if (s) o.scale.set(...(Array.isArray(s) ? s : [s, s, s])); return o; };
+  const J = (x, y, z, p) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
+  const cone = (r, h, n = 14) => new THREE.ConeGeometry(r, h, n), cil = (a, b, h, n = 20) => new THREE.CylinderGeometry(a, b, h, n);
+  const vivos = [];
+
+  // ---------- casca de ovo: r(y) de ovo; meia casca com borda quebrada ----------
+  const perfil = (t) => { const a = t * Math.PI, y = -Math.cos(a) * 1.28, r = Math.sin(a) * (1 - 0.13 * y); return [r, y]; };   // t 0 = base, 1 = topo
+  const casca = (t0, t1, dente = 0, n = 11) => { const S = 66, H = 26, vs = [], uv = [], ix = [];
+    for (let j = 0; j <= H; j++) for (let i = 0; i <= S; i++) { const q = i / S * n, z = Math.abs((q % 1) * 2 - 1) * (0.7 + 0.5 * Math.sin(Math.floor(q) * 5.3)); let a = t0, b = t1; if (dente > 0) b = t1 - z * dente; if (dente < 0) a = t0 - z * dente; const t = a + (b - a) * j / H, [r, y] = perfil(t), th = i / S * 6.28318; vs.push(Math.cos(th) * r, y, Math.sin(th) * r); uv.push(i / S, t); }
+    for (let j = 0; j < H; j++) for (let i = 0; i < S; i++) { const k = j * (S + 1) + i; ix.push(k, k + S + 1, k + 1, k + 1, k + S + 1, k + S + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(vs, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
+  const texOvo = (base, pinta, pinta2) => cv(1024, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); let s = 11; const rn = () => (s = s * 16807 % 2147483647) / 2147483647; const P = []; for (let k = 0; k < 900 && P.length < 24; k++) { const x = rn() * w, y = h * (0.16 + rn() * 0.68), r = 18 + rn() * 34; if (P.some(p => Math.min(Math.abs(p[0] - x), w - Math.abs(p[0] - x)) < p[2] + r + 16 && Math.abs(p[1] - y) < (p[2] + r) * 0.8 + 12)) continue; P.push([x, y, r]); g.fillStyle = P.length % 3 ? pinta : pinta2; for (const d of [-w, 0, w]) { g.beginPath(); g.ellipse(x + d, y, r, r * 0.8, 0, 0, 7); g.fill(); } } });
+  const mOvo = (c) => novoToon('#ffffff', { map: texOvo('#fff4dc', c[0], c[2]), side: THREE.DoubleSide, pincel: 1.1, forca: 0.1 });
+  const ovoMat = {}, matOvo = (cor) => ovoMat[cor] || (ovoMat[cor] = mOvo(CORES[cor]));
+  const G = { ovo: casca(0, 1), base: casca(0, 0.56, 0.12), tampa: casca(0.6, 1, -0.1) };
+  O.ovo = (cor, x, y, z, s = 1, tipo = 'ovo', rot = [0, 0, 0]) => { const g = J(x, y, z, cena); vivos.push(g); M(G[tipo], matOvo(cor), g); g.rotation.set(...rot); g.scale.setScalar(s); return g; };
+
+  // ---------- rosto do dragão (desenhado, mesmo traço do Buduguinha) ----------
+  const tinta = '#17101c'; const olhos = {}, bocas = {};
+  const matD = (t) => new THREE.MeshBasicMaterial({ map: t, color: '#f4eef0', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 });
+  const olho = (e) => olhos[e] || (olhos[e] = matD(cv(1024, 512, (g) => { g.lineCap = g.lineJoin = 'round'; for (const l of [-1, 1]) { const x = 512 + l * 268, y = 268; g.save(); g.translate(x, y); g.strokeStyle = g.fillStyle = tinta;
+    const bola = (k = 1, ox = 0) => { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, 0, 118 * k, 156 * k, 0, 0, 7); g.fill(); g.lineWidth = 17; g.stroke(); g.fillStyle = tinta; g.beginPath(); g.ellipse(-l * 20 + ox, 10, 84 * k, 122 * k, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-l * 20 - 26 + ox, -42, 34 * k, 42 * k, 0, 0, 7); g.fill(); g.beginPath(); g.arc(-l * 20 + 26 + ox, 62, 15, 0, 7); g.fill(); };
+    const sob = (r, dy = -205) => { g.save(); g.translate(0, dy); g.rotate(l * r); g.lineWidth = 36; g.beginPath(); g.moveTo(-78, 0); g.quadraticCurveTo(0, -20, 78, 0); g.stroke(); g.restore(); };
+    if (e === 'feliz') { bola(); } if (e === 'fofo') { bola(1.12); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-l * 20 + 22, 40, 34, 30, 0, 0, 7); g.fill(); }
+    if (e === 'esperto') { bola(1, 26); g.fillStyle = tinta; g.save(); g.globalCompositeOperation = 'destination-out'; g.fillRect(-160, -200, 320, l < 0 ? 120 : 160); g.restore(); g.lineWidth = 26; g.beginPath(); g.moveTo(-122, l < 0 ? -80 : -40); g.lineTo(122, l < 0 ? -80 : -40); g.stroke(); sob(l < 0 ? 0.12 : -0.12, l < 0 ? -170 : -110); }
+    if (e === 'susto') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, 0, 136, 170, 0, 0, 7); g.fill(); g.lineWidth = 19; g.stroke(); g.fillStyle = tinta; g.beginPath(); g.arc(0, 8, 34, 0, 7); g.fill(); }
+    if (e === 'dorme') { g.lineWidth = 34; g.beginPath(); g.moveTo(-100, 10); g.quadraticCurveTo(0, 100, 100, 10); g.stroke(); } if (e === 'ri') { g.lineWidth = 38; g.beginPath(); g.moveTo(-96, 62); g.quadraticCurveTo(0, -120, 96, 62); g.stroke(); }
+    if (e === 'brilho') { bola(1.1); g.fillStyle = '#ffd42e'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * 0.6283 - 1.5708, r = i % 2 ? 40 : 88; g.lineTo(-l * 12 + Math.cos(a) * r, 8 + Math.sin(a) * r); } g.closePath(); g.fill(); }
+    g.restore(); } })));
+  const boca = (e) => bocas[e] || (bocas[e] = matD(cv(640, 384, (g, w, h) => { g.lineCap = g.lineJoin = 'round'; g.strokeStyle = tinta; g.lineWidth = 17; for (const l of [-1, 1]) { g.fillStyle = tinta; g.beginPath(); g.ellipse(w / 2 + l * 78, 66, 17, 23, l * 0.3, 0, 7); g.fill(); }
+    const dente = (x, y, k = 1) => { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x - 24 * k, y); g.lineTo(x + 24 * k, y); g.lineTo(x, y + 46 * k); g.closePath(); g.fill(); g.lineWidth = 9; g.stroke(); g.lineWidth = 17; };
+    if (e === 'sorriso') { dente(200, 216); dente(440, 216); g.beginPath(); g.moveTo(140, 186); g.quadraticCurveTo(320, 286, 500, 186); g.stroke(); }
+    if (e === 'meio') { dente(420, 214); g.beginPath(); g.moveTo(190, 234); g.quadraticCurveTo(360, 262, 500, 168); g.stroke(); } if (e === 'reta') { g.beginPath(); g.moveTo(250, 226); g.lineTo(390, 226); g.stroke(); } if (e === 'o') { g.fillStyle = '#5a1526'; g.beginPath(); g.ellipse(320, 246, 56, 70, 0, 0, 7); g.fill(); g.stroke(); }
+    if (e === 'aberta') { g.beginPath(); g.moveTo(130, 160); g.quadraticCurveTo(320, 200, 510, 160); g.quadraticCurveTo(490, 360, 320, 362); g.quadraticCurveTo(150, 360, 130, 160); g.closePath(); g.fillStyle = '#5a1526'; g.fill(); g.save(); g.clip(); g.fillStyle = '#ff7c86'; g.beginPath(); g.ellipse(320, 352, 112, 70, 0, 0, 7); g.fill(); g.restore(); g.stroke(); dente(196, 176); dente(444, 176); } })));
+  const JEITO = { feliz: ['feliz', 'sorriso'], fofo: ['fofo', 'reta'], esperto: ['esperto', 'meio'], susto: ['susto', 'o'], dorme: ['dorme', 'reta'], ri: ['ri', 'aberta'], brilho: ['brilho', 'aberta'], mamae: ['fofo', 'aberta'] };
+
+  // ---------- DRAGÃOZINHO ----------
+  const asaG = (() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.35, 0.95, 1.5, 1.25); s.quadraticCurveTo(1.36, 0.86, 1.42, 0.5); s.quadraticCurveTo(1.12, 0.52, 1.02, 0.14); s.quadraticCurveTo(0.76, 0.22, 0.58, -0.14); s.quadraticCurveTo(0.3, -0.02, 0, -0.25); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -0.04); return g; })();
+  const orelhaG = (() => { const s = new THREE.Shape(); s.moveTo(-0.1, -0.22); s.quadraticCurveTo(0.45, -0.34, 0.95, 0.12); s.quadraticCurveTo(0.4, 0.36, -0.1, 0.24); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2, curveSegments: 10 }); g.translate(0, 0, -0.05); return g; })();
+  const cachoM = novoToon('#6b3c20', { pincel: 2, forca: 0.3 }), cachoC = novoToon('#b0713a', { pincel: 2, forca: 0.3 }), lencoM = novoToon('#ffd21f', { pincel: 1.2, forca: 0.12 });
+  const feitos = {};
+  function criaDragao(cor) {
+    const [c0, c1, c2, c3] = CORES[cor], corpo = novoToon(c0, { pincel: 1.5, forca: 0.16 }), escuro = novoToon(new THREE.Color(c0).multiplyScalar(0.72).getStyle(), { pincel: 1.5, forca: 0.16 }), bar = novoToon(c1, { pincel: 1.4, forca: 0.1 }), asa = novoToon(c2, { pincel: 1.3, forca: 0.16 }), chi = novoToon(c3, { pincel: 1.6, forca: 0.18 });
+    const g = new THREE.Group(); cena.add(g); const d = { g }; const tr = d.tr = J(0, 1.12, 0, g);
+    M(bloco(1.62, 1.55, 1.42, 0.5, 5), corpo, tr); M(bloco(1.16, 1.24, 0.5, 0.22, 4), bar, tr, [0, -0.06, -0.55]); for (const y of [0.22, -0.08, -0.38]) M(bloco(0.86, 0.045, 0.1, 0.02), novoToon(new THREE.Color(c1).multiplyScalar(0.8).getStyle()), tr, [0, y, -0.785]);
+    d.p = [-1, 1].map(l => { const p = J(l * 0.5, -0.62, 0, tr); M(bloco(0.66, 0.66, 0.76, 0.24, 4), corpo, p, [0, -0.12, 0]); M(bloco(0.72, 0.34, 0.98, 0.16, 4), escuro, p, [0, -0.33, -0.14]); for (const k of [-1, 0, 1]) M(esf, chi, p, [k * 0.21, -0.36, -0.62], [0, 0, 0], [0.085, 0.085, 0.11]); return p; });
+    d.b = [-1, 1].map(l => { const p = J(l * 0.8, 0.26, -0.16, tr); M(bloco(0.42, 0.78, 0.44, 0.18, 4), corpo, p, [0, -0.28, 0]); for (const k of [-1, 0, 1]) M(esf, chi, p, [k * 0.12, -0.66, -0.08], [0, 0, 0], [0.06, 0.09, 0.07]); return p; });
+    d.a = [-1, 1].map(l => { const p = J(l * 0.55, 0.4, 0.66, tr); const m = M(asaG, asa, p); m.scale.set(l, 1, 1); M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, -0.02, 0), V(l * 0.45, 0.78, 0), V(l * 1.52, 1.27, 0)]), 16, 0.07, 8), escuro, p); M(cone(0.09, 0.26, 10), chi, p, [l * 1.52, 1.36, 0], [0, 0, -l * 0.6]); return p; });
+    // rabo em corrente, ponta de coração
+    let q = J(0, -0.42, 0.6, tr); d.r = []; for (let i = 0; i < 6; i++) { const s = 0.62 - i * 0.075; M(bloco(s, s, 0.52, s * 0.4, 3), corpo, q, [0, 0, 0.18]); if (i < 5) M(cone(0.13 - i * 0.012, 0.28, 8), asa, q, [0, s * 0.5 + 0.08, 0.16]); d.r.push(q); q = J(0, 0, 0.36, q); } { const p = J(0, 0, 0.12, q); d.r.push(q); const s = new THREE.Shape(); s.moveTo(0, -0.12); s.quadraticCurveTo(0.5, 0.05, 0.36, 0.38); s.quadraticCurveTo(0.2, 0.55, 0, 0.36); s.quadraticCurveTo(-0.2, 0.55, -0.36, 0.38); s.quadraticCurveTo(-0.5, 0.05, 0, -0.12); const h = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3 }); h.translate(0, 0, -0.06); M(h, asa, p, [0, 0, 0], [0.5, 0, 0], 1.05); }
+    for (const [y, z] of [[0.62, 0.62], [0.18, 0.78]]) M(cone(0.17, 0.36, 8), asa, tr, [0, y, z], [0.9, 0, 0]);
+    // cabeça
+    const cb = d.cb = J(0, 0.86, -0.12, tr); M(bloco(2.16, 1.72, 1.78, 0.58, 6), corpo, cb, [0, 0.62, 0]); M(bloco(1.36, 0.78, 0.8, 0.33, 5), bar, cb, [0, 0.2, -0.92]);
+    d.olho = new THREE.Mesh(new THREE.PlaneGeometry(1.86, 0.93), olho('feliz')); d.olho.position.set(0, 0.9, -0.915); d.olho.rotation.y = Math.PI; d.olho.layers.set(1); d.olho.renderOrder = 4; cb.add(d.olho); d.boca = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 0.65), boca('sorriso')); d.boca.position.set(0, 0.2, -1.335); d.boca.rotation.y = Math.PI; d.boca.layers.set(1); d.boca.renderOrder = 4; cb.add(d.boca);
+    for (const l of [-1, 1]) { const b = new THREE.Mesh(new THREE.CircleGeometry(0.15, 24), new THREE.MeshBasicMaterial({ color: '#ff9a8a', transparent: true, opacity: 0.55, depthWrite: false })); b.scale.y = 0.7; b.position.set(l * 0.83, 0.36, -0.885); b.rotation.y = Math.PI - l * -0.18; b.layers.set(1); cb.add(b);
+      M(cone(0.2, 0.62, 14), chi, cb, [l * 0.82, 1.52, 0.24], [0.3, 0, -l * 0.42]); M(cil(0.215, 0.225, 0.1, 14), escuro, cb, [l * 0.74, 1.3, 0.17], [0.3, 0, -l * 0.42]);
+      const o = J(l * 1.05, 0.66, 0.18, cb); o.rotation.set(0, l * 0.35, l * 0.25); M(orelhaG, corpo, o, [0, 0, 0], [0, 0, 0], [l, 1, 1]); M(orelhaG, asa, o, [l * 0.1, 0, -0.07], [0, 0, 0], [l * 0.66, 0.6, 0.6]); }
+    // topete cacheado (cópia do dono) + chapéu de casca de ovo
+    for (const [x, z, rx, rz, h, k] of [[-0.5, -0.5, -0.75, 0.55, 0.62, 0], [-0.24, -0.62, -0.95, 0.22, 0.8, 1], [0.04, -0.66, -0.85, -0.1, 0.92, 0], [0.32, -0.6, -0.95, -0.38, 0.76, 1], [0.56, -0.48, -0.7, -0.7, 0.58, 0], [-0.1, -0.44, -0.4, 0.1, 0.86, 0], [0.2, -0.42, -0.45, -0.2, 0.8, 0]]) { const t = J(x, 1.4, z, cb); t.rotation.set(rx, 0, rz); M(new THREE.ConeGeometry(0.21, h, 6), k ? cachoC : cachoM, t, [0, h * 0.34, 0], [0, 0.4, 0], [1, 1, 0.7]); }
+    d.hat = J(0.04, 1.42, 0.2, cb); d.hat.rotation.set(-0.02, 0.4, 0.1); M(G.tampa, matOvo(cor), d.hat, [0, -0.3, 0], [0, 0, 0], [0.86, 0.72, 0.86]);
+    // lenço amarelo com B
+    d.lenco = J(0, 0.66, -0.02, tr); M(new THREE.TorusGeometry(0.72, 0.15, 10, 30).rotateX(Math.PI / 2), lencoM, d.lenco, [0, 0, 0], [0, 0, 0], [1, 0.9, 0.98]); { const s = new THREE.Shape(); s.moveTo(-0.46, 0); s.lineTo(0.46, 0); s.lineTo(0, -0.66); s.closePath(); const h = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.02 }); M(h, lencoM, d.lenco, [0, 0.0, -0.86], [0.08, 0, 0]); const t = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), matD(cv(256, 256, (c) => txt(c, 'B', 128, 138, 220, '#2f6df0', '#14204a')))); t.position.set(0, -0.2, -0.925); t.rotation.y = Math.PI; t.layers.set(1); t.renderOrder = 5; d.lenco.add(t); }
+    d.lenco.traverse(o => o.castShadow = o.receiveShadow = false); for (const o of tr.children.slice(1, 5)) o.receiveShadow = false; return d; }
+  const qual = {};
+  O.dragao = (cor, x, z, ang, jeito = 'feliz', o = {}) => { const n = qual[cor] = (qual[cor] || 0) + 1, k = cor + n; const d = feitos[k] || (feitos[k] = criaDragao(cor)); d.g.visible = true; d.g.position.set(x, o.y ?? 0, z); d.g.rotation.set(o.inclina || 0, (ang) * Math.PI / 180, o.rola || 0, 'YXZ'); d.g.scale.setScalar(o.s || 1);
+    const [e, b] = JEITO[jeito]; d.olho.material = olho(e); d.boca.material = boca(b); d.cb.rotation.set(...(o.cab || [0, 0, 0])); d.hat.visible = o.chapeu !== false; d.lenco.visible = o.lenco !== false;
+    const br = o.bracos || [[0.35, 0, 0.25], [0.35, 0, 0.25]]; d.b.forEach((p, i) => { const l = i ? 1 : -1, v = br[i]; p.rotation.set(v[0], v[1] * l, v[2] * l); }); const as = o.asas ?? 0.15; d.a.forEach((p, i) => { const l = i ? 1 : -1; p.rotation.set(0, l * -0.45, l * as); }); const pe = o.pernas || [0, 0]; d.p.forEach((p, i) => p.rotation.x = pe[i]);
+    const rb = o.rabo ?? 0.22; d.r.forEach((q, i) => q.rotation.set(i ? (i < 3 ? 0.0 : -0.2) : 0.1, rb, 0)); d.g.updateMatrixWorld(true); return d; };
+
+  // ---------- pessoas ----------
+  K.BUDU2 = { ...K.BUDU, calca: '#1b1b21' };
+  const gente = (nome, base) => (x, z, ang, pose, rosto, extra, o = {}) => { const m = typeof rosto === 'object'; const a = R.ator(nome, { ...C.pes(x, z, ang, o.y ?? 0.02), pulo: o.pulo || 0, inclina: o.inclina || 0 }, pose, rosto, extra, { ...base, vivo: 0, piscar: false, ...o, desenhado: !m }); if (a.pele) a.pele.color.set('#efc6a0'); if (a.b) { a.b.cab.children[0].receiveShadow = false; a.b.face.receiveShadow = false; } return a; };
+  O.budu = gente('OvoBudu', K.BUDU2); const meia0 = gente('OvoBuduMeia', { ...K.BUDU2, corTenis: '#ffffff' }); let feitoMeia = false;
+  const meiaM = novoToon('#fbfbf6', { pincel: 2 }), listra = novoToon('#e2453c');
+  O.meia = (...a) => { const r = meia0(...a); if (r.b && !feitoMeia) { feitoMeia = true; for (const p of [r.b.pD, r.b.pE]) { p.children.slice(1).forEach(q => q.visible = false); M(bloco(0.94, 0.62, 0.98, 0.16, 4), meiaM, p, [0, -1.68, -0.03]); M(bloco(1.0, 0.14, 1.02, 0.06), listra, p, [0, -1.42, -0.02]); M(bloco(1.0, 0.1, 1.02, 0.05), listra, p, [0, -1.24, -0.02]); } } return r; };
+  O.pai = gente('OvoPai', { ...K.PAI });
+
+  // ---------- objetos ----------
+  const it = {}; const novo = (n, f) => { const g = new THREE.Group(); f(g); g.visible = false; cena.add(g); it[n] = g; }; const couro = novoToon('#7a4630', { pincel: 1.5 }), ouro = novoToon('#f2b53a', { pincel: 1.5 }), mad = novoToon('#a86a3c', { pincel: 1.3, forca: 0.32 });
+  const face = (g, w, h, pos, f, rot = [0, 0, 0]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshToonMaterial({ transparent: true, depthWrite: false, map: cv(w * 300 | 0, h * 300 | 0, f) })); m.position.set(...pos); m.rotation.set(...rot); m.layers.set(1); m.renderOrder = 4; g.add(m); };
+  novo('plaquinha', g => { M(bloco(2.1, 1.15, 0.2, 0.14), ouro, g); M(bloco(1.86, 0.92, 0.24, 0.1), mad, g); face(g, 1.8, 0.86, [0, 0, 0.135], (c, w, h) => txt(c, 'BUDU', w / 2, h / 2 + 8, 170, '#fff3cf', '#3a1d10')); for (const l of [-1, 1]) M(new THREE.TorusGeometry(0.13, 0.04, 8, 16), ouro, g, [l * 0.85, 0.62, 0]); });
+  novo('potinho', g => { M(cil(0.92, 1.18, 0.72, 34), novoToon('#e2453c'), g, [0, 0.36, 0]); M(new THREE.TorusGeometry(0.92, 0.1, 10, 34).rotateX(Math.PI / 2), novoToon('#ff7a62'), g, [0, 0.72, 0]); M(cil(0.86, 0.86, 0.1, 30), couro, g, [0, 0.68, 0]); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.18 * Math.sqrt(i); M(esf, i % 2 ? mad : couro, g, [Math.cos(a) * r, 0.78 + 0.16 * (1 - r), Math.sin(a) * r], [0, 0, 0], 0.17); } face(g, 1.3, 0.5, [0, 0.35, 1.09], (c, w, h) => txt(c, 'BUDU', w / 2, h / 2 + 5, 112, '#fff', '#7a1712'), [-0.34, 0, 0]); });
+  novo('carteira', g => { M(bloco(1.9, 1.3, 0.22, 0.12), couro, g, [0, 0, -0.2], [-0.12, 0, 0]); M(bloco(1.9, 1.3, 0.22, 0.12), couro, g, [0, 0, 0.2], [0.12, 0, 0]); const v = novoToon('#6cc466'); for (let i = 0; i < 3; i++) M(bloco(1.6, 1.1, 0.05, 0.02), v, g, [0.05 * i, 0.42 + i * 0.1, 0.02 + i * 0.06], [0, 0, 0.05 * (i - 1)]); M(bloco(0.34, 0.42, 0.1, 0.05), ouro, g, [0.7, 0.05, 0.36]); });
+  novo('cama', g => { const a = novoToon('#2f8f9a', { pincel: 1.2 }), b = novoToon('#ffe6b8', { pincel: 1.4 }); M(new THREE.TorusGeometry(2.5, 0.62, 14, 44).rotateX(Math.PI / 2), a, g, [0, 0.55, 0], [0, 0, 0], [1, 1, 0.82]); M(cil(2.4, 2.4, 0.5, 40), b, g, [0, 0.35, 0], [0, 0, 0], [1, 1, 0.82]); });
+  novo('tenis', g => { M(bloco(1.0, 0.55, 1.5, 0.2, 4), novoToon('#f4f4f8'), g, [0, 0.4, 0]); M(bloco(0.95, 0.55, 0.75, 0.18, 4), novoToon('#f4f4f8'), g, [0, 0.75, 0.32]); M(bloco(1.08, 0.2, 1.6, 0.09), novoToon('#8d9098'), g, [0, 0.12, 0]); for (let i = 0; i < 3; i++) M(bloco(0.6, 0.07, 0.1, 0.03), novoToon('#e2453c'), g, [0, 0.7 + i * 0.09, -0.3 + i * 0.13]); });
+  novo('telha', g => { const t = novoToon('#e0603a', { pincel: 1.6, forca: 0.3 }); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) M(bloco(0.72, 0.16, 0.85, 0.07), t, g, [-1.1 + i * 0.74, 0.2 + j * 0.16, -0.7 + j * 0.6], [0.2, 0, 0]); });
+  novo('cadeado', g => { M(bloco(1.5, 1.3, 0.6, 0.2, 4), ouro, g, [0, 0.65, 0]); M(new THREE.TorusGeometry(0.46, 0.13, 10, 22, Math.PI), novoToon('#b9c4d8'), g, [0, 1.3, 0]); M(cil(0.17, 0.17, 0.1, 16).rotateX(Math.PI / 2), W.preto, g, [0, 0.75, 0.31]); M(bloco(0.13, 0.36, 0.1, 0.03), W.preto, g, [0, 0.55, 0.31]); });
+  O.item = (n, pos, rot = [0, 0, 0], s = 1) => { const g = it[n]; g.visible = true; g.position.set(...pos); g.rotation.set(...rot); g.scale.setScalar(s); return g; };
+  O.inicio = (T, n = 0) => { K.inicio(T, n); for (const k in it) it[k].visible = false; for (const k in feitos) feitos[k].g.visible = false; for (const k in qual) qual[k] = 0; for (const g of vivos) cena.remove(g); vivos.length = 0; };
+  return (C.__ovo = O);
+}

@@ -1,0 +1,46 @@
+{
+ "nome": "ovo_poster",
+ "fim": 3,
+ "fps": 30,
+ "horizontal": true,
+ "cenas": [
+  "poster.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "corSol": "#fff0d8",
+ "neblina": [
+  90,
+  900
+ ],
+ "sombraAlcance": 45,
+ "visual": {
+  "desfoco": 0.45,
+  "bloom": 0.35,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.06,
+  "saturacao": 1.08,
+  "vinheta": 0.12,
+  "tom": 0.03,
+  "amostras": 24
+ },
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.8,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  }
+ }
+}
