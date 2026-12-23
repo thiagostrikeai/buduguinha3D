@@ -10,6 +10,7 @@ import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, m
 import { Efeitos } from './fx.js';
 import { montaVisual } from './visual.js';
 import { PasseTinta } from './tinta.js';
+import { ligaPCSS, PassePro, Espelho } from './pro.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -31,6 +32,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const P = await json(projeto + '/projeto.json');
   let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
   if (P.horizontal) [largura, altura] = [Math.round(altura), Math.round(largura)];   // "horizontal": true = 16:9
+  if (P.pro) ligaPCSS(P.pro.pcss || {});
   setRealista(P.realista); await carregaAtores(assets);
 
   // ---------- renderizador ----------
@@ -51,6 +53,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   comp.addPass(new RenderPass(cena, cam));
   const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
   const TINTA = P.tinta ? new PasseTinta(cena, cam, largura, altura, P.tinta) : null; if (TINTA) { comp.addPass(TINTA); gl.toneMapping = THREE.NeutralToneMapping; if (VIS) VIS.prof = TINTA.rt.depthTexture; }
+  const PRO = P.pro && TINTA ? new PassePro(cam, sol, TINTA, largura, altura, P.pro) : null; if (PRO) comp.addPass(PRO);
   if (VIS) comp.addPass(VIS.dof);
   // "olhoPeixe": 0.3 no projeto.json = lente de olho de peixe (vídeos em primeira pessoa / POV)
   if (P.olhoPeixe) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, k: { value: P.olhoPeixe }, asp: { value: largura / altura } },
@@ -285,7 +288,8 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     }
     if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
     if (TINTA) TINTA.antes(); cena.userData.antes?.(cam);
-    comp.render();
+    if (PRO) { cena.userData.pro?.(PRO, cam, T, alvo); const ag = cena.userData.aguas; if (ag) { cena.userData.espelho ??= new Espelho(largura, altura, ag.y); const e = cena.userData.espelho; gl.shadowMap.autoUpdate = true; const fez = e.desenha(gl, cena, cam, ag.malhas); ag.uniforms.tR.value = e.rt.texture; ag.uniforms.mR.value = e.mat; gl.shadowMap.autoUpdate = !fez; } }
+    comp.render(); gl.shadowMap.autoUpdate = true;
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
     if (P.leituraDireta) {   // gravação sem placa de vídeo: ler os pixels direto é bem mais rápido que drawImage
       const g = gl.getContext(), n = largura * 4; if (!S_px) { S_px = new Uint8Array(n * altura); S_im = new ImageData(largura, altura); }

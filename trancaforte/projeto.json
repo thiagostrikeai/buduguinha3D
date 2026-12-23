@@ -34,5 +34,14 @@
  "legendaTela": true,
  "leituraDireta": true,
  "sombraMapa": 3072,
- "suaviza": true
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 1,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  }
+ }
 }

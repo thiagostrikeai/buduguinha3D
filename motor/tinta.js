@@ -13,13 +13,14 @@ const RUIDO = `
     return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
                mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
   float pincel(vec3 p){ return n3(p) * .5 + n3(p * vec3(2.3, 5.1, 2.3)) * .3 + n3(p * vec3(9.0, 4.0, 9.0)) * .2; }`;
-export function pincelada(m, esc = 1, forca = 0.25) {
+export function pincelada(m, esc = 1, forca = 0.25, relevo = 0) {   // relevo: a mesma textura procedural empurra a normal (bump)
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPin;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvPin = position * ${esc.toFixed(3)};`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPin;' + RUIDO)
-      .replace('#include <map_fragment>', `#include <map_fragment>\n{ float b = pincel(vPin); diffuseColor.rgb *= 1.0 + (b - 0.5) * ${(forca * 2).toFixed(3)}; }`);
+      .replace('#include <map_fragment>', `#include <map_fragment>\nfloat pinB = 0.; { float b = ${relevo ? 'mix(pincel(vPin), .5 + (pincel(vPin * .16) - .5) * .7, smoothstep(45., 130., vViewPosition.z))' : 'pincel(vPin)'}; pinB = b; diffuseColor.rgb *= 1.0 + (b - 0.5) * ${(forca * 2).toFixed(3)}; }`);
+    if (relevo) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1); vec2 dh = vec2(dFdx(pinB), dFdy(pinB)) * ${relevo.toFixed(3)} * (1. - smoothstep(20., 120., vViewPosition.z)); normal = normalize(abs(dt) * normal - sign(dt) * (dh.x * r1 + dh.y * r2)); }`);
   };
-  m.customProgramCacheKey = () => 'pin' + esc + '_' + forca; return m;
+  m.customProgramCacheKey = () => 'pin' + esc + '_' + forca + '_' + relevo; return m;
 }
 const feitos = new WeakMap();
 function toon(m) {
@@ -29,7 +30,7 @@ function toon(m) {
   if (!m.transparent) pincelada(t, m.userData.pincel ?? 1.2, m.userData.forca ?? 0.12);
   feitos.set(m, t); feitos.set(t, t); return t;
 }
-export const novoToon = (cor, o = {}) => { const { pincel = 1, forca = 0.25, ...r } = o; const m = new THREE.MeshToonMaterial({ color: cor, gradientMap: RAMPA, ...r }); pincelada(m, pincel, forca); feitos.set(m, m); return m; };
+export const novoToon = (cor, o = {}) => { const { pincel = 1, forca = 0.25, relevo = 0, ...r } = o; const m = new THREE.MeshToonMaterial({ color: cor, gradientMap: RAMPA, ...r }); pincelada(m, pincel, forca, relevo); feitos.set(m, m); return m; };
 function converte(cena) { cena.traverseVisible(o => { if (o.isMesh && o.material && (o.material.isMeshStandardMaterial || o.material.isMeshLambertMaterial)) { if (o.material.transparent) o.layers.set(1); o.material = toon(o.material); } }); }
 
 // ---------- contorno: passe de normais + profundidade (grama e céu ficam na camada 1, sem linha) ----------

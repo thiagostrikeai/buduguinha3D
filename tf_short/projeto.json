@@ -116,5 +116,14 @@
   "Atravessa correndo": {
    "ay": -1.2
   }
+ },
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 1,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  }
  }
 }
