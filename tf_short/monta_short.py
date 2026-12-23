@@ -15,10 +15,11 @@ def cola(f,o,cx,cy,k):
 pula=lambda u:1+2.4*0+ (3.4*(min(1,max(0,u))-1)**3+2.4*(min(1,max(0,u))-1)**2)
 AM=(255,217,31);BR=(255,255,255)
 G=rot([('ELE LIGOU O',104,BR),('JOGO PROIBIDO!',132,AM)]);E1=rot([('SERÁ QUE',120,BR),('ELE ESCAPA?',150,AM)]);E2=rot([('VÍDEO COMPLETO',100,BR),('NO CANAL!',130,AM)])
-S=48000;enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','/home/claude/short_v.mkv'],stdin=subprocess.PIPE)
+S=48000;enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','19','-pix_fmt','yuv420p','/home/claude/shortp_v.mkv'],stdin=subprocess.PIPE)
 n=0;ult=None
-for k in 'A B C D E1 E2 E3 F'.split():
-    c=cv2.VideoCapture(f'/home/claude/sh/{k}.mkv')
+import glob
+for k in sorted(glob.glob('/home/claude/shp/p??.mkv')):
+    c=cv2.VideoCapture(k)
     while True:
         ok,f=c.read()
         if not ok: break
@@ -47,4 +48,4 @@ cortes+= [(q/30,-29),(q/30+18/30,-33)]
 w=[ler(f'/home/claude/b3d/assets/sons/whoosh{i}.mp3') for i in (1,2)];w=[x/np.sqrt((x**2).mean()) for x in w]
 for j,(t,db) in enumerate(cortes):
     x=w[j%2]*10**(db/20);pk=int(np.argmax(np.convolve(np.abs(x),np.ones(960)/960,'same')));a=max(0,int(t*S)-pk);x=x[:len(out)-a];out[a:a+len(x)]+=x
-f=wave.open('/home/claude/short_a.wav','wb');f.setnchannels(1);f.setsampwidth(2);f.setframerate(S);f.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes());f.close();print(n,n/30)
+f=wave.open('/home/claude/shortp_a.wav','wb');f.setnchannels(1);f.setsampwidth(2);f.setframerate(S);f.writeframes((np.clip(out,-1,1)*32767).astype('<i2').tobytes());f.close();print(n,n/30)
