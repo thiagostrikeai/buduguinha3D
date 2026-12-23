@@ -61,8 +61,8 @@ export class PasseTinta extends Pass {
           gl_FragColor = vec4(mix(c.rgb, cor, e), c.a); }` });
     this.fs = new FullScreenQuad(this.mat);
     const mp = MP(); if (mp) {   // no plástico não tem linha: o passe vira reflexo da cena nela mesma (raio na profundidade)
-      this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { tCor: { value: null }, tN: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, tDC: { value: null }, perto: { value: .1 }, longe: { value: 6000 }, Pi: { value: cam.projectionMatrixInverse }, Pr: { value: cam.projectionMatrix }, forca: { value: mp.reflexo ?? 0 }, borra: { value: mp.borra ?? 0 }, Vw: { value: cam.matrixWorldInverse } },
-        fragmentShader: `uniform sampler2D tCor,tN,tD,tDC; uniform mat4 Pi, Pr, Vw; uniform float forca, borra; varying vec2 vUv;
+      this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { tCor: { value: null }, tN: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, tDC: { value: null }, perto: { value: .1 }, longe: { value: 6000 }, Pi: { value: cam.projectionMatrixInverse }, Pr: { value: cam.projectionMatrix }, forca: { value: mp.reflexo ?? 0 }, borra: { value: mp.borra ?? 0 }, chao: { value: mp.reflexoChao ?? 1 }, Vw: { value: cam.matrixWorldInverse } },
+        fragmentShader: `uniform sampler2D tCor,tN,tD,tDC; uniform mat4 Pi, Pr, Vw; uniform float forca, borra, chao; varying vec2 vUv;
           float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
           vec3 VP(vec2 u, float z){ vec4 p = Pi * vec4(vec3(u, z) * 2. - 1., 1.); return p.xyz / p.w; }
           void main(){ vec4 c = texture2D(tCor, vUv); gl_FragColor = c; float z = texture2D(tD, vUv).x, zc = texture2D(tDC, vUv).x; if (forca <= 0. || z > .99999) return; vec3 P = VP(vUv, z), A = VP(vUv, zc); if (A.z > P.z + .03 - P.z * .002) return;   // folha na frente
@@ -71,7 +71,7 @@ export class PasseTinta extends Pass {
               for (int i = 1; i <= 46; i++) { float t = (float(i) - .5 * g) / 46.; t = t * t * 95. + .06; vec4 q = Pr * vec4(P + R * t, 1.); vec2 u = q.xy / q.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. || q.w < .1) break;
                 float dz = VP(u, min(texture2D(tD, u).x, texture2D(tDC, u).x)).z - (P + R * t).z; if (dz > 0.) { if (dz < (t - t0) * 1.2 + .25) { float a = t0, b = t; for (int k = 0; k < 5; k++) { float m = (a + b) * .5; vec4 w = Pr * vec4(P + R * m, 1.); vec2 v = w.xy / w.w * .5 + .5; if (VP(v, min(texture2D(tD, v).x, texture2D(tDC, v).x)).z > (P + R * m).z) { b = m; u = v; } else a = m; }
                     vec2 e = smoothstep(vec2(0.), vec2(.07), u) * smoothstep(vec2(0.), vec2(.07), 1. - u); float w = e.x * e.y; soma += min(texture2D(tCor, u).rgb, vec3(2.)) * w; peso += w; } break; } t0 = t; } }
-            float cima = smoothstep(.75, .97, dot(N, normalize((Vw * vec4(0., 1., 0., 0.)).xyz))), perto1 = 1. - smoothstep(38., 75., -P.z); float k = min(F * forca, .42) * mix(.22, 1., cima) * perto1 * peso * .25; gl_FragColor = vec4(peso > 0. ? mix(c.rgb, soma / peso, k) : c.rgb, c.a); }` }); this.fs = new FullScreenQuad(this.mat); }
+            float cima = smoothstep(.75, .97, dot(N, normalize((Vw * vec4(0., 1., 0., 0.)).xyz))), perto1 = 1. - smoothstep(38., 75., -P.z); float k = min(F * forca, .42) * mix(.22, chao, cima) * perto1 * peso * .25; gl_FragColor = vec4(peso > 0. ? mix(c.rgb, soma / peso, k) : c.rgb, c.a); }` }); this.fs = new FullScreenQuad(this.mat); }
   }
   render(r, w, read) {
     const c = this.cam, u = this.mat.uniforms; u.perto.value = c.near; u.longe.value = c.far; u.tCor.value = read.texture; u.tDC.value = read.depthTexture;
