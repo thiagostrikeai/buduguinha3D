@@ -22,16 +22,21 @@ export function pincelada(m, esc = 1, forca = 0.25, relevo = 0) {   // relevo: a
   };
   m.customProgramCacheKey = () => 'pin' + esc + '_' + forca + '_' + relevo; return m;
 }
+// ---------- material plástico: "material": {...} no projeto.json troca o visual de desenho por boneco de plástico (fosco, acetinado ou bem brilhante) ----------
+//  aspereza (0 espelho, 1 fosco) · verniz (0 a 1) · verniz2 (aspereza do verniz) · reflexo (quanto a cena reflete nela mesma)
+const MP = () => globalThis.MATERIAL_PLASTICO;
+const fisico = (o, folha = false) => { const p = MP(); return new THREE.MeshPhysicalMaterial({ roughness: folha ? Math.max(0.55, p.aspereza) : p.aspereza, clearcoat: folha ? 0 : p.verniz, clearcoatRoughness: p.verniz2 ?? 0.1, specularIntensity: p.especular ?? 1, ior: 1.52, ...o }); };
 const feitos = new WeakMap();
 function toon(m) {
   if (feitos.has(m)) return feitos.get(m);
+  if (MP()) { const q = fisico({ color: m.color, map: m.map, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, depthWrite: m.depthWrite, fog: m.fog, alphaTest: m.alphaTest }, m.alphaTest > 0); if (m.metalness > 0.5) { q.metalness = 1; q.roughness = 0.2; } feitos.set(m, q); feitos.set(q, q); return q; }
   const t = new THREE.MeshToonMaterial({ color: m.color, map: m.map, vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, gradientMap: RAMPA,
     emissive: m.emissive, emissiveMap: m.emissiveMap, emissiveIntensity: m.emissiveIntensity, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, depthWrite: m.depthWrite, fog: m.fog, alphaTest: m.alphaTest });
   if (!m.transparent) pincelada(t, m.userData.pincel ?? 1.2, m.userData.forca ?? 0.12);
   feitos.set(m, t); feitos.set(t, t); return t;
 }
-export const novoToon = (cor, o = {}) => { const { pincel = 1, forca = 0.25, relevo = 0, ...r } = o; const m = new THREE.MeshToonMaterial({ color: cor, gradientMap: RAMPA, ...r }); pincelada(m, pincel, forca, relevo); feitos.set(m, m); return m; };
-function converte(cena) { cena.traverseVisible(o => { if (o.isMesh && o.material && (o.material.isMeshStandardMaterial || o.material.isMeshLambertMaterial)) { if (o.material.transparent) o.layers.set(1); o.material = toon(o.material); } }); }
+export const novoToon = (cor, o = {}) => { const { pincel = 1, forca = 0.25, relevo = 0, ...r } = o; if (MP()) { const q = fisico({ color: cor, ...r }, r.alphaTest > 0); feitos.set(q, q); return q; } const m = new THREE.MeshToonMaterial({ color: cor, gradientMap: RAMPA, ...r }); pincelada(m, pincel, forca, relevo); feitos.set(m, m); return m; };
+function converte(cena) { cena.traverseVisible(o => { if (o.isMesh && o.material && (o.material.isMeshStandardMaterial || o.material.isMeshLambertMaterial || (MP() && o.material.isMeshToonMaterial))) { if (o.material.transparent) o.layers.set(1); o.material = toon(o.material); } }); }
 
 // ---------- contorno: passe de normais + profundidade (grama e céu ficam na camada 1, sem linha) ----------
 export class PasseTinta extends Pass {
@@ -55,6 +60,18 @@ export class PasseTinta extends Pass {
           e *= 1. - .75*smoothstep(some*.25, some, dm); if (dm > some*4.) e = 0.;
           gl_FragColor = vec4(mix(c.rgb, cor, e), c.a); }` });
     this.fs = new FullScreenQuad(this.mat);
+    const mp = MP(); if (mp) {   // no plástico não tem linha: o passe vira reflexo da cena nela mesma (raio na profundidade)
+      this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { tCor: { value: null }, tN: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, tDC: { value: null }, perto: { value: .1 }, longe: { value: 6000 }, Pi: { value: cam.projectionMatrixInverse }, Pr: { value: cam.projectionMatrix }, forca: { value: mp.reflexo ?? 0 }, borra: { value: mp.borra ?? 0 }, Vw: { value: cam.matrixWorldInverse } },
+        fragmentShader: `uniform sampler2D tCor,tN,tD,tDC; uniform mat4 Pi, Pr, Vw; uniform float forca, borra; varying vec2 vUv;
+          float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+          vec3 VP(vec2 u, float z){ vec4 p = Pi * vec4(vec3(u, z) * 2. - 1., 1.); return p.xyz / p.w; }
+          void main(){ vec4 c = texture2D(tCor, vUv); gl_FragColor = c; float z = texture2D(tD, vUv).x, zc = texture2D(tDC, vUv).x; if (forca <= 0. || z > .99999) return; vec3 P = VP(vUv, z), A = VP(vUv, zc); if (A.z > P.z + .03 - P.z * .002) return;   // folha na frente
+            vec3 N = normalize(texture2D(tN, vUv).xyz * 2. - 1.), I = normalize(P), R0 = reflect(I, N); float F = .045 + .955 * pow(1. - clamp(dot(-I, N), 0., 1.), 5.); vec3 soma = vec3(0.); float peso = 0.; P += N * (.03 - P.z * .001);
+            for (int s = 0; s < 4; s++) { float g = ign(gl_FragCoord.xy + float(s) * 17.3), g2 = ign(gl_FragCoord.yx + float(s) * 31.7 + 5.); vec3 R = normalize(R0 + borra * (vec3(g, g2, fract(g * 7. + g2)) - .5)); if (R.z > .6) continue; float t0 = 0.;
+              for (int i = 1; i <= 46; i++) { float t = (float(i) - .5 * g) / 46.; t = t * t * 95. + .06; vec4 q = Pr * vec4(P + R * t, 1.); vec2 u = q.xy / q.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1. || q.w < .1) break;
+                float dz = VP(u, min(texture2D(tD, u).x, texture2D(tDC, u).x)).z - (P + R * t).z; if (dz > 0.) { if (dz < (t - t0) * 1.2 + .25) { float a = t0, b = t; for (int k = 0; k < 5; k++) { float m = (a + b) * .5; vec4 w = Pr * vec4(P + R * m, 1.); vec2 v = w.xy / w.w * .5 + .5; if (VP(v, min(texture2D(tD, v).x, texture2D(tDC, v).x)).z > (P + R * m).z) { b = m; u = v; } else a = m; }
+                    vec2 e = smoothstep(vec2(0.), vec2(.07), u) * smoothstep(vec2(0.), vec2(.07), 1. - u); float w = e.x * e.y; soma += min(texture2D(tCor, u).rgb, vec3(2.)) * w; peso += w; } break; } t0 = t; } }
+            float cima = smoothstep(.75, .97, dot(N, normalize((Vw * vec4(0., 1., 0., 0.)).xyz))), perto1 = 1. - smoothstep(38., 75., -P.z); float k = min(F * forca, .42) * mix(.22, 1., cima) * perto1 * peso * .25; gl_FragColor = vec4(peso > 0. ? mix(c.rgb, soma / peso, k) : c.rgb, c.a); }` }); this.fs = new FullScreenQuad(this.mat); }
   }
   render(r, w, read) {
     const c = this.cam, u = this.mat.uniforms; u.perto.value = c.near; u.longe.value = c.far; u.tCor.value = read.texture; u.tDC.value = read.depthTexture;

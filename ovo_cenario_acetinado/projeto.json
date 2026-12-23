@@ -1,0 +1,62 @@
+{
+ "nome": "ovo_cenario_acetinado",
+ "fim": 2,
+ "fps": 30,
+ "horizontal": true,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "jogo",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "corSol": "#fff6e2",
+ "neblina": [
+  140,
+  900
+ ],
+ "sombraAlcance": 70,
+ "visual": {
+  "desfoco": 0.1,
+  "bloom": 0.25,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.1,
+  "saturacao": 1.2,
+  "vinheta": 0.1,
+  "tom": 0.03,
+  "amostras": 24
+ },
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.15,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "corVolume": "#fff0cf",
+  "corAO": [
+   0.34,
+   0.33,
+   0.4
+  ]
+ },
+ "material": {
+  "aspereza": 0.36,
+  "verniz": 0.45,
+  "verniz2": 0.22,
+  "reflexo": 1.5,
+  "borra": 0.09,
+  "estudio": 0.9
+ },
+ "reflexo": 0.6,
+ "preenchimento": 0.6
+}

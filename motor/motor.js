@@ -32,6 +32,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const P = await json(projeto + '/projeto.json');
   let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
   if (P.horizontal) [largura, altura] = [Math.round(altura), Math.round(largura)];   // "horizontal": true = 16:9
+  globalThis.MATERIAL_PLASTICO = P.material || null;
   if (P.pro) ligaPCSS(P.pro.pcss || {});
   setRealista(P.realista); await carregaAtores(assets);
 
@@ -277,11 +278,12 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     if (P.ceu && S.luz === (P.luz || 'dia')) { const kb = P.ceu.brilho ?? 1; if (P.ceu.topo) ceu.material.uniforms.topo.value.set(P.ceu.topo).multiplyScalar(kb); if (P.ceu.horiz) ceu.material.uniforms.horiz.value.set(P.ceu.horiz).multiplyScalar(kb); }
     if (P.neblina === false) cena.fog.far = 1e6; else if (P.neblina) { cena.fog.near = P.neblina[0]; cena.fog.far = P.neblina[1]; }
     cena.fog.color.copy(cor8(horiz));
-    if (P.realista) {   // reflexo: o céu de cada luz vira mapa de ambiente (PMREM) para todos os materiais; preenchimento vem do céu (azulado)
+    if (P.realista || P.material) {   // reflexo: o céu de cada luz vira mapa de ambiente (PMREM) para todos os materiais; preenchimento vem do céu (azulado)
       ceu.material.uniforms.real.value = 1;
       if (envLuz !== S.luz) {
         envLuz = S.luz; const sc = new THREE.Scene(); const c2 = new THREE.Mesh(ceu.geometry, ceu.material); sc.add(c2);
         const chaoEnv = new THREE.Mesh(new THREE.CircleGeometry(3000, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: cor8(amb).multiplyScalar(0.55) })); chaoEnv.position.y = -2; sc.add(chaoEnv);
+        if (P.material) { const E = P.material; chaoEnv.material.color.set(E.corChao || '#6fae45').multiplyScalar(0.7); for (const [x, y, z, w, h, k] of [[-60, 90, 70, 90, 50, 5], [95, 60, 10, 26, 80, 3.2], [-110, 50, -20, 20, 70, 2.6], [10, 110, -60, 120, 24, 3.2]]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.99, 0.96).multiplyScalar(k * (E.estudio ?? 1)), side: THREE.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); sc.add(q); } }
         const pm = new THREE.PMREMGenerator(gl); if (cena.environment) cena.environment.dispose(); cena.environment = pm.fromScene(sc, 0.02, 0.1, 5000).texture; pm.dispose();
       }
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;

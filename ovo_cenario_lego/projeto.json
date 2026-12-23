@@ -1,0 +1,62 @@
+{
+ "nome": "ovo_cenario_lego",
+ "fim": 2,
+ "fps": 30,
+ "horizontal": true,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "jogo",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "corSol": "#fff6e2",
+ "neblina": [
+  140,
+  900
+ ],
+ "sombraAlcance": 70,
+ "visual": {
+  "desfoco": 0.1,
+  "bloom": 0.25,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.1,
+  "saturacao": 1.2,
+  "vinheta": 0.1,
+  "tom": 0.03,
+  "amostras": 24
+ },
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.1,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "corVolume": "#fff0cf",
+  "corAO": [
+   0.34,
+   0.33,
+   0.4
+  ]
+ },
+ "material": {
+  "aspereza": 0.2,
+  "verniz": 1,
+  "verniz2": 0.035,
+  "reflexo": 3.4,
+  "borra": 0.012,
+  "estudio": 1.1
+ },
+ "reflexo": 0.72,
+ "preenchimento": 0.5
+}
