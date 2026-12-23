@@ -44,8 +44,8 @@ export function criaNatureza(C, W) {
   const casca = novoToon('#6b3b48', { pincel: 2.4, forca: 0.45, relevo: 0.5 }), copaM = recorte(THREE, tFolha, { rel: relogio, vertexColors: true, forcaV: 0.05, emissive: new THREE.Color('#0f4a4a'), emissiveIntensity: 0.5 });
   const var_ = [0, 1, 2, 3].map(() => []), poe = (x, z, s, i) => var_[i % 4].push({ x, y: altura(x, z), z, s, r: h1(i, 31) * 6.28, c: ['#25b8a4', '#38cf9e', '#1f9db0', '#ff8fb8', '#2bbf9f', '#ffb05e'][i % 6] });
   // perto do caminho e em volta dos lagos (as que aparecem nas cenas) e a mata ao longe
-  [[-15, 38, 1.35], [19, 37, 1.5], [-31, 36, 1.7], [31, 34, 1.6], [-18, -12, 1.5], [15, -12, 1.35], [-37, 2, 1.8], [36, 0, 1.7], [-24, -22, 1.9], [26, -26, 1.8], [-16, 100, 1.4], [27, 104, 1.5], [-20, 118, 1.7], [20, 122, 1.6]].forEach(([x, z, s], i) => poe(x, z, s, i));
-  for (let i = 0, k = 14; i < 260 && k < 74; i++) { const a = h1(i, 41) * 6.283, r = 40 + 150 * h1(i, 43), x = Math.cos(a) * r, z = Math.sin(a) * r; if ((z > 42 && z < 92) || (z > -70 && z < 125 && Math.abs(x) < 26)) continue; poe(x, z, 1.3 + h1(i, 47) * 1.5, k++); }
+  [[-15, 38, 1.35], [19, 37, 1.5], [-31, 36, 1.7], [31, 34, 1.6], [-18, -12, 1.5], [15, -12, 1.35], [-37, 2, 1.8], [36, 0, 1.7], [-24, -22, 1.9], [26, -26, 1.8], [-46, 104, 1.6], [52, 106, 1.6], [-40, 128, 1.7], [44, 132, 1.6]].forEach(([x, z, s], i) => poe(x, z, s, i));
+  for (let i = 0, k = 14; i < 260 && k < 74; i++) { const a = h1(i, 41) * 6.283, r = 40 + 150 * h1(i, 43), x = Math.cos(a) * r, z = Math.sin(a) * r; if ((z > 42 && z < 92) || (z > -70 && z < 125 && Math.abs(x) < 26) || (z > 74 && z < 140 && x < 0 && x > -58)) continue; poe(x, z, 1.3 + h1(i, 47) * 1.5, k++); }
   var_.forEach((L, i) => { const { g, f } = arvore(THREE, i + 1); const t = inst(g, casca, L.map(p => ({ ...p, c: null }))); t.layers.enable(2); inst(f, copaM, L, 2); });
 
   // ---------- samambaias e flores recortadas ----------

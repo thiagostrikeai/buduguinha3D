@@ -38,7 +38,7 @@
  "pro": {
   "ao": 1,
   "raioAO": 2.6,
-  "volume": 1,
+  "volume": 0.8,
   "pcss": {
    "luz": 1500,
    "max": 22
