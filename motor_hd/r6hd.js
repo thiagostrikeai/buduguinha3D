@@ -104,6 +104,11 @@ export async function criaR6HD(C) {
     torso: caixa(2, 2, 1, 0.1), membro: caixa(1, 2, 1, 0.1), perna: caixa(0.98, 1.62, 0.98, 0.09),
     tenis: caixa(1.02, 0.42, 1.04, 0.1), sola: caixa(1.04, 0.1, 1.06, 0.045), cinto: caixa(2.03, 0.2, 1.03, 0.05), fivela: caixa(0.34, 0.2, 0.06, 0.03), fivelaFuro: caixa(0.2, 0.08, 0.07, 0.02),
   };
+  // ---------- membros com cotovelo e joelho (opção juntas: true) ----------
+  const corte = (R, a, b) => { const o = {}; for (const f of ['f', 'b', 'l', 'r']) { const [x, y, w] = R[f]; o[f] = [x, y + 128 * a, w, 128 * (b - a)]; } const tira = (t) => { const [x, y, w] = R.f; return [x, y + 128 * t - 2, w, 3]; }; o.u = a ? tira(a + 0.03) : R.u; o.d = b < 1 ? tira(b) : R.d; return o; };
+  const JG = { cil: (() => { const g = new THREE.CylinderGeometry(0.455, 0.455, 0.88, 28); g.rotateZ(Math.PI / 2); return g; })(), bola: new THREE.SphereGeometry(0.465, 28, 20), quadril: (() => { const g = new THREE.CylinderGeometry(0.465, 0.465, 0.93, 28); g.rotateZ(Math.PI / 2); return g; })(),
+    bracoC: caixa(0.98, 0.96, 0.98, 0.09), bracoB: caixa(0.95, 0.96, 0.95, 0.09), pernaC: caixa(0.98, 0.96, 0.98, 0.09), pernaB: caixa(0.95, 0.58, 0.95, 0.08) };
+  for (const l of ['bDir', 'bEsq']) { JG[l + 'C'] = caixa(0.98, 0.96, 0.98, 0.09, corte(TPL[l], 0, 0.48)); JG[l + 'B'] = caixa(0.95, 0.96, 0.95, 0.09, corte(TPL[l], 0.52, 1)); JG[l + 'PC'] = caixa(0.98, 0.96, 0.98, 0.09, corte(TPL[l], 0, 0.48)); JG[l + 'PB'] = caixa(0.95, 0.58, 0.95, 0.08, corte(TPL[l], 0.52, 0.81)); }
   // cabeça: cápsula de quinas bem redondas
   { const pts = [], ns = 14; pts.push(new THREE.Vector2(0, -CH));
     for (let i = 0; i <= ns; i++) { const a = -Math.PI / 2 + i / ns * Math.PI / 2; pts.push(new THREE.Vector2(CR - CQ + Math.cos(a) * CQ, -CH + CQ + Math.sin(a) * CQ)); }
@@ -248,6 +253,11 @@ export async function criaR6HD(C) {
       const fu = malha(GEO.fivelaFuro, new THREE.MeshStandardMaterial({ color: '#121214', roughness: 0.6 }), -0.9); fu.position.z = -0.545; torso.add(fu);
     }
     const braco = (lado) => {
+      if (o.juntas) {   // ombro encaixado no tronco (bola escondida) + cotovelo
+        const j = junta(lado * 1.46, 0.5, 0), n = lado > 0 ? 'bDir' : 'bEsq', mj = matTecido(o.corJunta || o.camisa || '#888', NT.camisa); torso.add(j);
+        const bo = malha(JG.bola, mj, 0); bo.position.x = -lado * 0.14; j.add(bo); j.add(malha(mCam ? JG[n + 'C'] : JG.bracoC, camisa, 0.02));
+        const c = junta(0, -0.5, 0); j.add(c); c.add(malha(JG.cil, mj, 0)); c.add(malha(mCam ? JG[n + 'B'] : JG.bracoB, o.mangaCurta ? pele : camisa, -0.52)); j.userData.dobra = c; return j;
+      }
       const j = junta(lado * 1.5, 0.5, 0); torso.add(j);
       if (mCam) j.add(malha(lado > 0 ? GEO.bDirT : GEO.bEsqT, camisa));
       else if (o.mangaCurta) { j.add(malha(caixa(1, 0.85, 1, 0.1), camisa, -0.425)); j.add(malha(caixa(0.98, 1.2, 0.98, 0.1), pele, -1.4)); }
@@ -257,6 +267,11 @@ export async function criaR6HD(C) {
     const bD = braco(1), bE = braco(-1);
     const perna = (lado) => {
       const j = junta(lado * 0.5, 2, 0); raiz.add(j);
+      if (o.juntas) {   // quadril encaixado + joelho
+        const n = lado > 0 ? 'bDir' : 'bEsq', mj = matTecido(o.corJoelho || o.calca || '#18181c'); j.position.x = lado * 0.495; j.add(malha(JG.quadril, mj, 0)); j.add(malha(mCal ? JG[n + 'PC'] : JG.pernaC, calca, -0.48));
+        const c = junta(0, -1, 0); j.add(c); c.add(malha(JG.cil, mj, 0)); c.add(malha(mCal ? JG[n + 'PB'] : JG.pernaB, calca, -0.33)); j.userData.dobra = c; const pe = junta(0, 0, 0); c.add(pe); c.userData.pe = pe;
+        pe.add(malha(GEO.tenis, new THREE.MeshPhysicalMaterial({ color: o.corTenis || '#f2f2f4', roughness: 0.55, clearcoat: 0.3 }), -0.79)); pe.add(malha(GEO.sola, new THREE.MeshStandardMaterial({ color: '#8d9098', roughness: 0.7 }), -0.965)); pe.add(malha(caixa(1.03, 0.07, 1.05, 0.03), new THREE.MeshStandardMaterial({ color: '#b4b8c0', roughness: 0.6 }), -0.66)); return j;
+      }
       if (o.tenis === false) j.add(malha(GEO.membro, calca));
       else {
         j.add(malha(mCal ? (lado > 0 ? GEO.pDirT : GEO.pEsqT) : GEO.perna, calca, -0.81));
@@ -295,7 +310,8 @@ export async function criaR6HD(C) {
     const s = b.semente, resp = Math.sin(T * 2.2 + s) * 0.5 + 0.5, vivo = o.vivo ?? 1;
     b.raiz.position.set(pes.x, (pes.y || 0) + (pes.pulo || 0), pes.z); b.raiz.rotation.set(pes.inclina || 0, pes.ang || 0, 0, 'YXZ');
     const ombro = (j, v, cot, lado) => { j.rotation.set(rad(v[0] + cot[0] * 0.45 + Math.sin(T * 1.7 + s + lado) * 2 * vivo), rad(v[1]), rad(v[2] + lado * (1.5 + resp * 1.5) * vivo), 'XYZ'); };
-    ombro(b.bD, g('RightShoulder'), g('RightElbow'), 1); ombro(b.bE, g('LeftShoulder'), g('LeftElbow'), -1);
+    if (b.o.juntas) { const Z = [0, 0, 0]; ombro(b.bD, g('RightShoulder'), Z, 1); ombro(b.bE, g('LeftShoulder'), Z, -1); for (const [j, n, m] of [[b.bD, 'RightElbow', 5], [b.bE, 'LeftElbow', 5], [b.pD, 'RightKnee', 0], [b.pE, 'LeftKnee', 0]]) { const v = g(n); j.userData.dobra.rotation.set(rad(v[0] + m), rad(v[1]), rad(v[2])); } }
+    else { ombro(b.bD, g('RightShoulder'), g('RightElbow'), 1); ombro(b.bE, g('LeftShoulder'), g('LeftElbow'), -1); }
     const quad = (j, v) => j.rotation.set(rad(v[0]), rad(v[1]), rad(v[2]), 'XYZ');
     quad(b.pD, g('RightHip')); quad(b.pE, g('LeftHip'));
     const w = g('Waist'); b.torso.rotation.set(rad(w[0]), rad(w[1]), rad(w[2]));

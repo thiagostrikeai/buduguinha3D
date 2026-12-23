@@ -6,7 +6,7 @@ export const CORES = {   // corpo, barriga, asa/crista, chifre
   rosa: ['#ff7db8', '#fff0e0', '#5a6cf0', '#ffd45a'], amarelo: ['#ffc92b', '#fff6cf', '#f0523d', '#a5562c'], gelo: ['#7fe3ea', '#ffffff', '#4a63d8', '#e7f6ff'], sombra: ['#4a4668', '#c9bfe6', '#ff4b5c', '#ffbe35'],
 };
 export async function monta(C) {
-  if (C.__ovo) return C.__ovo; const K = await montaTF(C), { THREE, V } = C, cena = C.fx.cena, { W, R, cv, txt } = K, { malha, bloco, novoToon } = W, O = { K };
+  if (C.__ovo) return C.__ovo; const antes = new Set(C.fx.cena.children), K = await montaTF(C), mundoTF = C.fx.cena.children.filter(o => !antes.has(o) && !o.isLight), { THREE, V } = C, cena = C.fx.cena, { W, R, cv, txt } = K, { malha, bloco, novoToon } = W, O = { K, mundoTF };
   const esf = new THREE.SphereGeometry(1, 28, 20), M = (g, m, p, pos = [0, 0, 0], rot = [0, 0, 0], s = null) => { const o = malha(g, m, p, pos, rot); if (s) o.scale.set(...(Array.isArray(s) ? s : [s, s, s])); return o; };
   const J = (x, y, z, p) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
   const cone = (r, h, n = 14) => new THREE.ConeGeometry(r, h, n), cil = (a, b, h, n = 20) => new THREE.CylinderGeometry(a, b, h, n);
@@ -77,12 +77,12 @@ export async function monta(C) {
     const rb = o.rabo ?? 0.22; d.r.forEach((q, i) => q.rotation.set(i ? (i < 3 ? 0.0 : -0.2) : 0.1, rb, 0)); d.g.updateMatrixWorld(true); return d; };
 
   // ---------- pessoas ----------
-  K.BUDU2 = { ...K.BUDU, calca: '#1b1b21' };
+  K.BUDU2 = { ...K.BUDU, calca: '#1b1b21', juntas: true, corJunta: '#d9a915', corJoelho: '#30303a' };
   const gente = (nome, base) => (x, z, ang, pose, rosto, extra, o = {}) => { const m = typeof rosto === 'object'; const a = R.ator(nome, { ...C.pes(x, z, ang, o.y ?? 0.02), pulo: o.pulo || 0, inclina: o.inclina || 0 }, pose, rosto, extra, { ...base, vivo: 0, piscar: false, ...o, desenhado: !m }); if (a.pele) a.pele.color.set('#efc6a0'); if (a.b) { a.b.cab.children[0].receiveShadow = false; a.b.face.receiveShadow = false; } return a; };
   O.budu = gente('OvoBudu', K.BUDU2); const meia0 = gente('OvoBuduMeia', { ...K.BUDU2, corTenis: '#ffffff' }); let feitoMeia = false;
   const meiaM = novoToon('#fbfbf6', { pincel: 2 }), listra = novoToon('#e2453c');
-  O.meia = (...a) => { const r = meia0(...a); if (r.b && !feitoMeia) { feitoMeia = true; for (const p of [r.b.pD, r.b.pE]) { p.children.slice(1).forEach(q => q.visible = false); M(bloco(0.94, 0.62, 0.98, 0.16, 4), meiaM, p, [0, -1.68, -0.03]); M(bloco(1.0, 0.14, 1.02, 0.06), listra, p, [0, -1.42, -0.02]); M(bloco(1.0, 0.1, 1.02, 0.05), listra, p, [0, -1.24, -0.02]); } } return r; };
-  O.pai = gente('OvoPai', { ...K.PAI });
+  O.meia = (...a) => { const r = meia0(...a); if (r.b && !feitoMeia) { feitoMeia = true; for (const q of [r.b.pD, r.b.pE]) { const p = q.userData.dobra; p.userData.pe.visible = false; M(bloco(0.94, 0.62, 0.98, 0.16, 4), meiaM, p, [0, -0.68, -0.03]); M(bloco(1.0, 0.14, 1.02, 0.06), listra, p, [0, -0.42, -0.02]); M(bloco(1.0, 0.1, 1.02, 0.05), listra, p, [0, -0.24, -0.02]); } } return r; };
+  O.pai = gente('OvoPai', { ...K.PAI, juntas: true, corJunta: '#2456c4', corJoelho: '#3b4468' });
 
   // ---------- objetos ----------
   const it = {}; const novo = (n, f) => { const g = new THREE.Group(); f(g); g.visible = false; cena.add(g); it[n] = g; }; const couro = novoToon('#7a4630', { pincel: 1.5 }), ouro = novoToon('#f2b53a', { pincel: 1.5 }), mad = novoToon('#a86a3c', { pincel: 1.3, forca: 0.32 });
