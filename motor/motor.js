@@ -98,6 +98,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       return a;
     },
     luz(n) { S.luz = n; },
+    tres(o) { S.tres = o; },   // desvia a luz de 3 pontos só neste plano: C.tres({ principal: [20, 30] })
     async cenario(nome, { esconde = [] } = {}) {
       const d = await json(`${assets}/cenarios/${nome}.json`);
       const g = montaPecas(d.pecas, { pular: (p) => esconde.includes(p.n) }); g.name = nome; cena.add(g); cenarios[nome] = g; return d.caixa;
@@ -225,7 +226,11 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   // ---------- desenha um quadro ----------
   const calmaModo = ['in', 'out', 'in', 'out', 'arco']; let envLuz = null;
   function quadro(T) {
-    S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
+    if (P.pro?.tres) {   // a luz é presa à câmera do começo do plano: não gira enquanto a câmera anda
+      let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
+      if (p.baseTres === undefined) { S.T = p.t0; S.plano = p; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); let r = p.fn(0, p.t0) || [V(0, 10, 20), V(0, 4, 0)]; if (!Array.isArray(r)) r = [r.pos, r.alvo]; p.baseTres = Math.atan2(r[0].x - r[1].x, r[0].z - r[1].z); fx.fim(); }
+    }
+    S.tres = null; S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
     fx.inicio();
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
@@ -259,7 +264,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = L[8] ?? (dia ? (hora - 12) * 15 + 30 : 140);
     const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)); const sdCeu = sd.clone();
     // iluminação de 3 pontos ("pro": {"tres": {...}}): os ângulos são medidos em volta da pessoa, a partir da câmera (+ = direita)
-    const TRES = P.pro?.tres; let dirTres = null; if (TRES) { const g = Math.PI / 180, base = Math.atan2(pos.x - alvo.x, pos.z - alvo.z); dirTres = (a, el) => V(Math.cos(el * g) * Math.sin(base + a * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(base + a * g)); sd.copy(dirTres(TRES.principal?.[0] ?? 48, TRES.principal?.[1] ?? 38)); }
+    const TRES = P.pro?.tres && { ...P.pro.tres, ...S.tres }; let dirTres = null; if (TRES) { const g = Math.PI / 180, base = p.baseTres; dirTres = (a, el) => V(Math.cos(el * g) * Math.sin(base + a * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(base + a * g)); sd.copy(dirTres(TRES.principal?.[0] ?? 48, TRES.principal?.[1] ?? 38)); }
     // sombra: área cresce em planos abertos (drone) para a borda não passar pelas casas, e o centro anda em
     // degraus de um texel do mapa de sombra (sem isso os telhados "piscam" quando a câmera se move)
     let extS = P.sombraAlcance || Math.min(200, (pos.distanceTo(alvo) + Math.max(0, pos.y)) * 1.1);
