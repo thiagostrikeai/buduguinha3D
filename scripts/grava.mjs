@@ -52,6 +52,7 @@ const nav = await puppeteer.launch({ executablePath: chrome, headless: 'new', pr
   args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--ignore-gpu-blocklist', '--enable-webgl', ...(semGPU ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=default', '--enable-gpu-rasterization'])] });
 const pg = await nav.newPage();
 pg.on('console', m => { const t = m.text(); if (!/GPU stall|WebGL|Automatic fallback|Failed to load resource/.test(t)) console.log('[cena]', t); });
+pg.on('pageerror', e => console.log('[erro]', e.message || e)); pg.on('requestfailed', r => console.log('[falhou]', r.url().slice(0, 120)));
 await pg.setViewport({ width: 600, height: 600 });
 await pg.goto(`http://127.0.0.1:${porta}/motor/index.html?gravar&escala=${escala}&assets=/assets&projeto=/projeto`);
 await pg.waitForFunction('window.MOTOR_PRONTO || window.MOTOR_ERRO', { timeout: 0 });

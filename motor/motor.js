@@ -182,7 +182,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   planos.forEach((p, i) => { p.t1 = i + 1 < planos.length ? planos[i + 1].t0 : P.fim; p.i = i; });
   // descobre quem e o que aparece (roda cada plano em 3 tempos sem desenhar)
   S.descobrindo = true;
-  for (const p of planos) for (const u of [0, 0.5, 0.999]) { S.T = lerp(p.t0, p.t1, u); S.plano = p; try { p.fn(u, S.T); } catch (e) { } }
+  for (const p of planos) for (const u of p.opts.longo ? Array.from({ length: Math.ceil((p.t1 - p.t0) / 0.15) }, (_, k) => k * 0.15 / (p.t1 - p.t0)) : [0, 0.5, 0.999]) { S.T = lerp(p.t0, p.t1, u); S.plano = p; try { p.fn(u, S.T); } catch (e) { } }
   S.descobrindo = false;
   for (const [nome, opts] of pedidosAtor) { const a = await criaAtor(nome, opts); atores[nome] = a; cena.add(a.grupo); }
   objDefs = Object.keys(objetos).some(k => !k.startsWith('m:')) ? await json(`${assets}/cenarios/objetos.json`) : {};
