@@ -257,7 +257,9 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
     const dia = hora >= 6 && hora <= 18.5;
     const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = L[8] ?? (dia ? (hora - 12) * 15 + 30 : 140);
-    const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az));
+    const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)); const sdCeu = sd.clone();
+    // iluminação de 3 pontos ("pro": {"tres": {...}}): os ângulos são medidos em volta da pessoa, a partir da câmera (+ = direita)
+    const TRES = P.pro?.tres; let dirTres = null; if (TRES) { const g = Math.PI / 180, base = Math.atan2(pos.x - alvo.x, pos.z - alvo.z); dirTres = (a, el) => V(Math.cos(el * g) * Math.sin(base + a * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(base + a * g)); sd.copy(dirTres(TRES.principal?.[0] ?? 48, TRES.principal?.[1] ?? 38)); }
     // sombra: área cresce em planos abertos (drone) para a borda não passar pelas casas, e o centro anda em
     // degraus de um texel do mapa de sombra (sem isso os telhados "piscam" quando a câmera se move)
     let extS = P.sombraAlcance || Math.min(200, (pos.distanceTo(alvo) + Math.max(0, pos.y)) * 1.1);
@@ -270,8 +272,10 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     sol.position.copy(centroS).addScaledVector(sd, 300); sol.target.position.copy(centroS); sol.target.updateMatrixWorld();
     sol.color.set(P.corSol || (dia ? (hora > 16 ? '#ffd2a0' : '#fff6e8') : '#9fb2ff'));   // "corSol": "#fff8ee" no projeto.json deixa o sol branco em qualquer hora sol.intensity = brilho * (dia ? 1.15 : 0.7);
     hemi.color.copy(cor8(ext)); hemi.groundColor.copy(cor8(amb)); hemi.intensity = 2.1;
+    if (TRES) { const F = cena.userData.preenche ??= (() => { const l = new THREE.DirectionalLight('#ffffff', 1); cena.add(l); cena.add(l.target); return l; })(); F.target.position.copy(alvo); F.target.updateMatrixWorld(); F.position.copy(alvo).addScaledVector(dirTres(TRES.preenche?.[0] ?? -60, TRES.preenche?.[1] ?? 18), 100); F.color.set(TRES.corPreenche || '#b9c8ff'); F.intensity = sol.intensity * (TRES.forcaPreenche ?? 0.32); hemi.intensity = 2.1 * (TRES.ambiente ?? 0.72); }
+    if (PRO) { PRO.U.rim.value = TRES ? (TRES.contra ?? 1) * Math.min(1, 0.35 + sol.intensity * 0.26) : 0; if (TRES) { PRO.U.corR.value.set(TRES.corContra || '#ffe6bd'); PRO.U.dR.value = pos.distanceTo(alvo); PRO.U.lR.value.copy(dirTres(TRES.contraluz?.[0] ?? -140, TRES.contraluz?.[1] ?? 40)).transformDirection(cam.matrixWorldInverse); } }
     gl.toneMappingExposure = 1 + expo * 0.8;
-    ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sd);
+    ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sdCeu);
     ceu.material.uniforms.corSol.value.set(dia ? '#fff2c0' : '#c8d4ff'); ceu.position.copy(cam.position);
     // "ceu": { "topo": "#3aa8f9", "horiz": "#9cd0f5", "brilho": 1.6 } no projeto.json: cor do céu igual a uma referência (em sRGB)
     if (P.ceu && S.luz === (P.luz || 'dia')) { const kb = P.ceu.brilho ?? 1; if (P.ceu.topo) ceu.material.uniforms.topo.value.set(P.ceu.topo).multiplyScalar(kb); if (P.ceu.horiz) ceu.material.uniforms.horiz.value.set(P.ceu.horiz).multiplyScalar(kb); }
