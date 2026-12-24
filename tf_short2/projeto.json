@@ -1,0 +1,117 @@
+{
+ "nome": "tf_short2",
+ "fim": 189.79,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0.1,
+ "legenda": false,
+ "corSol": "#fff0d8",
+ "neblina": [
+  90,
+  900
+ ],
+ "sombraAlcance": 45,
+ "visual": {
+  "desfoco": 0.3,
+  "bloom": 0.35,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.06,
+  "saturacao": 1.08,
+  "vinheta": 0.12,
+  "tom": 0.03,
+  "amostras": 11
+ },
+ "legendaTela": true,
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true,
+ "vertical": true,
+ "quadros916": {
+  "Corta a corda": {
+   "k": 1.6,
+   "ay": 2
+  },
+  "O Cofrão despenca!": {
+   "k": 1.6,
+   "ay": 5
+  },
+  "A chave dourada": {
+   "k": 1.5,
+   "px": 0.3,
+   "ay": 0.8
+  },
+  "\"Dou dez mil moedas nela!\"": {
+   "k": 1.4,
+   "px": -0.9,
+   "ay": 0.7
+  },
+  "Um menino numa jaula": {
+   "k": 1.4,
+   "px": 0.6,
+   "ax": 1.2,
+   "ay": 0.6
+  },
+  "\"Tô aqui faz trinta anos\"": {
+   "k": 1.35,
+   "px": 0.3,
+   "ay": 0.6
+  },
+  "A: vende a chave": {
+   "k": 1.35,
+   "px": 1.6,
+   "ay": 0.8
+  },
+  "B: solta o menino": {
+   "k": 1.4,
+   "px": -1,
+   "ay": 0.9
+  },
+  "Comenta A ou B, rápido!": {
+   "k": 1.4,
+   "ay": 0.9
+  },
+  "O nome riscado na jaula": {
+   "k": 1.6,
+   "px": -0.4,
+   "ax": -0.2,
+   "ay": 0.6
+  }
+ },
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.8,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "tres": {
+   "principal": [
+    48,
+    38
+   ],
+   "preenche": [
+    -60,
+    18
+   ],
+   "contraluz": [
+    -140,
+    40
+   ],
+   "contra": 1.5,
+   "ambiente": 0.6,
+   "forcaPreenche": 0.3,
+   "corContra": "#ffdca4"
+  }
+ },
+ "segredo": true
+}
