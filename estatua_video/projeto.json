@@ -1,0 +1,69 @@
+{
+ "nome": "estatua",
+ "fim": 78.6,
+ "fps": 30,
+ "horizontal": false,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "cidade",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "corSol": "#fff6e2",
+ "neblina": [
+  140,
+  900
+ ],
+ "sombraAlcance": 70,
+ "visual": {
+  "desfoco": 0.1,
+  "bloom": 0.25,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.1,
+  "saturacao": 1.2,
+  "vinheta": 0.1,
+  "tom": 0.03,
+  "amostras": 24
+ },
+ "leituraDireta": true,
+ "sombraMapa": 2048,
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.15,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "corVolume": "#fff0cf",
+  "corAO": [
+   0.34,
+   0.33,
+   0.4
+  ]
+ },
+ "material": {
+  "aspereza": 0.2,
+  "verniz": 1,
+  "verniz2": 0.035,
+  "especular": 1,
+  "reflexo": 3.4,
+  "reflexoChao": 0,
+  "borra": 0.012,
+  "estudio": 1.1,
+  "chao": {
+   "aspereza": 0.68,
+   "verniz": 0,
+   "especular": 0.5
+  }
+ },
+ "reflexo": 0.64,
+ "preenchimento": 0.62
+}
