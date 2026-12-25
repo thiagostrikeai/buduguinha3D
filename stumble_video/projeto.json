@@ -1,0 +1,61 @@
+{
+ "nome": "stumble",
+ "fim": 136.53,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "stumbleR6",
+ "realista": true,
+ "reflexo": 0.25,
+ "preenchimento": 1.15,
+ "movCamera": 0,
+ "maoCamera": 0,
+ "fonteLegenda": "montserrat",
+ "tamLegenda": 92,
+ "alturaLegenda": 0.62,
+ "visual": {
+  "desfoco": 1.0,
+  "bloom": 0.45,
+  "limiarBloom": 1.25,
+  "exposicao": 0.95,
+  "contraste": 1.08,
+  "saturacao": 1.25,
+  "vinheta": 0.16,
+  "tom": 0.04
+ },
+ "corSol": "#fff1f2",
+ "legenda": false,
+ "leituraDireta": true,
+ "suaviza": true,
+ "sombraMapa": 3072,
+ "sombraAlcance": 45,
+ "neblina": [
+  120,
+  700
+ ],
+ "pro": {
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "tres": {
+   "principal": [
+    48,
+    38
+   ],
+   "preenche": [
+    -60,
+    18
+   ],
+   "contraluz": [
+    -140,
+    40
+   ],
+   "forcaPreenche": 0.3,
+   "corPreenche": "#b48cff",
+   "corContra": "#ff9be6"
+  }
+ },
+ "narracao": "narracao.wav"
+}

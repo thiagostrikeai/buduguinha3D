@@ -33,14 +33,14 @@ export async function folha(C, estilo) {
 
   // ---------- plataforma: ladrilhos azul-escuros, grade roxa, borda rosa, laser azul dos lados ----------
   const LX = COLS * CEL, NZ = 10, ZT = -18.4, plat = G(); cena.add(plat); const lad = [], gl = caixa(CEL - 0.13, 1.1, CEL - 0.13, 0.05, 2), neon = luzM('#9a45ff', TF ? 1.15 : 1.1), fg = new THREE.BoxGeometry(CEL + 0.01, 0.34, CEL + 0.01), rosa = luzM('#ff5fe0', TF ? 1.15 : 1.2);
-  const preto = TF ? novoToon('#141a45', { pincel: 0.6, forca: 0.25 }) : new THREE.MeshPhysicalMaterial({ color: '#0c1136', roughness: 0.3, clearcoat: 0.7, clearcoatRoughness: 0.2 });
+  const preto = TF ? novoToon('#141a45', { pincel: 0.6, forca: 0.25 }) : new THREE.MeshPhysicalMaterial({ color: '#0c1136', roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5 });
   for (let j = 0; j < NZ; j++) for (let i = 0; i < COLS; i++) { const g = G(); g.position.set((i - (COLS - 1) / 2) * CEL, -0.55, ZT + j * CEL); plat.add(g); malha(gl, preto, g); const n = malha(fg, neon, g, [0, 0.35, 0]); n.castShadow = false; n.receiveShadow = false; g.userData = { i, j, base: g.position.clone() }; lad.push(g); }
   const Z0 = ZT - CEL / 2, Z1 = ZT + (NZ - 0.5) * CEL; const lados = G(); plat.add(lados);
   for (const z of [Z0 - 0.15, Z1 + 0.15]) malha(new THREE.BoxGeometry(LX + 0.6, 0.35, 0.3), rosa, lados, [0, -0.1, z]).castShadow = false;
   for (const l of [-1, 1]) { malha(new THREE.BoxGeometry(0.3, 0.35, Z1 - Z0 + 0.6), rosa, lados, [l * (LX / 2 + 0.15), -0.1, (Z0 + Z1) / 2]).castShadow = false; const x = l * (LX / 2 + 0.95);
     for (const z of [Z0, Z1]) { malha(cil(0.28, 0.4, 5.4, 16), mat('#2c2a5e'), lados, [x, 1.9, z]); malha(esf, luzM('#9fe8ff', 1.4), lados, [x, 4.75, z], [0, 0, 0], 0.55).castShadow = false; }
     for (const y of [2.1, 4.0]) { const a = malha(cil(0.14, 0.14, Z1 - Z0, 12), luzM('#7fdcff', TF ? 1.5 : 1.7), lados, [x, y, (Z0 + Z1) / 2], [Math.PI / 2, 0, 0]); a.castShadow = false; cam1(a); const h = malha(cil(0.34, 0.34, Z1 - Z0, 12), mats.halo ||= new THREE.MeshBasicMaterial({ color: '#1e8dff', transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false }), lados, [x, y, (Z0 + Z1) / 2], [Math.PI / 2, 0, 0]); h.castShadow = h.receiveShadow = false; cam1(h); } }
-  const chao = (fn = null) => { plat.visible = true; lados.visible = !fn; for (const g of lad) { const r = fn ? fn(g.userData.i, g.userData.j) : null; g.position.copy(g.userData.base); g.rotation.set(0, 0, 0); g.visible = r !== false; if (r) { g.position.y -= r[0]; g.position.x += r[2] || 0; g.rotation.set(r[1], r[1] * 0.6, r[1] * 1.3); } } };
+  const chao = (fn = null, lad_ = !fn) => { plat.visible = true; lados.visible = lad_; for (const g of lad) { const r = fn ? fn(g.userData.i, g.userData.j) : null; g.position.copy(g.userData.base); g.rotation.set(0, 0, 0); g.visible = r !== false; if (r) { g.position.y -= r[0]; g.position.x += r[2] || 0; g.rotation.set(r[1], r[1] * 0.6, r[1] * 1.3); } } };
 
   // ---------- parede de blocos: uma cor só, bordas acesas. Mapa de cima para baixo: # bloco · x rachado · s espinho · r rolo verde (deitado) · . vazio ----------
   const clara = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), k).getHexString(), escura = (c, k) => '#' + new THREE.Color(c).lerp(new THREE.Color('#1a0010'), k).getHexString();
@@ -50,7 +50,7 @@ export async function folha(C, estilo) {
   const bl = new THREE.BoxGeometry(CEL, CEL, CEL), cone = new THREE.ConeGeometry(0.42, 0.62, 18);
   function parede(cor, z, mapa) { const g = temp(); g.position.set(0, 0.01, z); const H = mapa.length;
     mapa.forEach((L, k) => [...L].forEach((c, i) => { if (c === '.') return; const x = (i - (L.length - 1) / 2) * CEL, y = (H - k - 0.5) * CEL; if (c === 'r') { if (L[i - 1] === 'r') return; let n = 1; while (L[i + n] === 'r') n++; const cx = x + (n - 1) * CEL / 2; malha(cil(1.15, 1.15, n * CEL - 0.5, 28), mat('#46d95a'), g, [cx, y - 0.4, 0], [0, 0, Math.PI / 2]); malha(cil(0.4, 0.4, n * CEL, 16), mat('#dfe6f5'), g, [cx, y - 0.4, 0], [0, 0, Math.PI / 2]); return; }
-      const b = G(); b.position.set(x, y, 0); if (c === 'x') b.rotation.z = 0.05; g.add(b); malha(bl, matB(c === 's' ? '#2a2836' : CORES[cor], c === 'x'), b); if (c === 's') for (const [q, r] of [[[0, 0, 1.9], [Math.PI / 2, 0, 0]], [[0, 0, -1.9], [-Math.PI / 2, 0, 0]], ...(k === 0 || mapa[k - 1][i] === '.' ? [[[0, 1.9, 0], [0, 0, 0]]] : [])]) malha(cone, mat('#e8ecf6'), b, q, r); })); return g; }
+      const b = G(); b.userData = { c, i, k }; b.position.set(x, y, 0); if (c === 'x') b.rotation.z = 0.05; g.add(b); malha(bl, matB(c === 's' ? '#2a2836' : CORES[cor], c === 'x'), b); if (c === 's') for (const [q, r] of [[[0, 0, 1.9], [Math.PI / 2, 0, 0]], [[0, 0, -1.9], [-Math.PI / 2, 0, 0]], ...(k === 0 || mapa[k - 1][i] === '.' ? [[[0, 1.9, 0], [0, 0, 0]]] : [])]) malha(cone, mat('#e8ecf6'), b, q, r); })); return g; }
   const caco = [caixa(0.9, 0.7, 0.8, 0.1, 2), caixa(0.5, 0.42, 0.6, 0.06, 2), caixa(1.15, 0.5, 0.7, 0.08, 2)];
   const cacos = (cor, c, n = 26, raio = 4, dir = [0, 0, -1], s0 = 5) => { let s = s0; const rn = () => (s = s * 16807 % 2147483647) / 2147483647, g = temp(), m = mat(CORES[cor]); rn(); for (let i = 0; i < n; i++) { const a = rn() * 6.283, r = (0.45 + rn() * 0.55) * raio, d = rn(); malha(caco[i % 3], m, g, [c[0] + Math.cos(a) * r + dir[0] * d * raio, c[1] + Math.sin(a) * r * 0.85 + dir[1] * d * raio, c[2] + dir[2] * d * raio * 1.3], [rn() * 6, rn() * 6, 0], 0.5 + rn() * 1.0); } };
 
@@ -79,5 +79,7 @@ export async function folha(C, estilo) {
   const cab = (a, dy = 3.0) => { const h = a.ponto('Head'); return V(h.x, h.y + dy, h.z); };
   const P = (i, nome, fn) => { (globalThis.PLANOS_NOMES ||= [])[i] = nome; C.plano(i, (u, T) => { R.inicio(); for (const g of vivos) cena.remove(g); vivos.length = 0; chao(); C.luz(TF ? 'stumbleTF' : 'stumbleR6'); return fn(); }, { livre: true }); };
   const M = (m) => ({ m });
-  return { C, V, P, p, M, budu, ryan, parede, cacos, placar, pastel, portais, chao, cab, CEL, THREE, TF };
+  // peça que fica na cena o filme todo (o filme só mexe na posição)
+  const fixo = (fn) => { const n = vivos.length; fn(); const g = vivos.splice(n); return g[0]; };
+  return { R, G, cena, mat, luzM, malha, caixa, cil, esf, cv, matB, CORES, RACHA, clara, escura, CEL, lados, plat, fixo, C, V, P, p, M, budu, ryan, parede, cacos, placar, pastel, portais, chao, cab, THREE, TF };
 }
