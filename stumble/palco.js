@@ -81,5 +81,5 @@ export async function folha(C, estilo) {
   const M = (m) => ({ m });
   // peça que fica na cena o filme todo (o filme só mexe na posição)
   const fixo = (fn) => { const n = vivos.length; fn(); const g = vivos.splice(n); return g[0]; };
-  return { R, G, cena, mat, luzM, malha, caixa, cil, esf, cv, matB, CORES, RACHA, clara, escura, CEL, lados, plat, fixo, C, V, P, p, M, budu, ryan, parede, cacos, placar, pastel, portais, chao, cab, THREE, TF };
+  return { fundo, R, G, cena, mat, luzM, malha, caixa, cil, esf, cv, matB, CORES, RACHA, clara, escura, CEL, lados, plat, fixo, C, V, P, p, M, budu, ryan, parede, cacos, placar, pastel, portais, chao, cab, THREE, TF };
 }
