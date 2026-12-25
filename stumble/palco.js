@@ -64,7 +64,7 @@ export async function folha(C, estilo) {
     for (const b of [P.bDir, P.bEsq]) { for (const f of ['f', 'b', 'l', 'r', 'd']) { const [a, d, e, i] = b[f]; g.fillStyle = PELE; if (f === 'd') g.fillRect(a, d, e, i); else { g.fillRect(a, d + 98, e, i - 98); g.fillStyle = '#ff8a1f'; g.fillRect(a, d + 50, e, 9); } } } R.moldeCanvas('ryan', c); }
   const BUDU = { doador: 'Buduguinha', camisa: 'budu', calca: '#17171b', corTenis: '#f4f4f8', juntas: true, corJunta: '#f2c21a' }, RYAN = { doador: 'BrunoKid', camisa: 'ryan', calca: '#2b3145', corTenis: '#ff8a1f', corJunta: '#6431c4', corJoelho: '#3a4260', corCabelo: '#e8b23a', juntas: true };
   const boneco = (n, base) => (x, y, z, ang, pose, rosto, o = {}) => { const a = R.ator(n, { ...pes(x, z, ang, y), inclina: o.inclina || 0 }, pose || {}, rosto, null, { ...base, vivo: 0, piscar: false, ...o, desenhado: typeof rosto !== 'object' }); if (o.gira && a.raiz) a.raiz.rotation.set(...o.gira, 'YXZ'); return a; };
-  const budu = boneco('Budu', BUDU), ryan = boneco('Ryan', RYAN);
+  const budu = boneco('Budu', BUDU), ryan = boneco('Ryan', RYAN), topoB = boneco('Topo', BUDU), bonecoTopo = (n, pose) => topoB(0, 0, 0, 180, pose, 'rindo');
   const p = (s) => ({ RightShoulder: s[0], RightElbow: [s[1], 0, 0], LeftShoulder: s[2], LeftElbow: [s[3], 0, 0], RightHip: s[4] || [0, 0, 3], RightKnee: [s[5] || 0, 0, 0], LeftHip: s[6] || [0, 0, -3], LeftKnee: [s[7] || 0, 0, 0], Waist: s[8] || [0, 0, 0], Neck: s[9] || [0, 0, 0] });
   // pastel: meia-lua dourada com borda de garfo e uma mordida
   const pastel = (pos, rot, s = 1) => { const g = temp(); g.position.copy(pos); g.rotation.set(...rot); g.scale.setScalar(s); const m = mat('#e8a23c', { tf: { forca: 0.35 }, r6: { roughness: 0.6, clearcoat: 0.1 } }), h = new THREE.Shape(); h.absarc(0, 0, 1, 0, Math.PI); h.closePath(); malha(new THREE.ExtrudeGeometry(h, { depth: 0.22, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.16, bevelSegments: 5, curveSegments: 22 }), m, g, [0, 0, -0.11]); for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI; malha(esf, mat('#c9812a'), g, [Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0], [0, 0, 0], [0.11, 0.11, 0.13]); } };
@@ -81,5 +81,5 @@ export async function folha(C, estilo) {
   const M = (m) => ({ m });
   // peça que fica na cena o filme todo (o filme só mexe na posição)
   const fixo = (fn) => { const n = vivos.length; fn(); const g = vivos.splice(n); return g[0]; };
-  return { fundo, R, G, cena, mat, luzM, malha, caixa, cil, esf, cv, matB, CORES, RACHA, clara, escura, CEL, lados, plat, fixo, C, V, P, p, M, budu, ryan, parede, cacos, placar, pastel, portais, chao, cab, THREE, TF };
+  return { bonecoTopo, fundo, R, G, cena, mat, luzM, malha, caixa, cil, esf, cv, matB, CORES, RACHA, clara, escura, CEL, lados, plat, fixo, C, V, P, p, M, budu, ryan, parede, cacos, placar, pastel, portais, chao, cab, THREE, TF };
 }
