@@ -2,7 +2,7 @@
 import sys
 from PIL import Image, ImageDraw, ImageFont
 Q, S = sys.argv[1:3]
-N = ['Buduguinha e Ryan', 'A plataforma no meio do nada', 'Onda 1: por baixo da parede', 'Onda 3: lá se vai o Ryan', 'Onda 20: cabeçada!', 'Onda 80: o chão encolhe', 'Onda 99: por um dedo só', 'Onda 100: na ponta do nariz', 'Minecraft ou Roblox?']
+N = ['Buduguinha e Ryan', 'O mapa: cidade neon à noite', 'Onda 1: por baixo da parede', 'Onda 3: lá se vai o Ryan', 'Onda 20: cabeçada!', 'Onda 80: o chão encolhe', 'Onda 99: por um dedo só', 'Onda 100: na ponta do nariz', 'Minecraft ou Roblox?']
 E = {'r6': ('ESTILO 1: R6 HD', '#2f8fff'), 'tf': ('ESTILO 2: TRANCAFORTE', '#c05cff')}
 lg = lambda t: ImageFont.truetype(Q + '/lg.ttf', t); mo = lambda t: ImageFont.truetype(Q + '/mo.ttf', t)
 def q(e, i, w): return Image.open(f'{Q}/{e}/quadro_{i}.00.jpg').convert('RGB').resize((w, w * 16 // 9), Image.LANCZOS)

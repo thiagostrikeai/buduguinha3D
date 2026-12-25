@@ -14,15 +14,15 @@
  "movCamera": 0,
  "maoCamera": 0,
  "legenda": false,
- "corSol": "#fff0d8",
+ "corSol": "#fff1f2",
  "neblina": [
-  160,
-  900
+  120,
+  700
  ],
  "sombraAlcance": 45,
  "visual": {
   "desfoco": 0.3,
-  "bloom": 0.35,
+  "bloom": 0.25,
   "limiarBloom": 0.98,
   "exposicao": 0.9,
   "contraste": 1.1,
@@ -38,7 +38,7 @@
  "pro": {
   "ao": 1,
   "raioAO": 2.6,
-  "volume": 0.22,
+  "volume": 0.1,
   "pcss": {
    "luz": 1500,
    "max": 22
@@ -56,10 +56,12 @@
     -140,
     40
    ],
-   "contra": 0.9,
+   "contra": 0.3,
    "ambiente": 0.6,
    "forcaPreenche": 0.3,
-   "corContra": "#ffdca4"
-  }
+   "corContra": "#ff9be6",
+   "corPreenche": "#b48cff"
+  },
+  "corVolume": "#8a5cff"
  }
 }

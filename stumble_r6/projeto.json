@@ -5,10 +5,10 @@
  "cenas": [
   "cena.js"
  ],
- "luz": "solbaixo",
+ "luz": "stumbleR6",
  "realista": true,
- "reflexo": 0.1,
- "preenchimento": 0.8,
+ "reflexo": 0.25,
+ "preenchimento": 0.85,
  "movCamera": 0,
  "maoCamera": 0,
  "fonteLegenda": "montserrat",
@@ -20,19 +20,19 @@
   "limiarBloom": 1.25,
   "exposicao": 0.95,
   "contraste": 1.08,
-  "saturacao": 1.4,
+  "saturacao": 1.25,
   "vinheta": 0.16,
   "tom": 0.04
  },
- "corSol": "#fff6ea",
+ "corSol": "#fff1f2",
  "legenda": false,
  "leituraDireta": true,
  "suaviza": true,
  "sombraMapa": 3072,
  "sombraAlcance": 45,
  "neblina": [
-  160,
-  900
+  120,
+  700
  ],
  "pro": {
   "pcss": {
@@ -52,7 +52,9 @@
     -140,
     40
    ],
-   "forcaPreenche": 0.3
+   "forcaPreenche": 0.3,
+   "corPreenche": "#b48cff",
+   "corContra": "#ff9be6"
   }
  }
 }
