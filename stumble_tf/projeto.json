@@ -1,0 +1,65 @@
+{
+ "nome": "stumble_tf",
+ "fim": 9,
+ "fps": 30,
+ "horizontal": false,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "stumbleTF",
+ "tinta": {
+  "espessura": 2.6,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "corSol": "#fff0d8",
+ "neblina": [
+  160,
+  900
+ ],
+ "sombraAlcance": 45,
+ "visual": {
+  "desfoco": 0.3,
+  "bloom": 0.35,
+  "limiarBloom": 0.98,
+  "exposicao": 0.9,
+  "contraste": 1.1,
+  "saturacao": 1.24,
+  "vinheta": 0.12,
+  "tom": 0.03,
+  "amostras": 11
+ },
+ "legendaTela": false,
+ "leituraDireta": true,
+ "sombraMapa": 3072,
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.22,
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "tres": {
+   "principal": [
+    48,
+    38
+   ],
+   "preenche": [
+    -60,
+    18
+   ],
+   "contraluz": [
+    -140,
+    40
+   ],
+   "contra": 0.9,
+   "ambiente": 0.6,
+   "forcaPreenche": 0.3,
+   "corContra": "#ffdca4"
+  }
+ }
+}

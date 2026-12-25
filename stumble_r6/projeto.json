@@ -1,0 +1,58 @@
+{
+ "nome": "stumble_r6",
+ "fim": 9,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "solbaixo",
+ "realista": true,
+ "reflexo": 0.1,
+ "preenchimento": 0.8,
+ "movCamera": 0,
+ "maoCamera": 0,
+ "fonteLegenda": "montserrat",
+ "tamLegenda": 92,
+ "alturaLegenda": 0.62,
+ "visual": {
+  "desfoco": 1.0,
+  "bloom": 0.45,
+  "limiarBloom": 1.25,
+  "exposicao": 0.95,
+  "contraste": 1.08,
+  "saturacao": 1.4,
+  "vinheta": 0.16,
+  "tom": 0.04
+ },
+ "corSol": "#fff6ea",
+ "legenda": false,
+ "leituraDireta": true,
+ "suaviza": true,
+ "sombraMapa": 3072,
+ "sombraAlcance": 45,
+ "neblina": [
+  160,
+  900
+ ],
+ "pro": {
+  "pcss": {
+   "luz": 1500,
+   "max": 22
+  },
+  "tres": {
+   "principal": [
+    48,
+    38
+   ],
+   "preenche": [
+    -60,
+    18
+   ],
+   "contraluz": [
+    -140,
+    40
+   ],
+   "forcaPreenche": 0.3
+  }
+ }
+}
