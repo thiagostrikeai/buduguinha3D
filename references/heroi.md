@@ -48,3 +48,9 @@ Arthur, Joana, Ryan, Lara (irmã) e Budugão (pai). Não invente outros nomes. N
 - `{ fogo: 0..2 }` controla a chama do nível 2; `{ alcance: 3.9 }` encurta o laser do nível 4 (senão ele atravessa a mesa).
 - Reduza a força da luz do poder para 55% no fim de tarde, senão lava as cores.
 - Exemplo completo: `ferias/` (parte 1, 0 a 24,5 s).
+
+## Cabelo: raiz presa, só a ponta balança
+Pedido do Thiago (dez/2026): o cabelo não pode balançar como gelatina nem abrir careca. Em `heroi.js` o balanço é por mecha (`uFio`, no shader): zero na raiz, cresce do meio até a ponta, para rápido e nunca entra na cabeça. Há uma camada na cor do cabelo da testa para cima.
+- Nunca volte a entortar ou esticar o grupo inteiro do cabelo.
+- Franja reta nasce no alto da cabeça e desce por cima; franja que nasce na testa mostra um degrau.
+- Confira com a cabeça inclinada para baixo e para cima, e com 6 a 8 quadros seguidos.
