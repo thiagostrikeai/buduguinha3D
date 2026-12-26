@@ -54,3 +54,5 @@ Pedido do Thiago (dez/2026): o cabelo não pode balançar como gelatina nem abri
 - Nunca volte a entortar ou esticar o grupo inteiro do cabelo.
 - Franja reta nasce no alto da cabeça e desce por cima; franja que nasce na testa mostra um degrau.
 - Confira com a cabeça inclinada para baixo e para cima, e com 6 a 8 quadros seguidos.
+- O topo do cabelo (acima da testa) fica 100% parado. Só pontas penduradas e rabo de cavalo se mexem, pouco. Pescoço quase parado na corrida.
+- **Teste obrigatório** ao mudar cabelo ou criar personagem: `teste_cabelo/` sacode todos com força, de 4 lados. Se aparecer pele acima da testa, não entregue.
