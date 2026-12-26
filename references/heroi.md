@@ -56,3 +56,10 @@ Pedido do Thiago (dez/2026): o cabelo não pode balançar como gelatina nem abri
 - Confira com a cabeça inclinada para baixo e para cima, e com 6 a 8 quadros seguidos.
 - O topo do cabelo (acima da testa) fica 100% parado. Só pontas penduradas e rabo de cavalo se mexem, pouco. Pescoço quase parado na corrida.
 - **Teste obrigatório** ao mudar cabelo ou criar personagem: `teste_cabelo/` sacode todos com força, de 4 lados. Se aparecer pele acima da testa, não entregue.
+
+## Cenários e peças de história (`motor_hd/cenicos.js`)
+`K2 = criaCenicos(C)`: sala de aula, sofá, chave "MODO MÃE", planeta com olhos, calendário, contrato, festa, brigadeiro, ônibus escolar, controles (com e sem plástico), mão azul do joinha (`K2.mao`, `K2.megaMao`), ponteiro gigante, pedras, tábuas que quebram, relógio digital (`K2.hora`).
+- Vídeo inteiro de exemplo: `ferias/` (`comum.js` + `cena.js` a `cena4.js`, 126 cortes, 2:57). O último plano usa a mesma função da abertura com o tempo recuado (`abertura(T - FINAL, 0)`): é assim que se faz o loop de imagem.
+- Personagem encostado nas lojas: `S.sombraPredios(false)` e `S.sol(0.6)`, senão o prédio escurece o rosto.
+- Câmera em volta do herói na rua: os carros parados ficam em x = ±8,7. Não passe por dentro deles.
+- Gravação longa na nuvem: em pedaços de uns 14 s, pulando os que já ficaram prontos.
