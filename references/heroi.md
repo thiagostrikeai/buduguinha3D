@@ -27,3 +27,14 @@ neutro, feliz, rindo, falando, bravo, determinado, susto, gritando, piscando, es
 - `monta` de 0 a 1 faz as peças da armadura chegarem voando, uma por uma (transformação).
 - `laser: false` desliga o raio no nível 4. `claro: 0..1` faz o branco subir pelo cabelo.
 - Exemplo com luz e pose de cada nível: `ficha_niveis/`.
+
+## Sem-Fim, o monstro das férias (`motor_hd/semfim.js`)
+Gigante feito de espaço, relógio do peito parado em 11h59, ponteiros no lugar dos braços, rasgo no céu atrás.
+`const F = criaSemFim(C, { x: 1, z: -92, esc: 7.6 })`; em cada plano, `F.quadro(T, { bracoD, bracoE, cabeca, boca, raiva, hora, rasgo, y })` ou `F.some()`.
+- Braços para cima e para dentro do quadro: `bracoD: [160, -20, 8, 2]`, `bracoE: [150, -24, 16, 14]`. Aberto demais, some atrás dos prédios.
+- `raiva: 1` deixa vermelho. `hora` faz o relógio voltar a andar (no fim da história). `rasgo: 0..1` abre o céu na chegada.
+- Use `S.quadro(T, { varais: 1 })` para os varais de luz não taparem o rosto dele.
+- Exemplo: `ficha_semfim/`.
+
+## Turma fixa das histórias
+Arthur, Joana, Ryan, Lara (irmã) e Budugão (pai). Não invente outros nomes. No texto da voz, Ryan vira "Riān"; na legenda, "Ryan".
