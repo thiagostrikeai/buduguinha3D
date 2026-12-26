@@ -1,26 +1,10 @@
 // Férias Sem Fim, parte 1 (0 a 24,5 s): cada amigo vira poder. Tempos vêm da narração (C.q).
-import { criaTurma } from '/vizinhos/motor_hd/turma.js';
-import { criaRua } from '/vizinhos/motor_hd/rua.js';
-import { criaPoder } from '/vizinhos/motor_hd/poder.js';
-import { criaCoisas } from '/vizinhos/motor_hd/coisas.js';
-import { anima } from '/vizinhos/motor_hd/anima.js';
+import { comum } from './comum.js';
 export default async function (C) {
-  const { V, CAM, suave, sai, clamp, lerp, THREE } = C, G = await criaTurma(C, { criancas: 6 }), S = criaRua(C), E = criaPoder(C, S), K = criaCoisas(C), N = G.crianca, RAIO = '#58dcff', FOGO = '#ff8a20', LASER = '#ff2a18', OURO = '#ffc040', VERDE = '#7dffb0';
-  G.H0.ambiente({ ceu: '#6a4a78', chao: '#3a2a26', forca: 0.95, luzes: [['#ffb35c', 7, [-9, 3, -4], 7], ['#ff9a6c', 6, [9, 3, -6], 7], ['#cbb4ff', 4, [2, 10, 5], 8], ['#fff2dc', 4, [4, 8, 9], 7]] });
-  { const p0 = S.poder; S.poder = (p, f, c) => p0(p, f * 0.55, c); }   // fim de tarde: a luz do poder não pode lavar as cores
-  const seq = (T, L) => anima.sobreposta((t) => anima.poses(t, L), T), base = { RightShoulder: [6, 0, 8], LeftShoulder: [2, 0, -8], RightHip: [4, 0, 4], LeftHip: [-4, 0, -4] }, w = (p, n = 1) => C.q(n, p);
-  const dedo = {};
-  const plano = (t0, fn, varais = 9) => C.plano(t0, (u, T) => { C.luz('noite'); G.R.inicio(); K.quadro(); if (dedo.g) dedo.g.visible = false; S.quadro(T, { verao: 1, varais }); E.quadro(T); const r = fn(u, T, T - t0); E.fecha(r.pos); return r; }, { livre: true });
-  // zoom de estalo: a lente fecha em 0,12 s no instante tz
-  const estalo = (T, tz, f0, f1) => lerp(f0, f1, C.RITMO.chega((T - tz) / 0.16));
-  const correndo = (H, x, z, ang, T, fase = 0, rosto = 'rindo', f = 2.4, o = {}) => { const p = anima.passo(T + fase, f, 1); H.ator({ ...C.pes(x, z, ang), pulo: p.y }, {}, rosto, p.extra, { estica: p.estica, vento: 0.7, ...o }); return p; };
-  const pulando = (H, x, z, ang, T, fase = 0, rosto = 'rindo') => { const q = Math.abs(Math.sin((T + fase) * 5.4)), b = 130 + 40 * Math.sin((T + fase) * 10.8); H.ator({ ...C.pes(x, z, ang), pulo: q * 1.3 }, {}, rosto, { RightShoulder: [b, 0, 18], LeftShoulder: [b, 0, -18], RightHip: [10 * q, 0, 5], LeftHip: [-14 * q, 0, -5], Neck: [-6, 0, 0] }, { estica: 0.06 * q - 0.05 * (1 - q), vento: 0.5 }); };
+  const { V, CAM, suave, sai, clamp, lerp, THREE } = C, { G, S, E, K, N, dedo, RAIO, FOGO, LASER, OURO, VERDE, seq, base, plano: planoB, estalo, correndo, pulando, abertura, anima } = await comum(C), w = (p, n = 1) => C.q(n, p), plano = (t, f, varais = 9) => planoB(t, f, { varais });
 
   // ---------- 1. rua cheia nas férias ----------
-  plano(0, (u, T) => { const b = Math.abs(Math.sin(T * 3.0)), lado = Math.cos(T * 3.0), bx = lado * 2.3;
-    N[0].ator(C.pes(-3.4, -4, -130), {}, 'rindo', seq(T, [[-9, base], [0.0, { ...base, RightHip: [-34, 0, 4] }], [1.0, { ...base, RightHip: [62, 0, 4], LeftShoulder: [50, 0, -20], Waist: [8, 0, 0] }]])); N[1].ator(C.pes(3.4, -5, 130), {}, 'feliz', { ...base, RightShoulder: [30 + 30 * b, 0, 40], LeftShoulder: [30 + 30 * b, 0, -40], Waist: [-6, 0, 0] });
-    K.bola(V(bx, 0.65 + 2.6 * (1 - Math.abs(lado)), -3.4), T * 9); correndo(N[2], 7.4 - T * 2.6, -13 + T * 1.5, 120, T); correndo(N[3], 10.6 - T * 2.6, -14 + T * 1.5, 120, T, 0.17, 'rindo'); pulando(N[4], -7.2, -13, 170, T); pulando(N[5], -4.2, -16, 185, T, 0.2);
-    G.ryan.ator(C.pes(1.0, -19, 180), {}, 'rindo', { ...base, RightShoulder: [160 + 14 * Math.sin(T * 9), 0, 14] }); pulando(G.joana, 4.4, -22, 190, T, 0.1); return CAM.dolly(u, [-3.2, 9.0, 16], [0.5, 3.4, 7.5], [0, 3.0, -8], { alvoFim: [0.3, 3.9, -9], fov: 52 }); });
+  plano(0, (u, T) => abertura(T, u));
   // ---------- 2. dois amigos batem as mãos: a luz nasce ----------
   const tb = w('faz') + 0.06; plano(w('e'), (u, T) => { const a = clamp((T - w('e')) / (tb - w('e'))), x = lerp(3.5, 1.42, a), q = T - tb, p = anima.passo(T, 2.6, 1 - suave((a - 0.75) / 0.25)), pj = Math.max(0, 1 - ((T - tb) / 0.26) ** 2) * 1.1, m = V(0, 5.5 + pj, 0.5);
     const cor = a < 0.72 ? p.extra : null, ex = (l) => cor || seq(T, [[-9, base], [tb - 0.24, { ...base, [l + 'Shoulder']: [110, 0, l === 'Right' ? 10 : -10], Waist: [6, 0, 0] }], [tb - 0.09, { ...base, [l + 'Shoulder']: [158, 0, l === 'Right' ? -14 : 14], Waist: [-6, 0, 0], RightHip: [-20, 0, 4] }, 'bate', 0.09], [tb + 0.22, { ...base, [l + 'Shoulder']: [96, 0, l === 'Right' ? 4 : -4] }]]);

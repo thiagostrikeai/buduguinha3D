@@ -1,9 +1,12 @@
 {
  "nome": "ferias",
- "fim": 24.47,
+ "fim": 177.4,
  "fps": 30,
  "cenas": [
-  "cena.js"
+  "cena.js",
+  "cena2.js",
+  "cena3.js",
+  "cena4.js"
  ],
  "luz": "noite",
  "tinta": {
