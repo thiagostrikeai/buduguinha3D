@@ -14,8 +14,8 @@ export function ligaPCSS(o = {}) {
     for (int i = 0; i < 9; i++) { float a = float(i) * 2.39996 + g, r = sqrt((float(i) + .5) / 9.) * ${(o.busca ?? 26).toFixed(1)} * tx; float z = unpackRGBAToDepth(texture2D(m, c.xy + vec2(cos(a), sin(a)) * r)); if (z < c.z - .0002) { soma += z; n++; } }
     if (n < .5) return 1.;
     float pen = clamp((c.z - soma / n) * ${(o.luz ?? 1500).toFixed(1)}, 1.2, ${(o.max ?? 22).toFixed(1)}), v = 0.;      // distância até quem faz a sombra = tamanho da penumbra
-    for (int i = 0; i < 20; i++) { float a = float(i) * 2.39996 + g, r = sqrt((float(i) + .5) / 20.) * pen; vec2 u = c.xy * tam - .5 + vec2(cos(a), sin(a)) * r; v += step(c.z - pen * .000016, unpackRGBAToDepth(texture2D(m, (floor(u + .5) + .5) * tx))); }
-    return v / 20.; }
+    for (int i = 0; i < ${o.amostras ?? 20}; i++) { float a = float(i) * 2.39996 + g, r = sqrt((float(i) + .5) / ${(o.amostras ?? 20).toFixed(1)}) * pen; vec2 u = c.xy * tam - .5 + vec2(cos(a), sin(a)) * r; v += step(c.z - pen * .000016, unpackRGBAToDepth(texture2D(m, (floor(u + .5) + .5) * tx))); }
+    return v / ${(o.amostras ?? 20).toFixed(1)}; }
   float getShadow(`).replace('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', '#elif defined( SHADOWMAP_TYPE_PCF_SOFT )\n shadow = pcss(shadowMap, shadowMapSize, shadowCoord.xyz);\n#elif defined( SOMBRA_ANTIGA )');
   THREE.ShaderChunk[k] = s;
 }

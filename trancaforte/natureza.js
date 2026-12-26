@@ -46,7 +46,8 @@ export function criaNatureza(C, W) {
   // perto do caminho e em volta dos lagos (as que aparecem nas cenas) e a mata ao longe
   [[-15, 38, 1.35], [19, 37, 1.5], [-31, 36, 1.7], [31, 34, 1.6], [-18, -12, 1.5], [15, -12, 1.35], [-37, 2, 1.8], [36, 0, 1.7], [-24, -22, 1.9], [26, -26, 1.8], [-46, 104, 1.6], [52, 106, 1.6], [-40, 128, 1.7], [44, 132, 1.6]].forEach(([x, z, s], i) => poe(x, z, s, i));
   for (let i = 0, k = 14; i < 260 && k < 74; i++) { const a = h1(i, 41) * 6.283, r = 40 + 150 * h1(i, 43), x = Math.cos(a) * r, z = Math.sin(a) * r; if ((z > 42 && z < 92) || (z > -70 && z < 125 && Math.abs(x) < 26) || (z > 74 && z < 140 && x < 0 && x > -58)) continue; poe(x, z, 1.3 + h1(i, 47) * 1.5, k++); }
-  var_.forEach((L, i) => { const { g, f } = arvore(THREE, i + 1); const t = inst(g, casca, L.map(p => ({ ...p, c: null }))); t.layers.enable(2); inst(f, copaM, L, 2); });
+  var_.forEach((L, i) => { const { g, f } = arvore(THREE, i + 1); const bl = new Map(); for (const p of L) { const k = Math.round(p.x / 34) + '_' + Math.round(p.z / 34); if (!bl.has(k)) bl.set(k, []); bl.get(k).push(p); }   // floresta em blocos: o que está fora da câmera e da sombra não é desenhado
+    for (const Q of bl.values()) { const t = inst(g, casca, Q.map(p => ({ ...p, c: null }))); t.layers.enable(2); inst(f, copaM, Q, 2); } });
 
   // ---------- samambaias e flores recortadas ----------
   const flor = (p) => tela(THREE, 256, 256, (g) => { for (let i = 0; i < 5; i++) folha(g, 128, 256, (i - 2) * 0.42, 118 + 30 * h1(i, 3), 15, '#3a9a86', '#1c4a52'); for (const [x, y, s] of [[128, 62, 1], [66, 104, 0.72], [190, 98, 0.78]]) { g.strokeStyle = '#2b7a6c'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 250); g.quadraticCurveTo(128, 170, x, y); g.stroke(); for (let i = 0; i < 6; i++) folha(g, x, y, i * 1.047, 46 * s, 22 * s, p, '#5a2348'); g.fillStyle = '#ffe07a'; g.beginPath(); g.arc(x, y, 12 * s, 0, 7); g.fill(); } });

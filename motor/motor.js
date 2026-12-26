@@ -33,6 +33,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   }
   const P = await json(projeto + '/projeto.json');
   let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
+  let BOCA = null; if (P.vida) { try { BOCA = await json(projeto + '/boca.json'); } catch (e) { console.log('sem boca.json: a boca mexe de forma genérica (rode scripts/boca.py)'); } }
   if (P.horizontal) [largura, altura] = [Math.round(altura), Math.round(largura)];   // "horizontal": true = 16:9
   if (P.pro) ligaPCSS(P.pro.pcss || {});
   setRealista(P.realista); await carregaAtores(assets);
@@ -85,7 +86,9 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
 
   const C = {
     CAM, RITMO, congela, paradaImpacto, atrasado, THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
-    get T() { return S.T; },
+    get T() { return S.T; }, VIDA: !!P.vida, get HIST() { return !!S.hist; },
+    boca(T) { if (!BOCA) { const a = Math.max(0, Math.sin(T * 21) * 0.5 + Math.sin(T * 13.7) * 0.4 + 0.25); return { a, l: 0.5 + 0.3 * Math.sin(T * 9), r: Math.max(0, Math.sin(T * 7.3)) * 0.6, d: 0.4, li: 0.3, v: a }; }
+      const x = clamp(T * BOCA.fps, 0, BOCA.q.length - 1.001), i = Math.floor(x), f = x - i, p = BOCA.q[i], q = BOCA.q[i + 1] || p, m = p.map((v, j) => (v + (q[j] - v) * f) / 100); return { a: m[0], l: m[1], r: m[2], d: m[3], li: m[4], v: m[5] }; },
     plano(t0, fn, opts = {}) { planos.push({ t0, fn, opts }); },
     rampa: (t0, t1) => clamp((S.T - t0) / (t1 - t0)),
     olha: (x, z, ox, oz, y = 0) => ({ x, z, y, ang: Math.atan2(-((ox ?? x) - x), -((oz ?? z - 1) - z)) }),
@@ -236,8 +239,12 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     fx.inicio();
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
+    const FIS = P.vida ? cena.userData.fisica : null;   // física: refaz o último meio segundo sem desenhar, para saber de onde cabelo, capa e manga vêm
+    if (FIS?.length) { S.hist = true; for (const f of FIS) f.limpa(); for (let k = 14; k >= 1; k--) { const Th = T - k / 30; S.T = Th; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); try { p.fn(clamp((Th - p.t0) / Math.max(0.001, p.t1 - p.t0)), Th); } catch (e) { } fx.fim(); for (const f of FIS) f.amostra(Th); }
+      S.hist = false; S.T = T; S.tres = null; S.luz = P.luz || 'dia'; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); }
     let r = p.fn(u, T) || [V(0, 10, 20), V(0, 4, 0), 60];
     if (!Array.isArray(r)) r = [r.pos, r.alvo, r.fov, r];
+    if (FIS) for (const f of FIS) { f.amostra(T); f.aplica(T); }
     let [pos, alvo, fov] = r; pos = pos.clone(); alvo = alvo.clone();
     for (const n in atores) if (!S.usados.has(n)) atores[n].grupo.visible = false;
     for (const k in objetos) if (!S.objsUsados.has(k)) objetos[k].visible = false;
