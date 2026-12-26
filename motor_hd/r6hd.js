@@ -135,6 +135,8 @@ export async function criaR6HD(C) {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const th = Math.atan2(x, -z); uv.setXY(i, 0.5 - th / 2.6, 0.5 + y / (2 * CH)); }
     GEO.rosto = f; }
 
+  const capsula = (R, H, Q) => { const pts = [new THREE.Vector2(0, -H)], ns = 14; for (const [y0, s] of [[-1, 0], [1, 1]]) for (let i = 0; i <= ns; i++) { const a = (s ? 0 : -Math.PI / 2) + i / ns * Math.PI / 2; pts.push(new THREE.Vector2(R - Q + Math.cos(a) * Q, y0 * (H - Q) + Math.sin(a) * Q)); } pts.push(new THREE.Vector2(0, H)); return new THREE.LatheGeometry(pts, 72); };
+  GEO.cabecaA = capsula(0.66, CH, 0.25); { const f = GEO.cabecaA.clone(); f.scale(1.006, 1.002, 1.006); const p = f.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); f.attributes.uv.setXY(i, 0.5 - Math.atan2(x, -z) / 2.6, 0.5 + y / (2 * CH)); } GEO.rostoA = f; }
   // ---------- rostos desenhados ----------
   const FW = 1024, FH = 1024, PX = FW / (2.6 * CR);          // pixels por stud na faixa do rosto
   const fx_ = (x) => FW / 2 + x * PX, fy_ = (y) => FH / 2 - y * (FH / (2 * CH));
@@ -209,6 +211,7 @@ export async function criaR6HD(C) {
     const lagrima = (lado) => { const cx = fx_(lado * (E.ex + 0.02)), cy = fy_(E.ey - 0.1); g.fillStyle = 'rgba(110,200,255,0.9)'; g.beginPath(); g.roundRect(cx - 0.02 * PX, cy, 0.04 * PX, 0.3 * PX, 0.02 * PX); g.fill(); };
     const bochecha = () => { g.fillStyle = 'rgba(255,120,120,0.22)'; for (const l of [-1, 1]) { g.beginPath(); g.ellipse(fx_(l * 0.3), fy_(-0.16), 0.07 * PX, 0.04 * PX, 0, 0, Math.PI * 2); g.fill(); } };
 
+    if (o.vivo && o.estilo === 'anime') return rostoAnime(g, cv, o, { fx_, fy_, PX, boca, gota, lagrima, olhar });
     if (o.vivo) {   // rosto vivo: mistura duas expressões, pálpebra, olhar e boca da fala
       const { A, B, k, fecha, fala, enfase } = o.vivo, m = (a, b, q = k) => a + (b - a) * q, troca = A.o !== B.o ? Math.sin(Math.PI * Math.max(0, Math.min(1, k))) : 0, X = k < 0.5 ? A : B, kb = Math.max(0, Math.min(1.12, k));
       if (X.bo) bochecha();
@@ -247,6 +250,36 @@ export async function criaR6HD(C) {
     susto: z(-14, 0.09, { o: 'grande', m: 'o', s: -0.2, g: [[1, 0.32]] }), gritando: z(-10, 0.08, { o: 'grande', m: 'grito', s: 0 }), piscando: z([6, -12], [-0.02, 0.06], { o: 'pisca0', e: [1, 1.15], mk: 0.8, s: 0.6 }),
     esperto: z([10, -10], [-0.02, 0.05], { b: [0.35, 0], m: 'meio', s: 0.7 }), triste: z(-18, 0, { al: 0.9, m: 'triste', s: -0.8 }), nervoso: z(-14, 0.04, { e: [0.85, 0.85], m: 'tremida', s: -0.3, g: [[1, 0.34], [-1, 0.2]] }),
     chora: z(-20, 0, { o: 'fechado', m: 'aberta', mk: 0.8, s: -0.8, lag: 1 }), dormindo: z(0, 0, { o: 'fechado', mk: 0.6, s: 0.1 }) };
+  // ---------- rosto estilo anime: olho grande de contorno grosso, íris colorida, pálpebra que corta o olho, sobrancelha fina ----------
+  // t = pálpebra de cima (0 aberta, 1 fechada), a = ângulo dela (+ bravo, - triste), b = pálpebra de baixo, i = íris, p = pupila, sa/sl = sobrancelha
+  const an = (t, a, o2 = {}) => ({ t: Array.isArray(t) ? t : [t, t], a: Array.isArray(a) ? a : [a, a], b: 0, i: 1, p: 1, sa: [a, a].flat().slice(0, 2), sl: [0, 0], sg: 0.04, m: 'reta', s: 0.15, ...o2 });
+  const ANIME = { neutro: an(0.12, 0, { sa: [2, 2] }), feliz: an(0.1, -3, { b: 0.16, sl: [0.03, 0.03], m: 'sorriso', s: 1, bo: 1 }), rindo: an(0, 0, { o: 'feliz', sa: [-8, -8], sl: [0.06, 0.06], m: 'aberta', s: 1, bo: 1 }), falando: an(0.08, 0, { sl: [0.02, 0.02], m: 'sorriso', s: 0.5 }),
+    bravo: an(0.3, 17, { sa: [24, 24], sl: [-0.075, -0.075], b: 0.12, i: 0.86, p: 0.7, sg: 0.04, m: 'dentes', s: -0.7 }), determinado: an(0.24, 11, { sa: [17, 17], sl: [-0.05, -0.05], b: 0.05, i: 0.95, sg: 0.036, m: 'reta', s: -0.1 }),
+    susto: an(-0.1, 0, { sa: [-12, -12], sl: [0.1, 0.1], i: 0.62, p: 0.7, m: 'o', s: -0.2 }), gritando: an(-0.08, 0, { sa: [-6, -6], sl: [0.09, 0.09], i: 0.66, p: 0.7, m: 'grito', s: 0 }), piscando: an([1, 0.05], [0, 0], { sa: [8, -12], sl: [-0.03, 0.06], m: 'meio', s: 0.6 }),
+    esperto: an([0.38, 0.2], [6, 2], { sa: [13, -11], sl: [-0.05, 0.055], b: 0.14, m: 'meio', s: 0.8 }), triste: an(0.24, -13, { sa: [-19, -19], sl: [0.0, 0.0], i: 1.08, p: 1.1, m: 'triste', s: -0.8 }), nervoso: an(0.05, -8, { sa: [-15, -15], sl: [0.04, 0.04], i: 0.74, p: 0.8, m: 'tremida', s: -0.3, g: [[1, 0.3]] }),
+    chora: an(1, -10, { sa: [-20, -20], m: 'aberta', mk: 0.8, s: -0.8, lag: 1 }), dormindo: an(1, 0, { mk: 0.6, s: 0.1 }), tedio: an(0.46, 0, { sa: [0, 0], sl: [-0.02, -0.02], m: 'reta', s: 0 }) };
+  function rostoAnime(g, cv, o, { fx_, fy_, PX, boca, gota, lagrima, olhar }) {
+    const { A, B, k, fecha, fala, enfase } = o.vivo, m = (a, b) => a + (b - a) * k, X = k < 0.5 ? A : B, tinta = '#141015', EX = 0.248, EY = -0.03, RX = 0.17 * PX, RY = 0.202 * PX, brilho = o.brilhoOlho || 0, corI = o.corOlho || ['#ffb52e', '#d9640f'];
+    if (o.marca) o.marca(g, fx_, fy_, PX);
+    if (X.bo) { g.fillStyle = 'rgba(255,105,95,.20)'; for (const l of [-1, 1]) { g.beginPath(); g.ellipse(fx_(l * 0.36), fy_(-0.27), 0.075 * PX, 0.04 * PX, 0, 0, 7); g.fill(); } }
+    [-1, 1].forEach((l, i) => { const cx = fx_(l * EX), cy = fy_(EY), feliz = X.o === 'feliz', base = m(A.t[i], B.t[i]), t = Math.min(1, base + (1 - base) * fecha), ang = m(A.a[i], B.a[i]) * Math.PI / 180, b = m(A.b, B.b) + fecha * 0.12;
+      // sobrancelha: fina, com ponta
+      { const bx = cx + l * 0.012 * PX, by = cy - RY - (0.085 + m(A.sl[i], B.sl[i]) + enfase * 0.05 - fecha * 0.02) * PX, w = 0.15 * PX, e = m(A.sg, B.sg) * PX; g.save(); g.translate(bx, by); g.rotate(-l * m(A.sa[i], B.sa[i]) * Math.PI / 180); g.scale(l, 1); g.fillStyle = o.corSob || '#3a1d14'; g.beginPath(); g.moveTo(-w, e * 0.55); g.quadraticCurveTo(-w * 0.2, -e * 1.5, w * 1.05, e * 0.25); g.quadraticCurveTo(-w * 0.1, -e * 0.1, -w * 0.96, e * 1.5); g.closePath(); g.fill(); g.restore(); }
+      if (feliz || t > 0.93) { g.strokeStyle = tinta; g.lineCap = 'round'; g.lineWidth = 0.034 * PX; const y = cy + RY * (feliz ? 0.18 : 0.3), q = feliz ? -1 : 0.62; g.beginPath(); g.moveTo(cx - RX * 0.95, y); g.quadraticCurveTo(cx, y + RY * 0.72 * q, cx + RX * 0.95, y); g.stroke(); if (!feliz) for (const s of [0.55, 0.95]) { g.lineWidth = 0.018 * PX; g.beginPath(); g.moveTo(cx + l * RX * s, y + RY * (0.3 - s * 0.24)); g.lineTo(cx + l * RX * (s + 0.2), y + RY * (0.46 - s * 0.26)); g.stroke(); } return; }
+      const topo = (x) => cy - RY * (1.08 - 2.0 * t) - Math.tan(ang) * (x - cx) * l * 1.0, baixo = cy + RY * (1.06 - 1.5 * b), xa = cx - RX * 1.4, xb = cx + RX * 1.4;
+      const corta = () => { g.beginPath(); g.moveTo(xa, topo(xa)); g.quadraticCurveTo(cx, topo(cx) - RY * 0.12, xb, topo(xb)); g.lineTo(xb, baixo + RY * 0.1); g.quadraticCurveTo(cx, baixo - RY * 0.1 * (b > 0.02 ? 1.6 : -1), xa, baixo + RY * 0.1); g.closePath(); };
+      g.save(); corta(); g.clip(); g.beginPath(); g.ellipse(cx, cy, RX, RY, 0, 0, 7); g.fillStyle = '#ffffff'; g.fill(); g.save(); g.clip();
+      const sm = g.createLinearGradient(0, topo(cx), 0, topo(cx) + RY * 0.9); sm.addColorStop(0, 'rgba(70,60,110,.42)'); sm.addColorStop(1, 'rgba(70,60,110,0)'); g.fillStyle = sm; g.fillRect(cx - RX, cy - RY, RX * 2, RY * 2);
+      const ix = cx + (olhar[0] * 0.05 - l * 0.016) * PX, iy = cy + (olhar[1] * 0.045 + 0.004) * PX, r = 0.103 * PX * m(A.i, B.i), rp = 0.048 * PX * m(A.p, B.p) * (0.5 + 0.5 * m(A.i, B.i));
+      const gr = g.createLinearGradient(0, iy - r, 0, iy + r); gr.addColorStop(0, corI[1]); gr.addColorStop(1, corI[0]); g.fillStyle = tinta; g.beginPath(); g.ellipse(ix, iy, r * 1.13, r * 1.2, 0, 0, 7); g.fill(); g.fillStyle = gr; g.beginPath(); g.ellipse(ix, iy, r, r * 1.07, 0, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,240,190,.55)'; g.beginPath(); g.ellipse(ix, iy + r * 0.55, r * 0.62, r * 0.3, 0, 0, 7); g.fill(); g.fillStyle = tinta; g.beginPath(); g.arc(ix, iy, rp, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ix - r * 0.4, iy - r * 0.42, r * 0.3, r * 0.36, 0.3, 0, 7); g.fill(); g.beginPath(); g.arc(ix + r * 0.42, iy + r * 0.4, r * 0.13, 0, 7); g.fill();
+      g.restore(); g.strokeStyle = tinta; g.lineWidth = 0.027 * PX; g.beginPath(); g.ellipse(cx, cy, RX, RY, 0, 0, 7); g.stroke(); g.restore();
+      // pálpebra: linha grossa onde o olho é cortado
+      g.save(); g.beginPath(); g.ellipse(cx, cy, RX * 1.1, RY * 1.08, 0, 0, 7); g.clip(); g.strokeStyle = tinta; g.lineCap = 'round'; if (t > 0.03) { g.lineWidth = 0.036 * PX; g.beginPath(); g.moveTo(xa, topo(xa)); g.quadraticCurveTo(cx, topo(cx) - RY * 0.12, xb, topo(xb)); g.stroke(); } if (b > 0.03) { g.lineWidth = 0.02 * PX; g.beginPath(); g.moveTo(xa, baixo + RY * 0.1); g.quadraticCurveTo(cx, baixo - RY * 0.16, xb, baixo + RY * 0.1); g.stroke(); } g.restore();
+    });   // fim dos olhos
+    if (X.lag) { lagrima(-1); lagrima(1); } for (const q of X.g || []) gota(...q);
+    const yB = -0.40; g.save(); g.translate(fx_(0), fy_(yB)); if (fala) { const gr = X.m === 'grito' ? 1.5 : 1.15, s = m(A.s, B.s); g.scale(gr > 1.2 ? 1.3 : 1.18, 1.02); g.translate(-fx_(0), -fy_(-0.35)); boca('fala', { ...fala, a: Math.min(1.35, fala.a * gr), s, l: fala.l + s * 0.12 }); } else { g.scale(1.12, 0.92 * (A.m !== B.m ? 0.25 + 0.75 * Math.abs(1 - 2 * k) : 1)); g.translate(-fx_(0), -fy_(-0.35)); boca(X.m, X.mk || 1); } g.restore(); return cv;
+  }
   const rostos = {};
   const matRosto = (exp, o = {}) => {
     const k = exp + JSON.stringify(o); if (rostos[k]) return rostos[k];
@@ -309,7 +342,7 @@ export async function criaR6HD(C) {
       const mt = new THREE.MeshStandardMaterial({ map: barraManga(), side: THREE.DoubleSide, roughness: 0.8 }); mt.userData.forca = 0.08; const m = new THREE.Mesh(g, mt); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; j.add(m); mangas.push({ j, g, N, L });
     }
     const perna = (lado) => {
-      const j = junta(lado * 0.5, 2, 0); raiz.add(j);
+      const j = junta(lado * 0.5, 2, 0); raiz.add(j); if (o.semPernas) return j;
       if (o.tenis === false) j.add(malha(GEO.membro, calca));
       else {
         j.add(malha(mCal ? (lado > 0 ? GEO.pDirT : GEO.pEsqT) : GEO.perna, calca, -0.81));
@@ -322,8 +355,8 @@ export async function criaR6HD(C) {
     const pD = perna(1), pE = perna(-1);
     const pescoco = junta(0, 1, 0); torso.add(pescoco);
     const cab = new THREE.Group(); cab.position.y = CH - 0.04; pescoco.add(cab);
-    cab.add(malha(GEO.cabeca, pele, 0));
-    const face = new THREE.Mesh(GEO.rosto, matRosto('neutro')); face.renderOrder = 2; cab.add(face);
+    cab.add(malha(o.estilo === 'anime' ? GEO.cabecaA : GEO.cabeca, pele, 0));
+    const face = new THREE.Mesh(o.estilo === 'anime' ? GEO.rostoA : GEO.rosto, matRosto('neutro')); face.renderOrder = 2; cab.add(face);
     // cabelo real do pacote: mesma posição relativa, escalado pela cabeça maior
     if (donor) {
       const hs = donor.def.partes.Head.s;
@@ -338,7 +371,7 @@ export async function criaR6HD(C) {
         cabelo.add(c);
       });
     }
-    return { mangas, nome, raiz, torso, bD, bE, pD, pE, pescoco, cab, face, calca, pele, o };
+    const feito = { mangas, nome, raiz, torso, bD, bE, pD, pE, pescoco, cab, face, calca, pele, o }; if (o.monta) o.monta(feito, { malha, caixa, NT, CR, CH }); return feito;
   }
 
   function posa(b, pes, pose, rosto, extra, T, o) {
@@ -357,7 +390,7 @@ export async function criaR6HD(C) {
     const n = g('Neck'); b.pescoco.rotation.set(rad(-n[0] * 0.8 + Math.sin(T * 0.9 + s) * 2 * vivo - (enf - 0.35 * !!F) * 7), rad(n[1] + Math.sin(T * 0.6 + s * 2) * 5 * vivo), rad(n[2] + Math.sin(T * 1.1 + s) * 1.5 * vivo), 'YXZ');
     // rosto: piscada automática a cada ~3 s (só nos rostos de olho aberto); fala alterna boca
     let e = rosto;
-    if (C.VIDA && o.desenhado === true && VIVO[rosto]) { b.exp = rosto; if (C.HIST) return; b.falaAgora = F; b.oFace = o; return; }   // rosto vivo: desenhado em aplica(), já sabendo a expressão de antes
+    if (C.VIDA && o.desenhado === true && (o.estilo === 'anime' ? ANIME : VIVO)[rosto]) { b.exp = rosto; if (C.HIST) return; b.falaAgora = F; b.oFace = o; return; }   // rosto vivo: desenhado em aplica(), já sabendo a expressão de antes
     b.exp = null; if (o.desenhado !== true) {          // padrão: rostos de meme. rosto = nome da reação, {m: número} ou [reação, variante]
       let m;
       if (typeof rosto === 'object' && rosto.m) m = rosto.m;
@@ -398,7 +431,7 @@ export async function criaR6HD(C) {
     const x = Math.min(1, (T - tc) / 0.2), k = tc < 0 && A === b.exp ? 1 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
     let fecha = 0; if (o.piscar !== false && !['susto', 'gritando'].includes(b.exp)) { const q = (T + s) / 2.7, c = Math.floor(q), t0 = 0.25 + hz(c + s) * 0.5; for (const tp of hz(c * 3 + s) > 0.75 ? [t0, t0 + 0.09] : [t0]) { const d = ((q - c) - tp) * 2.7; if (d > -0.07 && d < 0.13) fecha = Math.max(fecha, d < 0 ? 1 + d / 0.07 : d < 0.04 ? 1 : 1 - (d - 0.04) / 0.09); } }
     let olhar = o.olhar; if (!olhar) { const q = (T + s * 2) / 1.35, c = Math.floor(q), w = Math.min(1, (q - c) * 1.35 / 0.07), p = (n) => [(hz(n + s) - 0.5) * (hz(n * 5 + s) > 0.45 ? 1.5 : 0.2), (hz(n * 7 + s) - 0.5) * 0.9]; const a = p(c - 1), d = p(c); olhar = [a[0] + (d[0] - a[0]) * w, a[1] + (d[1] - a[1]) * w]; }   // o olho pula de um ponto a outro
-    const F = b.falaAgora; desenhaRosto(b.exp, { cv: b.vivoCv, olhar, corSob: o.corSob, vivo: { A: VIVO[A], B: VIVO[b.exp], k, fecha, fala: F, enfase: F ? Math.max(0, F.v - 0.45) * 1.8 : 0 } }); b.vivoTex.needsUpdate = true;
+    const F = b.falaAgora; desenhaRosto(b.exp, { cv: b.vivoCv, olhar, corSob: o.corSob, estilo: o.estilo, marca: o.marca, corOlho: o.corOlho, vivo: { A: (o.estilo === 'anime' ? ANIME : VIVO)[A], B: (o.estilo === 'anime' ? ANIME : VIVO)[b.exp], k, fecha, fala: F, enfase: F ? Math.max(0, F.v - 0.45) * 1.8 : 0 } }); b.vivoTex.needsUpdate = true;
     b.face.material = b.vivoMat; b.face.scale.y = 1; b.face.position.y = 0;
   }
 
@@ -413,6 +446,7 @@ export async function criaR6HD(C) {
     },
     molde: carregaMolde,
     moldeCanvas,
+    caixa,
     TPL,
     rostoCanvas: desenhaRosto,
     inicio() { for (const n in bonecos) bonecos[n].raiz.visible = false; },

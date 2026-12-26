@@ -36,7 +36,7 @@ function converte(cena) { cena.traverseVisible(o => { if (o.isMesh && o.material
 // ---------- contorno: passe de normais + profundidade (grama e céu ficam na camada 1, sem linha) ----------
 export class PasseTinta extends Pass {
   constructor(cena, cam, L, A, o = {}) {
-    super(); this.cena = cena; this.cam = cam; cam.layers.enable(1);
+    super(); this.real = !!o.real; this.cena = cena; this.cam = cam; cam.layers.enable(1);
     this.rt = new THREE.WebGLRenderTarget(L, A, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rt.depthTexture = new THREE.DepthTexture(L, A); this.rt.depthTexture.type = THREE.UnsignedIntType;
     this.mn = new THREE.MeshNormalMaterial();
     this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS,
@@ -52,7 +52,7 @@ export class PasseTinta extends Pass {
             vec3 n1 = texture2D(tN,vUv+o).xyz*2.-1., n2 = texture2D(tN,vUv-o).xyz*2.-1.;
             if (m < some) e = max(e, .85*smoothstep(.55,.95, length(n1-n2))); }
           float df = L(tDC,vUv); if (df < dm*.985) e = 0.;             // coberto pela grama
-          e *= 1. - .75*smoothstep(some*.25, some, dm); if (dm > some*4.) e = 0.;
+          e *= ${(o.linha ?? 1).toFixed(2)}; e *= 1. - .75*smoothstep(some*.25, some, dm); if (dm > some*4.) e = 0.;
           gl_FragColor = vec4(mix(c.rgb, cor, e), c.a); }` });
     this.fs = new FullScreenQuad(this.mat);
   }
@@ -63,5 +63,5 @@ export class PasseTinta extends Pass {
     this.cena.overrideMaterial = null; c.layers.mask = mask; r.shadowMap.autoUpdate = sh; r.setClearColor(0, 1);
     r.setRenderTarget(w); this.fs.render(r);
   }
-  antes() { converte(this.cena); }
+  antes() { if (this.real) this.cena.traverseVisible(q => { if (q.isMesh && q.material?.transparent && q.layers.mask === 1) q.layers.set(1); }); else converte(this.cena); }   // "tinta": { "real": true, "linha": 0 } = material realista, sem contorno
 }

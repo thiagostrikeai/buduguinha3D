@@ -1,0 +1,22 @@
+# Personagem novo e visual dos shorts de luta (dez/2026)
+
+Pedido do Thiago: vídeos novos usam este personagem (não o Buduguinha antigo) e o visual abaixo, o mais perto possível dos 3 shorts de referência.
+Original nosso: cabelo branco médio jogado para o lado, olho âmbar, curativo na bochecha, camisa BUDUGA, fone no pescoço, xadrez na cintura, calça larga, tênis grosso. Não copie o protagonista da referência nem personagem de anime.
+
+## Arquivos
+- `motor_hd/heroi.js`: `const H = await criaHeroi(C)`; `H.ator(pes, pose, rosto, extra, { fala, poder: 0..1, vento: 0..1, olhar, piscar })`; `H.ambiente({ ceu, chao, forca, luzes })` = reflexo nos materiais.
+- `motor_hd/rua.js`: `const S = criaRua(C)`; `S.quadro(T)` no começo do plano; `S.poder(ponto, força, cor)` ilumina boneco, chão, chuva e fumaça; `S.onda(x, z, t, força)` faz onda na água.
+- `motor_hd/poder.js`: `const E = criaPoder(C, S)`; `E.quadro(T)`, `E.fumaca`, `E.bola`, `E.brasas`, `E.puxa`, `E.faiscas`, `E.anel`, `E.agua` e, por último, `E.fecha(posição da câmera)`.
+- Exemplos: `heroi_chuva/` (10 s: fala, poder, golpe) e `ficha_heroi/` (giro e 12 expressões).
+
+## projeto.json
+`"tinta": { "real": true, "linha": 0 }` (material realista, SEM contorno preto), `"vida": true`, `"pro": { "tomAO": [0.4, 0.42, 0.48], "tres": {...} }`, `"cine"`. Copie o de `heroi_chuva/`.
+
+## Expressões do olho anime
+neutro, feliz, rindo, falando, bravo, determinado, susto, gritando, piscando, esperto, triste, nervoso, chora, dormindo, tedio.
+
+## Cuidados
+- Fumaça some perto da lente de propósito; ponha a cortina atrás do boneco (z menor), nunca na frente do rosto.
+- Luz do poder: 0,5 perto do rosto, 2 no impacto. Mais que isso estoura o branco do cabelo.
+- Plano de rosto: `C.tres({ principal: [16, 26] })`.
+- Golpe: braço precisa chegar uns 0,1 s antes do contato (as partes têm atraso natural).

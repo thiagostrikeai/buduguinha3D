@@ -85,7 +85,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], huds: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
 
   const C = {
-    CAM, RITMO, congela, paradaImpacto, atrasado, THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
+    gl, cena, CAM, RITMO, congela, paradaImpacto, atrasado, THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
     get T() { return S.T; }, VIDA: !!P.vida, get HIST() { return !!S.hist; },
     boca(T) { if (!BOCA) { const a = Math.max(0, Math.sin(T * 21) * 0.5 + Math.sin(T * 13.7) * 0.4 + 0.25); return { a, l: 0.5 + 0.3 * Math.sin(T * 9), r: Math.max(0, Math.sin(T * 7.3)) * 0.6, d: 0.4, li: 0.3, v: a }; }
       const x = clamp(T * BOCA.fps, 0, BOCA.q.length - 1.001), i = Math.floor(x), f = x - i, p = BOCA.q[i], q = BOCA.q[i + 1] || p, m = p.map((v, j) => (v + (q[j] - v) * f) / 100); return { a: m[0], l: m[1], r: m[2], d: m[3], li: m[4], v: m[5] }; },
@@ -209,7 +209,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     for (const L of tempos) {
       const ws = L.w; let i = 0;
       while (i < ws.length) {
-        let n = 1; if (i + 1 < ws.length && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
+        let n = 1; if (i + 1 < ws.length && !/[.,!?…]$/.test(ws[i][0]) && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
         const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
         pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
       }

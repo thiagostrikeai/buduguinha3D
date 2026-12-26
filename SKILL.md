@@ -36,6 +36,9 @@ Leia `references/camera.md` antes de escrever os planos. Movimentos com nome em 
 ## Vida: corpo, roupa, boca e cenário (dez/2026)
 `"vida": true` no `projeto.json` liga cabelo, capa e manga com arrasto, tecido com textura, rosto que muda de expressão aos poucos e grama que abre no pé. Boca com o áudio: `python scripts/boca.py <pasta>` e `fala: true` em quem fala. Antecipação, corrida, pulo e golpe com peso: `motor_hd/anima.js`. Leia `references/vida.md`.
 
+## Personagem novo e visual dos shorts de luta (padrão a partir de 26/12/2026)
+Vídeo novo usa `motor_hd/heroi.js` (cabelo branco jogado para o lado, olho anime, camisa BUDUGA), sem contorno preto, com `motor_hd/rua.js` (chuva, chão que espelha) e `motor_hd/poder.js` (fumaça, energia, impacto). Leia `references/heroi.md` e copie `heroi_chuva/`.
+
 ## Passo a passo de um vídeo novo
 1. **História** → `references/historia.md`. Entregue `roteiro.txt` (uma fala por linha). **Espere o OK.**
 2. **Voz** → peça os mp3. `python scripts/alinha.py roteiro.txt <pasta> a1.mp3 a2.mp3 ...` → `narracao.wav` + `tempos.json`.
