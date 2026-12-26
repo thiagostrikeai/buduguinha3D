@@ -8,12 +8,12 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
 const DOF = {
   uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, perto: { value: 0.1 }, longe: { value: 6000 }, foco: { value: 12 },
-    faixa: { value: 10 }, maxRaio: { value: 7 }, res: { value: new THREE.Vector2(1080, 1920) } },
+    faixa: { value: 10 }, maxRaio: { value: 7 }, frente: { value: -0.35 }, res: { value: new THREE.Vector2(1080, 1920) } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float perto, longe, foco, faixa, maxRaio; uniform vec2 res; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform sampler2D tDepth; uniform float perto, longe, foco, faixa, maxRaio, frente; uniform vec2 res; varying vec2 vUv;
     float dist(vec2 uv){ float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return 2.0 * perto * longe / (longe + perto - z * (longe - perto)); }
-    float coc(float d){ float k = (d - foco) / faixa; return clamp(k, -0.35, 1.0); }   // fundo desfoca mais que a frente
+    float coc(float d){ float k = (d - foco) / faixa; return clamp(k, frente, 1.0); }   // fundo desfoca mais que a frente
     void main(){
       float c = coc(dist(vUv)); float r = abs(c) * maxRaio;
       vec4 base = texture2D(tDiffuse, vUv);
@@ -64,11 +64,12 @@ export function montaVisual(comp, gl, cam, largura, altura, P) {
   return Object.assign(api, {
     dof, grade, v,
     // a cada quadro: foco na distância do alvo; faixa nítida cresce com a distância (plano aberto quase sem desfoco)
-    quadro(T, pos, alvo, bloom, luz) {
-      const d = pos.distanceTo(alvo);
+    quadro(T, pos, alvo, bloom, luz, foco) {
+      const d = foco ?? pos.distanceTo(alvo);   // foco: rack focus (CAM.foco)
       const perto = Math.min(2, Math.max(0.1, pos.y * 0.04, d * 0.015));   // near maior em plano aberto/drone: mais precisão de profundidade, sem telhado piscando
       if (Math.abs(cam.near - perto) > 1e-3) { cam.near = perto; cam.updateProjectionMatrix(); }
-      dof.uniforms.foco.value = d; dof.uniforms.faixa.value = Math.max(6, d * 1.1); dof.uniforms.perto.value = cam.near; dof.uniforms.longe.value = cam.far;
+      dof.uniforms.foco.value = d; dof.uniforms.faixa.value = foco ? Math.max(2.5, d * 0.35) : Math.max(6, d * 1.1);
+      dof.uniforms.frente.value = foco ? -1 : -0.35; dof.uniforms.maxRaio.value = 7 * (foco ? Math.max(1.6, v.desfoco) : v.desfoco) * largura / 1080;   // mudança de foco pede desfoque de verdade dof.uniforms.perto.value = cam.near; dof.uniforms.longe.value = cam.far;
       dof.enabled = v.desfoco > 0;
       gl.toneMappingExposure *= v.exposicao;   // o ACES clareia mais que o tonemapping antigo
       grade.uniforms.T.value = T;

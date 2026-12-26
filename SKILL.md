@@ -30,6 +30,9 @@ Os scripts procuram os assets nesta ordem: variável `BUDUGUINHA_ASSETS` → `<p
 2. Python com `numpy` (mixagem) e, para alinhar a voz, `faster-whisper` + `imageio-ffmpeg` (o `.venv` do `roblox-tools` já tem).
 3. ffmpeg no PATH (ou `set FFMPEG=C:\Users\epthi\roblox-tools\earshot-venv\Scripts\ffmpeg.exe`).
 
+## Câmera de cinema (dez/2026)
+Leia `references/camera.md` antes de escrever os planos. Movimentos com nome em `motor/camera.js` (`C.CAM`), e no `projeto.json`: `"cine": { "sub": 6, "obturador": 0.5, "mao": 0.35, "impacto": 3.2 }`. Todo plano tem quadro inicial, caminho, quadro final, o que fica parado e ritmo. Use `sub: 1` no rascunho.
+
 ## Passo a passo de um vídeo novo
 1. **História** → `references/historia.md`. Entregue `roteiro.txt` (uma fala por linha). **Espere o OK.**
 2. **Voz** → peça os mp3. `python scripts/alinha.py roteiro.txt <pasta> a1.mp3 a2.mp3 ...` → `narracao.wav` + `tempos.json`.

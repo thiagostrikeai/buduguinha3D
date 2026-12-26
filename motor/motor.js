@@ -11,6 +11,7 @@ import { Efeitos } from './fx.js';
 import { montaVisual } from './visual.js';
 import { PasseTinta } from './tinta.js';
 import { ligaPCSS, PassePro, Espelho } from './pro.js';
+import { CAM, RITMO, congela, paradaImpacto, atrasado } from './camera.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -18,6 +19,7 @@ const suave = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const sai = (u) => { u = clamp(u); return 1 - (1 - u) * (1 - u) * (1 - u); };
 const entra = (u) => { u = clamp(u); return u * u * u; };
 const passa = (u) => { u = clamp(u); const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ruidoC = (x, s) => { const h = (n) => { const v = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }; const i = Math.floor(x), f = x - i, k = f * f * (3 - 2 * f); return h(i) + (h(i + 1) - h(i)) * k; };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const QUADRO = { // tamanho do plano (boneco de 5 studs): distância, lente, altura da mira no corpo
@@ -82,7 +84,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], huds: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
 
   const C = {
-    THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
+    CAM, RITMO, congela, paradaImpacto, atrasado, THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
     get T() { return S.T; },
     plano(t0, fn, opts = {}) { planos.push({ t0, fn, opts }); },
     rampa: (t0, t1) => clamp((S.T - t0) / (t1 - t0)),
@@ -252,12 +254,17 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     }
     // mão (micro-respiração quase imperceptível) e tremor de impacto
     const kMao = P.maoCamera ?? 0.15;
-    if (kMao > 0) {
+    if (kMao > 0 && !r[3]?.tripe) {
       const mao = V((Math.sin(T * 1.1) * 0.05 + Math.sin(T * 2.3) * 0.02) * kMao, Math.sin(T * 1.4) * 0.04 * kMao, Math.cos(T * 0.9) * 0.03 * kMao);
       pos.add(mao);
     }
-    for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
+    if (!P.cine) for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
     cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo); if (r[3]?.roll) cam.rotateZ(r[3].roll);
+    if (P.cine) {   // câmera de operador: ruído suave na rotação (nunca repete) + tremor de impacto que gira a lente em vez de só subir e descer
+      const g = Math.PI / 180, mao = r[3]?.tripe ? 0 : P.cine.mao ?? 0.35; let ax = ruidoC(T * 1.1, 1) * mao + ruidoC(T * 4.3, 2) * mao * 0.22, ay = ruidoC(T * 0.9, 3) * mao + ruidoC(T * 3.7, 4) * mao * 0.22, az = ruidoC(T * 0.7, 5) * mao * 0.6;
+      for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 7) * f * (P.cine.impacto ?? 3.2); ax += ruidoC(T * 17, 6) * k; ay += ruidoC(T * 15, 7) * k; az += ruidoC(T * 13, 8) * k * 0.8; }
+      cam.rotateX(ax * g); cam.rotateY(ay * g); cam.rotateZ(az * g);
+    }
     // luz
     const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
     const dia = hora >= 6 && hora <= 18.5;
@@ -295,7 +302,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       }
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
-    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
+    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz, r[3]?.foco);
     if (TINTA) TINTA.antes(); cena.userData.antes?.(cam);
     if (PRO) { cena.userData.pro?.(PRO, cam, T, alvo); const ag = cena.userData.aguas; if (ag) { cena.userData.espelho ??= new Espelho(largura, altura, ag.y); const e = cena.userData.espelho; gl.shadowMap.autoUpdate = true; const fez = e.desenha(gl, cena, cam, ag.malhas); ag.uniforms.tR.value = e.rt.texture; ag.uniforms.mR.value = e.mat; gl.shadowMap.autoUpdate = !fez; } }
     comp.render(); gl.shadowMap.autoUpdate = true;
@@ -322,5 +329,14 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     legenda(T);
     return { plano: p.i, t0: p.t0, atores: [...S.usados] };
   }
-  return { gl, comp, sol, quadro, planos, C, out, P, cam, atores, cena };
+  // ---------- obturador de cinema: soma várias posições dentro do mesmo quadro ("cine": { "sub": 6, "obturador": 0.5 }) ----------
+  let soma2;
+  function quadroCine(T) {
+    const n = P.cine?.sub ?? 1; if (n < 2) return quadro(T);
+    let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
+    const dur = (P.cine.obturador ?? 0.5) / (P.fps || 30), N = largura * altura * 4; soma2 ??= new Uint32Array(N); soma2.fill(0); let info;
+    for (let i = 0; i < n; i++) { info = quadro(clamp(T + ((i + 0.5) / n - 0.5) * dur, p.t0 + 1e-4, p.t1 - 1e-4)); const d = g2.getImageData(0, 0, largura, altura).data; for (let j = 0; j < N; j++) soma2[j] += d[j] * d[j]; }
+    const im = g2.getImageData(0, 0, largura, altura); for (let j = 0; j < N; j++) im.data[j] = Math.sqrt(soma2[j] / n); g2.putImageData(im, 0, 0); return info;
+  }
+  return { gl, comp, sol, quadro: quadroCine, planos, C, out, P, cam, atores, cena };
 }
