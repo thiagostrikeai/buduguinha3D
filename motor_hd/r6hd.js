@@ -75,8 +75,8 @@ export async function criaR6HD(C) {
       const base = y + H - (parte === 'torso' ? 13 : 0); if (parte === 'b') { costura(x, base - 5, x + w, base - 5); costura(x, base - 8, x + w, base - 8); if (f === 'f' || f === 'b') costura(x + 3, y, x + 3, y + H); } else { costura(x, y + 5, x + w, y + 5); costura(x + 2.5, y, x + 2.5, y + H); costura(x + w - 2.5, y, x + w - 2.5, y + H); costura(x, base - 6, x + w, base - 6); } g.restore(); }
     return cv;
   }
-  let bm; const barraManga = () => { if (bm) return bm; const d = gC.getImageData(TPL.bDir.f[0] + 20, TPL.bDir.f[1] + 60, 24, 8).data; let c = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) c[j] += d[i + j] / (d.length / 4); const cv = canvas(256, 128), g = cv.getContext('2d'); g.fillStyle = `rgb(${c.map(Math.round)})`; g.fillRect(0, 0, 256, 128);
-    for (let y = -8; y < 136; y += 9) for (let x = 0; x < 256; x += 16) { g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.13)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 6); g.lineTo(x + 16, y); g.stroke(); } g.setLineDash([12, 8]); g.lineWidth = 3.5; g.strokeStyle = 'rgba(120,70,0,.55)'; for (const y of [92, 108]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } bm = texDe(cv); bm.wrapS = THREE.RepeatWrapping; return bm; };
+  const bms = {}; let bm; const barraManga = (hex) => { const kk = hex || 'budu'; if (bms[kk]) return bms[kk]; const d = gC.getImageData(TPL.bDir.f[0] + 20, TPL.bDir.f[1] + 60, 24, 8).data; let c = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) c[j] += d[i + j] / (d.length / 4); const cv = canvas(256, 128), g = cv.getContext('2d'); g.fillStyle = hex || `rgb(${c.map(Math.round)})`; g.fillRect(0, 0, 256, 128);
+    for (let y = -8; y < 136; y += 9) for (let x = 0; x < 256; x += 16) { g.lineWidth = 2; g.strokeStyle = 'rgba(0,0,0,.13)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 6); g.lineTo(x + 16, y); g.stroke(); } g.setLineDash([12, 8]); g.lineWidth = 3.5; g.strokeStyle = 'rgba(120,70,0,.55)'; for (const y of [92, 108]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); } bm = texDe(cv); bm.wrapS = THREE.RepeatWrapping; return (bms[kk] = bm); };
   const calcas = {}, calcaRica = (cor) => { if (!calcas[cor]) { const m = new THREE.MeshPhysicalMaterial({ map: texDe(tecidoRico(null, { fio: 'jeans', linha: 'rgba(255,190,90,.75)', cor })), roughness: 0.85 }); m.userData.forca = 0.05; calcas[cor] = m; } return calcas[cor]; };
   if (C.VIDA) { matCamisaBudu.map = texDe(tecidoRico(cvC, { bracoAte: 85 / 128 })); matCamisaBudu.userData.forca = 0.05; }
 
@@ -277,6 +277,7 @@ export async function criaR6HD(C) {
       // pálpebra: linha grossa onde o olho é cortado
       g.save(); g.beginPath(); g.ellipse(cx, cy, RX * 1.1, RY * 1.08, 0, 0, 7); g.clip(); g.strokeStyle = tinta; g.lineCap = 'round'; if (t > 0.03) { g.lineWidth = 0.036 * PX; g.beginPath(); g.moveTo(xa, topo(xa)); g.quadraticCurveTo(cx, topo(cx) - RY * 0.12, xb, topo(xb)); g.stroke(); } if (b > 0.03) { g.lineWidth = 0.02 * PX; g.beginPath(); g.moveTo(xa, baixo + RY * 0.1); g.quadraticCurveTo(cx, baixo - RY * 0.16, xb, baixo + RY * 0.1); g.stroke(); } g.restore();
     });   // fim dos olhos
+    if (o.cilios) for (const l of [-1, 1]) { const i = l < 0 ? 0 : 1, t = Math.min(1, m(A.t[i], B.t[i]) + fecha); if (t > 0.6 || X.o === 'feliz') continue; g.strokeStyle = tinta; g.lineCap = 'round'; g.lineWidth = 0.024 * PX; const cx = fx_(l * EX), cy = fy_(EY); for (const s of [0, 1]) { const q = -0.62 + s * 0.36, x = cx + l * RX * Math.cos(q), y = cy + RY * Math.sin(q); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * RX * 0.26, y - RY * (0.17 - s * 0.08)); g.stroke(); } }
     if (X.lag) { lagrima(-1); lagrima(1); } for (const q of X.g || []) gota(...q);
     const yB = -0.40; g.save(); g.translate(fx_(0), fy_(yB)); if (fala) { const gr = X.m === 'grito' ? 1.5 : 1.15, s = m(A.s, B.s); g.scale(gr > 1.2 ? 1.3 : 1.18, 1.02); g.translate(-fx_(0), -fy_(-0.35)); boca('fala', { ...fala, a: Math.min(1.35, fala.a * gr), s, l: fala.l + s * 0.12 }); } else { g.scale(1.12, 0.92 * (A.m !== B.m ? 0.25 + 0.75 * Math.abs(1 - 2 * k) : 1)); g.translate(-fx_(0), -fy_(-0.35)); boca(X.m, X.mk || 1); } g.restore(); return cv;
   }
@@ -336,10 +337,10 @@ export async function criaR6HD(C) {
       return j;
     };
     const bD = braco(1), bE = braco(-1), mangas = [];
-    if (C.VIDA && o.camisa === 'budu') for (const j of [bD, bE]) {   // barra da manga solta: balança com o braço
+    if (C.VIDA && (o.camisa === 'budu' || o.barra)) for (const j of [bD, bE]) {   // barra da manga solta: balança com o braço
       const N = 40, L = 4, g = new THREE.BufferGeometry(), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * L * 3), 3)); for (let i = 0; i < L - 1; i++) for (let k = 0; k < N; k++) { const a = i * N + k, b2 = i * N + (k + 1) % N; ix.push(a, b2, a + N, b2, b2 + N, a + N); } g.setIndex(ix);
       const uv = new Float32Array(N * L * 2); for (let i = 0; i < L; i++) for (let k = 0; k < N; k++) { uv[(i * N + k) * 2] = Math.abs(k / N * 2 - 1) * 4; uv[(i * N + k) * 2 + 1] = 1 - i / (L - 1); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-      const mt = new THREE.MeshStandardMaterial({ map: barraManga(), side: THREE.DoubleSide, roughness: 0.8 }); mt.userData.forca = 0.08; const m = new THREE.Mesh(g, mt); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; j.add(m); mangas.push({ j, g, N, L });
+      const mt = new THREE.MeshStandardMaterial({ map: barraManga(o.camisa === 'budu' ? null : o.barra), side: THREE.DoubleSide, roughness: 0.8 }); mt.userData.forca = 0.08; const m = new THREE.Mesh(g, mt); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; j.add(m); mangas.push({ j, g, N, L });
     }
     const perna = (lado) => {
       const j = junta(lado * 0.5, 2, 0); raiz.add(j); if (o.semPernas) return j;
@@ -431,7 +432,7 @@ export async function criaR6HD(C) {
     const x = Math.min(1, (T - tc) / 0.2), k = tc < 0 && A === b.exp ? 1 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
     let fecha = 0; if (o.piscar !== false && !['susto', 'gritando'].includes(b.exp)) { const q = (T + s) / 2.7, c = Math.floor(q), t0 = 0.25 + hz(c + s) * 0.5; for (const tp of hz(c * 3 + s) > 0.75 ? [t0, t0 + 0.09] : [t0]) { const d = ((q - c) - tp) * 2.7; if (d > -0.07 && d < 0.13) fecha = Math.max(fecha, d < 0 ? 1 + d / 0.07 : d < 0.04 ? 1 : 1 - (d - 0.04) / 0.09); } }
     let olhar = o.olhar; if (!olhar) { const q = (T + s * 2) / 1.35, c = Math.floor(q), w = Math.min(1, (q - c) * 1.35 / 0.07), p = (n) => [(hz(n + s) - 0.5) * (hz(n * 5 + s) > 0.45 ? 1.5 : 0.2), (hz(n * 7 + s) - 0.5) * 0.9]; const a = p(c - 1), d = p(c); olhar = [a[0] + (d[0] - a[0]) * w, a[1] + (d[1] - a[1]) * w]; }   // o olho pula de um ponto a outro
-    const F = b.falaAgora; desenhaRosto(b.exp, { cv: b.vivoCv, olhar, corSob: o.corSob, estilo: o.estilo, marca: o.marca, corOlho: o.corOlho, vivo: { A: (o.estilo === 'anime' ? ANIME : VIVO)[A], B: (o.estilo === 'anime' ? ANIME : VIVO)[b.exp], k, fecha, fala: F, enfase: F ? Math.max(0, F.v - 0.45) * 1.8 : 0 } }); b.vivoTex.needsUpdate = true;
+    const F = b.falaAgora; desenhaRosto(b.exp, { cv: b.vivoCv, olhar, corSob: o.corSob, estilo: o.estilo, cilios: o.cilios, marca: o.marca, corOlho: o.corOlho, vivo: { A: (o.estilo === 'anime' ? ANIME : VIVO)[A], B: (o.estilo === 'anime' ? ANIME : VIVO)[b.exp], k, fecha, fala: F, enfase: F ? Math.max(0, F.v - 0.45) * 1.8 : 0 } }); b.vivoTex.needsUpdate = true;
     b.face.material = b.vivoMat; b.face.scale.y = 1; b.face.position.y = 0;
   }
 
@@ -445,7 +446,7 @@ export async function criaR6HD(C) {
       return { b, cab: b.cab, pele: b.pele, pes, raiz: b.raiz, altura: () => 5.6 * esc, ponto: (parte = 'Head', off = [0, 0, 0]) => { b.raiz.updateMatrixWorld(true); return new THREE.Vector3(...off).applyMatrix4(b.cab.matrixWorld); } };
     },
     molde: carregaMolde,
-    moldeCanvas,
+    moldeCanvas, tecidoRico, texDe, canvas, MOLDES,
     caixa,
     TPL,
     rostoCanvas: desenhaRosto,

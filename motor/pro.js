@@ -57,7 +57,7 @@ export class PassePro extends Pass {
           float lg = clamp(.2 * uPr / -p.z * .5, .005, .0165); vec2 dl = normalize(lR.xy + vec2(0., .15)) * vec2(1. / asp, 1.); float fora = 0., tinta = 0.;   // filete de luz na silhueta, do lado de onde vem a contraluz
           for (int i = 1; i < 5; i++) { vec4 e = Pi * vec4(vec3(vUv + dl * (.002 + lg * float(i) / 4.), min(texture2D(tD, vUv + dl * (.002 + lg * float(i) / 4.)).x, .99999)) * 2. - 1., 1.); fora = max(fora, step(-p.z * .06 + .7, e.z / e.w * -1. + p.z) * (1.15 - .2 * float(i))); } vec4 e1 = Pi * vec4(vec3(vUv + dl * .0022, min(texture2D(tD, vUv + dl * .0022).x, .99999)) * 2. - 1., 1.); tinta = step(-p.z * .06 + .7, -e1.z / e1.w + p.z);
           k = max(k, .85 * fora * (1. - tinta) * (1. - smoothstep(dR * 1.25 + 3., dR * 1.7 + 8., length(p)))); c.rgb += (c.rgb * 1.7 + .085) * corR * k * rim; }
-        c.rgb += texture2D(tV, vUv).rgb; gl_FragColor = c; }`);
+        c.rgb += texture2D(tV, vUv).rgb; if (!(c.r + c.g + c.b < 1e5)) c.rgb = vec3(3.); { float mx = max(c.r, max(c.g, c.b)); if (mx > 1.2) c.rgb *= (1.2 + 2.4 * (1. - exp(-(mx - 1.2) / 2.4))) / mx; } gl_FragColor = c; }`);   // brilho máximo: reflexo do sol na armadura não estoura nem apaga o quadro
   }
   render(r, w, read) {
     const U = this.U; U.sd.value.copy(this.sol.position).sub(this.sol.target.position).normalize(); U.tS.value = this.sol.shadow.map?.texture; U.tDC.value = read.depthTexture; U.tDG.value = this.tinta.mat.uniforms.tDC.value; U.uPr.value = this.cam.projectionMatrix.elements[5]; U.Pr.value = this.cam.projectionMatrix; U.Pi.value = this.cam.projectionMatrixInverse; U.Cw.value = this.cam.matrixWorld;

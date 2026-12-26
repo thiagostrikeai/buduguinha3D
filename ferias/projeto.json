@@ -1,0 +1,80 @@
+{
+ "nome": "ferias",
+ "fim": 24.47,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "noite",
+ "tinta": {
+  "real": true,
+  "linha": 0
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": true,
+ "tamLegenda": 58,
+ "alturaLegenda": 0.7,
+ "neblina": [
+  26,
+  230
+ ],
+ "sombraAlcance": 45,
+ "sombraMapa": 1536,
+ "suaviza": true,
+ "leituraDireta": true,
+ "vida": true,
+ "visual": {
+  "desfoco": 0.55,
+  "bloom": 0.34,
+  "limiarBloom": 0.95,
+  "exposicao": 0.9,
+  "contraste": 1.14,
+  "saturacao": 1.16,
+  "vinheta": 0.22,
+  "tom": 0.03,
+  "amostras": 14
+ },
+ "pro": {
+  "ao": 0.9,
+  "raioAO": 2.2,
+  "volume": 0,
+  "pcss": {
+   "luz": 750,
+   "max": 11,
+   "amostras": 40,
+   "busca": 13
+  },
+  "tres": {
+   "principal": [
+    34,
+    34
+   ],
+   "preenche": [
+    -60,
+    14
+   ],
+   "forcaPreenche": 0.35,
+   "ambiente": 0.62,
+   "contraluz": [
+    -145,
+    38
+   ],
+   "contra": 1.1,
+   "corContra": "#8fd6ff",
+   "corPreenche": "#7fb0ff"
+  },
+  "tomAO": [
+   0.4,
+   0.42,
+   0.48
+  ]
+ },
+ "corSol": "#cfe0ee",
+ "cine": {
+  "sub": 1,
+  "obturador": 0.5,
+  "mao": 0.35,
+  "impacto": 3.2
+ }
+}

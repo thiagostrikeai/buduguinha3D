@@ -38,3 +38,13 @@ Gigante feito de espaço, relógio do peito parado em 11h59, ponteiros no lugar 
 
 ## Turma fixa das histórias
 Arthur, Joana, Ryan, Lara (irmã) e Budugão (pai). Não invente outros nomes. No texto da voz, Ryan vira "Riān"; na legenda, "Ryan".
+
+- `motor_hd/turma.js`: `const G = await criaTurma(C, { criancas: 6 })` devolve `H0` (herói com níveis), `arthur, joana, ryan, lara, pai, crianca[]`. Todos usam `G.x.ator(...)` igual ao herói. Chame `G.R.inicio()` no começo de cada plano, senão quem não está no plano aparece.
+- Arthur dos 312 amigos = `{ nivel: 5 }` (armadura verde e dourada, sem a logo). Só o herói usa a logo BUDUGA.
+
+## Fim de tarde de férias, objetos e contador
+- `S.quadro(T, { verao: 1 })`: céu roxo e laranja, sem chuva. `verao: 0` = noite de chuva (chegada do monstro).
+- `motor_hd/coisas.js`: `K.moto`, `K.caminhao`, `K.mesa` (pizza), `K.bola`, `K.trilha` (raio atrás de quem corre) e `K.contador(n, t, { cor, de })`. `K.quadro()` no começo do plano.
+- `{ fogo: 0..2 }` controla a chama do nível 2; `{ alcance: 3.9 }` encurta o laser do nível 4 (senão ele atravessa a mesa).
+- Reduza a força da luz do poder para 55% no fim de tarde, senão lava as cores.
+- Exemplo completo: `ferias/` (parte 1, 0 a 24,5 s).
