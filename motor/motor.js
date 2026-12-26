@@ -311,6 +311,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       const g = gl.getContext(), n = largura * 4; if (!S_px) { S_px = new Uint8Array(n * altura); S_im = new ImageData(largura, altura); }
       gl.setRenderTarget(null); g.readPixels(0, 0, largura, altura, g.RGBA, g.UNSIGNED_BYTE, S_px); for (let y = 0; y < altura; y++) S_im.data.set(S_px.subarray(y * n, y * n + n), (altura - 1 - y) * n); g2.putImageData(S_im, 0, 0);
     } else g2.drawImage(gl.domElement, 0, 0);
+    const doisD = () => {   // letreiro, placar e legenda: desenhados uma vez só, sem borrar
     if (fx.flash > 0) { g2.globalAlpha = clamp(fx.flash); g2.fillStyle = fx.corFlash; g2.fillRect(0, 0, largura, altura); g2.globalAlpha = 1; }
     for (const f of S.huds) { g2.save(); f(g2, largura, altura, UI, cam); g2.restore(); }
     for (const t of S.textos) {
@@ -327,6 +328,8 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       g2.fillStyle = '#111'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(b.txt, 0, -72, w - 40); g2.restore();
     }
     legenda(T);
+    };
+    if (S.semTexto) S.doisD = doisD; else doisD();
     return { plano: p.i, t0: p.t0, atores: [...S.usados] };
   }
   // ---------- obturador de cinema: soma várias posições dentro do mesmo quadro ("cine": { "sub": 6, "obturador": 0.5 }) ----------
@@ -335,8 +338,8 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     const n = P.cine?.sub ?? 1; if (n < 2) return quadro(T);
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     const dur = (P.cine.obturador ?? 0.5) / (P.fps || 30), N = largura * altura * 4; soma2 ??= new Uint32Array(N); soma2.fill(0); let info;
-    for (let i = 0; i < n; i++) { info = quadro(clamp(T + ((i + 0.5) / n - 0.5) * dur, p.t0 + 1e-4, p.t1 - 1e-4)); const d = g2.getImageData(0, 0, largura, altura).data; for (let j = 0; j < N; j++) soma2[j] += d[j] * d[j]; }
-    const im = g2.getImageData(0, 0, largura, altura); for (let j = 0; j < N; j++) im.data[j] = Math.sqrt(soma2[j] / n); g2.putImageData(im, 0, 0); return info;
+    S.semTexto = true; for (let i = 0; i < n; i++) { info = quadro(clamp(T + ((i + 0.5) / n - 0.5) * dur, p.t0 + 1e-4, p.t1 - 1e-4)); const d = g2.getImageData(0, 0, largura, altura).data; for (let j = 0; j < N; j++) soma2[j] += d[j] * d[j]; }
+    const im = g2.getImageData(0, 0, largura, altura); for (let j = 0; j < N; j++) im.data[j] = Math.sqrt(soma2[j] / n); g2.putImageData(im, 0, 0); S.semTexto = false; S.doisD(); return info;
   }
   return { gl, comp, sol, quadro: quadroCine, planos, C, out, P, cam, atores, cena };
 }
