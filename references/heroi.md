@@ -20,3 +20,10 @@ neutro, feliz, rindo, falando, bravo, determinado, susto, gritando, piscando, es
 - Luz do poder: 0,5 perto do rosto, 2 no impacto. Mais que isso estoura o branco do cabelo.
 - Plano de rosto: `C.tres({ principal: [16, 26] })`.
 - Golpe: braço precisa chegar uns 0,1 s antes do contato (as partes têm atraso natural).
+
+## Níveis de poder (`motor_hd/niveis.js`)
+`criaHeroi(C, { niveis: true })` e, no ator, `{ nivel: 0..6, monta: 0..1 }`. Cabelo escuro de 0 a 5; branco só no 6.
+1 tênis com raio · 2 foguete nos braços · 3 armadura com visor · 4 raio vermelho dos olhos · 5 armadura completa com capa · 6 casaco branco, cabelo branco e faixa xadrez nos olhos.
+- `monta` de 0 a 1 faz as peças da armadura chegarem voando, uma por uma (transformação).
+- `laser: false` desliga o raio no nível 4. `claro: 0..1` faz o branco subir pelo cabelo.
+- Exemplo com luz e pose de cada nível: `ficha_niveis/`.
