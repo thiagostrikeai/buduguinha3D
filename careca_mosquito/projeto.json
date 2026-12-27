@@ -84,5 +84,6 @@
   "curva": 0.4,
   "halo": 0.2,
   "corRaio": "#ffb060"
- }
+ },
+ "legendaPergunta": true
 }

@@ -215,7 +215,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       while (i < ws.length) {
         let n = 1; if (i + 1 < ws.length && !/[.,!?…]$/.test(ws[i][0]) && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
         const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
-        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
+        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/\?[.…]+$/, '?').replace(P.legendaPergunta ? /[.,;:!]+$/g : /[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
       }
     }
   }
