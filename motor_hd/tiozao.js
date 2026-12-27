@@ -1,4 +1,4 @@
-// tiozao.js: o careca da rua, do episódio do mosquito. Cara comum de bigode, camiseta amarela lisa, bermuda e chinelo, com sono. Forte demais e nem percebe.
+// tiozao.js: o careca da rua, do episódio do mosquito. Cara comum, camiseta amarela lisa, bermuda e chinelo, com sono. Forte demais e nem percebe.
 // Uso: const Z = await criaTiozao(C, { R: H.R });  Z.ator(pes, pose, 'paciencia', extra, { olhar, piscar, fala })  ·  Z.mao('D' | 'E')
 //   const S = criaSacola(C); S.poe(ponto, { balanco: graus, ang })   (o ponto é a mão; a sacola pende dele)
 import { criaHeroi } from './heroi.js';
@@ -12,7 +12,7 @@ export async function criaTiozao(C, op = {}) {
     for (const l of [-1, 1]) { g.beginPath(); g.moveTo(fx(l * 0.17), fy(-0.235)); g.quadraticCurveTo(fx(l * 0.28), fy(-0.285), fx(l * 0.40), fy(-0.225)); g.stroke(); }
     g.strokeStyle = 'rgba(92,44,30,.35)'; g.lineWidth = 0.011 * PX; for (const y of [0.42, 0.50]) { g.beginPath(); g.moveTo(fx(-0.2), fy(y)); g.quadraticCurveTo(fx(0), fy(y + 0.03), fx(0.2), fy(y)); g.stroke(); } };
   const extra = (b, k) => { const { poe, caixa, fatias, fis, M, lerp } = k; b.cab.userData.cabelo.visible = false;
-    const pele = fis({ color: PELE, roughness: 0.55, sheen: 0.3 }), pelo = fis({ color: '#2b1c17', roughness: 0.75 }), jeans = fis({ color: '#46536b', roughness: 0.9 }), barra = fis({ color: '#8f9db6', roughness: 0.9 }), sola = fis({ color: '#2a5f9e', roughness: 0.6 }), tira = fis({ color: '#f1f1ee', roughness: 0.5 }), am = fis({ color: '#f7bd1c', roughness: 0.85 });
+    const pele = fis({ color: PELE, roughness: 0.55, sheen: 0.3 }), jeans = fis({ color: '#46536b', roughness: 0.9 }), barra = fis({ color: '#8f9db6', roughness: 0.9 }), sola = fis({ color: '#2a5f9e', roughness: 0.6 }), tira = fis({ color: '#f1f1ee', roughness: 0.5 }), am = fis({ color: '#f7bd1c', roughness: 0.85 });
     // tira calça comprida, tênis e munhequeira do herói
     for (const j of [b.pD, b.pE]) for (const q of [...j.children]) q.visible = false;
     for (const j of [b.bD, b.bE]) for (const q of j.children) if (q.material === M.preto || q.material === M.laranja) q.visible = false;
@@ -22,9 +22,8 @@ export async function criaTiozao(C, op = {}) {
       for (const q of [-1, 1]) poe(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(-l * 0.13, 0.24, -0.6), V(q * 0.26, 0.44, -0.4), V(q * 0.37, 0.12, 0.02)), 16, 0.042, 8), tira, t); }
     // barriguinha e barra solta da camiseta
     { const g = new THREE.PlaneGeometry(1.9, 1.9, 34, 34).rotateY(Math.PI), q = g.attributes.position, uv = g.attributes.uv, [fx, fy, fw, fh] = T.torso.f; for (let i = 0; i < q.count; i++) { const x = q.getX(i) / 0.95, y = q.getY(i) / 0.95, a = Math.max(0, 1 - ((y + 0.42) / (y > -0.42 ? 0.95 : 0.75)) ** 2); q.setZ(i, -0.27 * Math.max(0, 1 - x * x) * a * a); uv.setXY(i, (fx + fw * (0.025 + 0.95 * uv.getX(i))) / T.W, 1 - (fy + fh * (0.025 + 0.95 * (1 - uv.getY(i)))) / T.H); } g.computeVertexNormals(); poe(g, pano, b.torso, [0, 0, -0.508]); } poe(caixa(2.1, 0.2, 1.12, 0.08), am, b.torso, [0, -0.95, 0]);
-    // orelhas, nariz e bigode grosso, em tufos que seguem a curva do rosto
-    for (const l of [-1, 1]) { poe(new THREE.SphereGeometry(0.15, 18, 14), pele, b.cab, [l * 0.70, -0.04, 0.02], [0, 0, 0], [0.5, 1.15, 0.85]);
-      for (let i = 0; i < 9; i++) { const a = l * (0.03 + i * 0.047), r = 0.70, tam = 0.115 - i * 0.004; poe(new THREE.CapsuleGeometry(0.036, tam, 4, 8), pelo, b.cab, [Math.sin(a) * r, -0.335 - i * i * 0.0011, -Math.cos(a) * r], [0.12, -a, l * (0.12 + i * 0.085)]); } }
+    // orelhas e nariz
+    for (const l of [-1, 1]) { poe(new THREE.SphereGeometry(0.15, 18, 14), pele, b.cab, [l * 0.70, -0.04, 0.02], [0, 0, 0], [0.5, 1.15, 0.85]); }
     poe(new THREE.SphereGeometry(0.075, 18, 14), pele, b.cab, [0, -0.225, -0.70], [0, 0, 0], [1.15, 0.9, 0.9]); };
   const Z = await criaHeroi(C, { fone: false, xadrez: false, logo: false, nome: 'Tiozao', camisa: 'tiozao', barra: '#dd9f0c', escala: 1.14, pele: PELE, cabelo: ({ mecha, V }) => mecha(V(0, 0.6, 0), V(0, 1, 0), 0.05, 0.02, {}), coresCabelo: ['#2b1c17', '#2b1c17', '#2b1c17', '#2b1c17'], corSob: '#2b1c17', corOlho: ['#8a5a34', '#3c2214'], marca, gola: '#dd9f0c', ...op, extra });
   Z.mao = (lado = 'D') => { const b = Z.nos.b; b.raiz.updateMatrixWorld(true); return V(0, -1.5, 0).applyMatrix4(b['b' + lado].matrixWorld); };
