@@ -257,7 +257,7 @@ export async function criaR6HD(C) {
     bravo: an(0.3, 17, { sa: [24, 24], sl: [-0.075, -0.075], b: 0.12, i: 0.86, p: 0.7, sg: 0.04, m: 'dentes', s: -0.7 }), determinado: an(0.24, 11, { sa: [17, 17], sl: [-0.05, -0.05], b: 0.05, i: 0.95, sg: 0.036, m: 'reta', s: -0.1 }),
     susto: an(-0.1, 0, { sa: [-12, -12], sl: [0.1, 0.1], i: 0.62, p: 0.7, m: 'o', s: -0.2 }), gritando: an(-0.08, 0, { sa: [-6, -6], sl: [0.09, 0.09], i: 0.66, p: 0.7, m: 'grito', s: 0 }), piscando: an([1, 0.05], [0, 0], { sa: [8, -12], sl: [-0.03, 0.06], m: 'meio', s: 0.6 }),
     esperto: an([0.38, 0.2], [6, 2], { sa: [13, -11], sl: [-0.05, 0.055], b: 0.14, m: 'meio', s: 0.8 }), triste: an(0.24, -13, { sa: [-19, -19], sl: [0.0, 0.0], i: 1.08, p: 1.1, m: 'triste', s: -0.8 }), nervoso: an(0.05, -8, { sa: [-15, -15], sl: [0.04, 0.04], i: 0.74, p: 0.8, m: 'tremida', s: -0.3, g: [[1, 0.3]] }),
-    chora: an(1, -10, { sa: [-20, -20], m: 'aberta', mk: 0.8, s: -0.8, lag: 1 }), dormindo: an(1, 0, { mk: 0.6, s: 0.1 }), tedio: an(0.46, 0, { sa: [0, 0], sl: [-0.02, -0.02], m: 'reta', s: 0 }) };
+    chora: an(1, -10, { sa: [-20, -20], m: 'aberta', mk: 0.8, s: -0.8, lag: 1 }), dormindo: an(1, 0, { mk: 0.6, s: 0.1 }), chorando: an(0.16, -16, { sa: [-23, -23], sl: [0.02, 0.02], b: 0.1, i: 1.12, p: 1.15, m: 'triste', s: -0.9, lag: 1 }), tedio: an(0.46, 0, { sa: [0, 0], sl: [-0.02, -0.02], m: 'reta', s: 0 }) };
   function rostoAnime(g, cv, o, { fx_, fy_, PX, boca, gota, lagrima, olhar }) {
     const { A, B, k, fecha, fala, enfase } = o.vivo, m = (a, b) => a + (b - a) * k, X = k < 0.5 ? A : B, tinta = '#141015', EX = 0.248, EY = -0.03, RX = 0.17 * PX, RY = 0.202 * PX, brilho = o.brilhoOlho || 0, corI = o.corOlho || ['#ffb52e', '#d9640f'];
     if (o.marca) o.marca(g, fx_, fy_, PX);
