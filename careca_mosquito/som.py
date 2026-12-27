@@ -12,6 +12,24 @@ def zumbe(d, f0=560, prof=1): t = t_(d); w = np.cumsum(rg.normal(0, 1, len(t)));
 def vento(d, lo, hi, v=.5): x = f(ru(int(d * SR)), [lo, hi], 'band'); t = t_(d); return x * (1 - v + v * np.sin(2 * np.pi * .21 * t + 1) ** 2)
 def ploc(f0=900, d=.16): t = t_(d); return np.sin(2 * np.pi * (f0 * t + f0 * .5 * t * t * 9)) * np.exp(-t / .035) * np.minimum(1, t / .002)
 def bum(d, f0, f1, cai): t = t_(d); h = f1 + (f0 - f1) * np.exp(-t / .10); return np.tanh(3.2 * np.sin(2 * np.pi * np.cumsum(h) / SR) * np.exp(-t / cai))
+# ---------- primeira metade: cidade viva ----------
+d = 9.0; t = t_(d); am = np.interp(t, [0, .3, 7.4, 8.4, 9], [.5, 1, 1, .15, 0])   # ruído de rua e gente falando longe; abafa quando os dois se encaram
+for ch in (-.6, .6): poe(0, f(ru(len(t)), [80, 420], 'band') * am, .030, ch); poe(0, f(ru(len(t)), [350, 1500], 'band') * (np.abs(f(ru(len(t)), 5, 'low')) * 60).clip(0, 1.6) * am, .040, ch)
+for tt, l in ((1.3, -.6), (5.9, .5)): d = 2.4; t = t_(d); poe(tt, f(ru(len(t)), [120, 900], 'band') * np.sin(np.pi * t / d) ** 2, .07, l)   # carro passando
+def passo(v=1): t = t_(.12); return v * (f(ru(len(t)), [500, 3600], 'band') * np.exp(-t / .014) * .5 + np.sin(2 * np.pi * 95 * t) * np.exp(-t / .03))
+for i in range(12): k = .2 + i * .625; poe(k, passo(), (.30 if 3.7 < k < 5.3 else .13), .15 * (-1) ** i) if k < 7.3 else None
+for k in (3.95, 4.55, 5.1): d = .22; t = t_(d); poe(k, f(ru(len(t)), 3500, 'high') * np.sin(np.pi * t / d) ** 2 * (rg.random(len(t)) > .6), .05)   # sacola
+poe(7.36, bum(.28, 170, 62, .06), .55); poe(7.36, passo(1.2), .5); poe(7.44, ploc(700, .14), .16)   # esbarrão
+d = 3.1; t = t_(d); poe(8.6, (np.sin(2 * np.pi * 55 * t) + .5 * np.sin(2 * np.pi * 82.6 * t)) * env(d, .8, .3), .035)
+d = 1.3; poe(10.5, zumbe(d, 540) * np.linspace(0, .5, int(d * SR)) * env(d, .1, .02), .09, -.6); d = 2.1; poe(11.8, zumbe(d, 560) * env(d, .05, .1), .085, -.1)
+for i, l in enumerate((-.7, 0, .7)): d = .6; poe(13.9 + i * .48, zumbe(d, 575 + 12 * i) * env(d, .12, .12), .19, l)   # passa de um ouvido para o outro
+poe(15.4, zumbe(.62, 590) * env(.62, .02, .02), .13, .1); d = .55; t = t_(d); poe(15.82, f(ru(len(t)), [180, 2600], 'band') * np.sin(np.pi * (t / d) ** 1.5) ** 2, .42, .2)   # o tapa corta o ar
+# 17 a 18: MUDO. Depois o primeiro estrondo, menor que o do final
+B1 = 18.0; poe(B1, bum(2.8, 150, 38, .75), .62); t = t_(3.6); poe(B1, np.tanh(2.2 * f(ru(len(t)), 2200, 'low') * np.exp(-t / .32)), .34)
+for ch in (-.7, .7): t = t_(4.2); poe(B1 + .02, f(ru(len(t)), [80, 600], 'band') * np.exp(-t / 1.3), .42, ch)
+for i in range(46): t0 = B1 + .2 + 5 * rg.random() ** 1.5; q = t_(.12); poe(t0, f(ru(len(q)), [350 + 900 * rg.random(), 4000], 'band') * np.exp(-q / (.012 + .03 * rg.random())), .13 * (1 - (t0 - B1) / 6), rg.uniform(-.8, .8))
+d = 2.9; t = t_(d); poe(20.15, f(ru(len(t)), [150, 1400], 'band') * np.sin(np.pi * (t / d) ** .8) ** 2, .13)   # voo por dentro
+d = 3.1; poe(22.9, vento(d, 90, 700) * env(d, .4, .3), .03); t = t_(1.0); poe(24.6, f(ru(len(t)), [700, 2600], 'band') * (.5 + .5 * np.sign(np.sin(2 * np.pi * (17 + 9 * t) * t))) * env(1.0, .08, .1), .12, -.2); poe(25.62, ploc(520, .1), .15)   # gole
 # cena 14-16: cidade furada, vento e mosquito
 D = 33.3 - 25.8; poe(25.8, vento(D, 90, 700) * env(D, .3, .5), .035); d = 1.7; z = zumbe(d) * np.linspace(.35, 1, int(d * SR)) * env(d, .1, .25); poe(25.8, z, .16, -.2); poe(27.4, zumbe(3.7, 545) * env(3.7, .2, .4), .035, .35); poe(31.1, zumbe(2.2, 540) * env(2.2, .3, .5), .022, .5)
 # gota escorrendo e caindo
@@ -36,6 +54,6 @@ M = '/tmp/batida_cm.wav'; subprocess.run([sys.executable, P + '/../scripts/batid
 # voz sempre na frente
 sr, v = wavfile.read(P + '/narracao.wav'); v = v / 32768; v = np.interp(np.arange(0, len(v) / sr, 1 / SR), np.arange(len(v)) / sr, v); VOZ[:len(v)] = v[:len(VOZ)]
 X *= .62; X[int(39.4 * SR):int(44.9 * SR)] *= .72; Y = X + VOZ[:, None] * .95; Y = Y[int(de * SR):int(ate * SR)]; Y = np.where(abs(Y) > .8, np.sign(Y) * (.8 + .18 * np.tanh((abs(Y) - .8) / .18)), Y); W = '/tmp/som_cm.wav'; wavfile.write(W, SR, (Y * 32767 * .84).astype(np.int16))
-for a, b in ((27.8, 30.6), (31.9, 32.4), (33.4, 34.8), (35, 38), (38.7, 39), (39.5, 41), (42, 44.8), (45, 47.8), (48.2, 52.7), (52.9, 59)):
+for a, b in ((.5, 3.5), (6, 8), (12, 13.6), (14, 15.3), (17.05, 17.95), (18, 19), (21, 22), (27.8, 30.6), (31.9, 32.4), (33.4, 34.8), (35, 38), (38.7, 39), (39.5, 41), (42, 44.8), (45, 47.8), (48.2, 52.7), (52.9, 59)):
     k = Y[int((a - de) * SR):int((b - de) * SR)]; print(f'{a:5.1f}-{b:4.1f}  {20 * np.log10(np.sqrt((k ** 2).mean()) + 1e-9):6.1f} dB') if len(k) else None
 if A[1] != '-': subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', A[1], '-i', W, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', A[2]], check=True)
