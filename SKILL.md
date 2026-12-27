@@ -137,6 +137,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
+| **Corte na batida, volume, foco e luz (estudo de referência)** | `references/cinema_musica.md` |
 | **Herói sério e prepotente, força absurda** | `references/soberbo.md`, `motor_hd/soberbo.js`, `truque_da_toalha/` |
 | Teste de cabelo | `teste_cabelo/` |
 | Motor (atores, poses, rostos vivos, câmera calma, luz, efeitos, legenda) | `motor/` (`motor.js`, `ator.js`, `mundo.js`, `fx.js`, `index.html`) |
