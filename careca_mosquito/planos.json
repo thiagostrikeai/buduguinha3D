@@ -47,7 +47,7 @@
  "17.4": [
   "Dolly para trás",
   "Um buraco redondo atravessa todos os prédios.",
-  "Mudo, depois BUM"
+  "Mudo e BUM"
  ],
  "20.2": [
   "Drone por dentro",
@@ -71,72 +71,82 @@
  ],
  "27.4": [
   "Dolly para dentro",
-  "A única fala do vídeo.",
+  "Fala sem emoção nenhuma.",
   "Quase silêncio"
  ],
  "30.2": [
-  "Tripé · FOCO NA FRENTE",
-  "O mosquito pousa no canudo. O rosto é um borrão.",
-  "Bzzz para"
+  "Tripé · FOCO NO DE TRÁS",
+  "Ele só olha para o careca e fala, baixinho.",
+  "Quase silêncio"
  ],
- "31.8": [
-  "Tripé · O FOCO INVERTE",
-  "Mesma câmera. O olhar dele muda.",
-  "Tudo some"
+ "32.6": [
+  "Macro no copo",
+  "Uma gota escorre devagar pelo copo.",
+  "Som some"
  ],
- "33.4": [
-  "Macro, câmera lenta",
-  "Uma gota cai.",
+ "34.2": [
+  "Câmera cai com a gota",
+  "A câmera acompanha a queda, em câmera lenta.",
   "Só a gota"
  ],
- "35.8": [
-  "Câmera baixa",
-  "O PETELECO na gota.",
+ "36.0": [
+  "Tripé · tudo alinha",
+  "Dedo, gota e mosquito na mesma linha.",
+  "Bzzz bem baixo"
+ ],
+ "37.6": [
+  "Por trás do mosquito",
+  "O PETELECO, com a outra mão.",
   "Estalo"
  ],
- "37.2": [
+ "38.8": [
   "Dolly para trás",
-  "O céu abre e some tudo até o horizonte.",
-  "BUM maior"
+  "O céu racha ao meio. As nuvens abrem e aparece o azul.",
+  "BUM gigante"
  ],
- "40.4": [
-  "Drone, sobe e afasta",
-  "O tamanho do estrago. Sobrou o pedaço deles.",
+ "42.0": [
+  "Drone, sobe",
+  "O buraco vai até o horizonte.",
   "Eco longe"
  ],
- "43": [
+ "44.2": [
+  "CORTE SECO · o globo",
+  "A cicatriz no planeta. As nuvens se abrindo no mundo todo.",
+  "Grave, espaço"
+ ],
+ "47.2": [
   "Tripé parado",
   "Os dois quietos. Só os olhos procuram o mosquito.",
   "SILÊNCIO TOTAL"
  ],
- "46.6": [
+ "50.4": [
   "Tripé · foco na frente",
   "O careca olha para o menino, impressionado.",
   "SILÊNCIO TOTAL"
  ],
- "48.4": [
+ "52.2": [
   "EDIT · do chão",
   "Ele olha para baixo, para a câmera.",
   "Música entra"
  ],
- "49.422": [
+ "53.222": [
   "EDIT · do alto, torta",
   "Ele olha para cima, para a câmera.",
   "Música: funk"
  ],
- "50.444": [
+ "54.244": [
   "EDIT · close no olho",
   "Olho aceso na batida.",
   "Música: funk"
  ],
- "50.956": [
+ "54.756": [
   "EDIT · troca de foco na batida",
   "O foco pula do careca para ele.",
   "Música: funk"
  ],
- "51.978": [
+ "55.778": [
   "EDIT · recua na batida",
-  "Quadro final. Toma mais um gole.",
+  "Quadro final, com o céu azul aberto.",
   "Música: funk"
  ]
 }

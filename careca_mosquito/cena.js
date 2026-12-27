@@ -11,7 +11,8 @@ export default async function (C) {
   const extra = [], por = (g, m) => { const k = new THREE.Mesh(g, m); k.castShadow = true; k.visible = false; C.cena.add(k); extra.push(k); return k; }, fis = (o) => new THREE.MeshPhysicalMaterial({ roughness: 0.4, ...o });
   const gotaP = []; for (let i = 0; i <= 40; i++) { const t = (1 - i / 40) * Math.PI; gotaP.push(new THREE.Vector2(0.42 * Math.sin(t) * Math.pow(Math.sin(t / 2), 1.5), 0.5 * Math.cos(t))); } const gota = por(new THREE.LatheGeometry(gotaP, 40), fis({ color: '#8a2be2', roughness: 0.03, clearcoat: 1, emissive: '#5a12b0', emissiveIntensity: 0.7 })), brilho = por(new THREE.SphereGeometry(0.06, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
   const dedo = por(new THREE.CapsuleGeometry(0.13, 0.5, 8, 18), fis({ color: '#f0b98f', roughness: 0.55 }));
-  const poeGota = (p, s, rot = 0) => { gota.visible = brilho.visible = true; gota.position.copy(p); gota.scale.setScalar(s); gota.rotation.z = rot; brilho.position.copy(p).add(V(0.13 * s, 0.0, 0.32 * s)); brilho.scale.setScalar(s * 1.1); };
+  const rastro = por(new THREE.CapsuleGeometry(0.028, 0.95, 6, 12), fis({ color: '#7a24d8', roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.7 }));
+  const poeGota = (p, s, rot = 0) => { gota.visible = brilho.visible = true; gota.position.copy(p); gota.scale.setScalar(s); gota.rotation.set(0, 0, rot); brilho.position.copy(p).add(V(0.13 * s, 0.0, 0.32 * s)); brilho.scale.setScalar(s * 1.1); };
   // ---------- plano ----------
   const plano = (t, fn) => C.plano(t, (u, T) => { C.luz('trancaforte'); G.R.inicio(); copo.some(); S.some(); M.some(); extra.forEach(e => { e.visible = false; }); return fn(u, T); }, { livre: true });
   const PE = { RightHip: [2, 0, 5], LeftHip: [-2, 0, -5] }, COPO = { RightShoulder: [46, 0, 6], LeftShoulder: [-5, 0, -6], ...PE, Neck: [6, 0, 0] }, SOLTO = { RightShoulder: [4, 0, 9], LeftShoulder: [-4, 0, -8], ...PE, Neck: [5, 0, 0] };
@@ -21,13 +22,13 @@ export default async function (C) {
   const gente = (T, L) => L.forEach(([q, x, z, a, v = 0.8], i) => q.ator(C.pes(x, z - 0, a), {}, 'neutro', anda(T + i * 0.37, v), { piscar: true, vento: 0.2 }));
   const POVO = [[G.joana, 5.2, -8, 10], [G.arthur, -5, -13, 190], [G.pai, 6.4, -20, 175], [G.crianca[0], -3.8, 14, 170], [G.crianca[1], 4.6, 20, 5], [G.crianca[2], -7, -2, 185], [G.crianca[3], 1.4, -22, 8]];
   // ---------- os dois buracos ----------
-  const F1 = { r: 13.5, y: 13, z: -9, abre: 0.01, dente: 1.2 }, F2 = { r: 25, y: 10, z: -5, abre: 0.05, dente: 3, alto: 0.12 }, um = (T, o = {}) => W.quadro(T, { varal: false, furo: F1, ...o }), dois = (T, o = {}) => W.quadro(T, { varal: false, furo: F2, ceu: 1, luz: 2.7, ...o }), sol = (k = 0.8) => C.cinema({ sol: [W.sol, k] });
+  const F1 = { r: 13.5, y: 13, z: -9, abre: 0.01, dente: 1.2 }, F2 = { r: 30, y: 12, z: -6, abre: 0.075, dente: 4, alto: 0.12 }, um = (T, o = {}) => W.quadro(T, { varal: false, furo: F1, ...o }), dois = (T, o = {}) => W.quadro(T, { varal: false, furo: F2, ceu: 1, dia: 0.75, luz: 2.7, ...o }), sol = (k = 0.8) => C.cinema({ sol: [W.sol, k] });
   const po1 = (T, a = 0.5, n = 70) => W.fumaca(Array.from({ length: n }, (_, i) => { const g = hz(i) * 6.283, z = -14 - hz(i + 3) * 60, r = 9 + hz(i + 5) * 6; return [Math.cos(g) * r, Math.max(1, 10 + Math.sin(g) * r), z, 2.5 + hz(i + 7) * 4.5, a * (0.3 + 0.7 * hz(i + 9))]; }));
-  const po2 = (T, a = 0.5, n = 150) => W.fumaca(Array.from({ length: n }, (_, i) => { const l = i % 2 ? 1 : -1, z = -14 - hz(i + 3) ** 1.5 * 330; return [l * (24 + hz(i) * 12), hz(i + 5) * 22 - 5, z, 4 + hz(i + 7) * 9, a * (0.25 + 0.75 * hz(i + 9))]; }), '#c9a0b4', '#4a3868');
+  const po2 = (T, a = 0.5, n = 150) => W.fumaca(Array.from({ length: n }, (_, i) => { const l = i % 2 ? 1 : -1, z = -14 - hz(i + 3) ** 1.5 * 330; return [l * (24 + hz(i) * 12), hz(i + 5) * 22 - 5, z, 4 + hz(i + 7) * 9, a * (0.25 + 0.75 * hz(i + 9))]; }), '#d8cfd0', '#6a6480');
   const cacos = (T, o, n = 170) => W.pedras((i) => { const [x, y, z, dx, dy, dz, s] = o; return [x + (hz(i) - 0.5) * dx, Math.max(0.1, y + (hz(i + 2) - 0.5) * dy + Math.sin(T + i) * 0.1), z - hz(i + 4) * dz, s * (0.25 + hz(i + 6) ** 2 * 1.2)]; }, n);
 
   // ================= 1. A CIDADE =================
-  const t = [0, 3.4, 5.2, 7.4, 9.2, 10.8, 12.4, 14.2, 15.8, 17.4, 20.2, 23, 24.4, 25.8, 27.4, 30.2, 31.8, 33.4, 35.8, 37.2, 40.4, 43, 46.6];
+  const t = [0, 3.4, 5.2, 7.4, 9.2, 10.8, 12.4, 14.2, 15.8, 17.4, 20.2, 23, 24.4, 25.8, 27.4, 30.2, 32.6, 34.2, 36.0, 37.6, 38.8, 42.0, 44.2, 47.2, 50.4];
   // 1 drone desce até as costas dele
   plano(t[0], (u, T) => { W.quadro(T); gente(T, POVO); careca(0, 7 - T * 1.3, 0, 'paciencia', anda(T, 0.8)); sacola(); const k = sv(u); return { pos: V(lerp(7, 2.4, k), lerp(25, 6.6, k), lerp(44, 17, k)), alvo: V(0, lerp(12, 7.4, k), -20), fov: 52, desfoco: 0.7 }; });
   // 2 lateral nos tênis
@@ -60,30 +61,38 @@ export default async function (C) {
   // 14 a única fala do careca
   plano(t[14], (u, T) => { um(T); sol(0.5); careca(-0.5, 1, 170, 'paciencia', { ...SOLTO, Neck: [9, -8, 0] }, { olhar: [0, 0.5], fala: true }); sacola(); heroi(1.95, -6, 190, 'soberbo'); copoMao(); return { ...CAM.dolly(u, V(0.3, 4.9, 12), V(0.2, 5.1, 9.8), V(0.1, 4.95, 0), { fov: 32 }), foco: lerp(11, 8.8, u), desfoco: 2.8 }; });
 
-  // ================= 4. O COPO ERRADO =================
-  // 15-16 TROCA DE FOCO 3: mosquito no canudo à esquerda, rosto dele atrás à direita
-  const troca3 = (T) => { um(T); sol(0.45); const b = T > t[16]; heroi(0.95, -1.0, 184, b ? 'serio' : 'soberbo', { ...COPO, Neck: [9, 6, 0] }, { olhar: [b ? 0.7 : 0, b ? 0.45 : 0], vento: 0.4 }); copo.poe(V(-0.50, 3.15, 5.6), { esc: 0.72 }); M.poe(V(-0.03, 4.68, 5.62), { esc: 0.27, ang: 215, voa: false }); return CAM.foco(T, t[16], V(0, 4.5, 9.4), V(0, 4.35, 0), V(-0.2, 4.4, 5.6), V(0.95, 4.7, -0.4), { dur: 0.45, fov: 36 }); };
-  plano(t[15], (u, T) => ({ ...troca3(T), desfoco: 3 })); plano(t[16], (u, T) => ({ ...troca3(T), desfoco: 3 }));
-  // 17 a gota cai
-  plano(t[17], (u, T) => { um(T); sol(0.6); heroi(0, -4, 180, 'serio', { ...COPO, Neck: [16, 0, 0] }, { olhar: [0, 0.7] }); poeGota(V(0, lerp(5.6, 3.4, u), 6), 0.95); return { pos: V(0, 4.35, 9.5), alvo: V(0, 4.45, 0), fov: 36, foco: 3.5, desfoco: 3 }; });
-  // 18 o peteleco
-  plano(t[18], (u, T) => { um(T); const k = sv((u - 0.3) / 0.25); heroi(0.5, 0, 172, 'poderOlho', { RightShoulder: [30, 0, 10], LeftShoulder: [88, 0, 8], ...PE, Waist: [0, 8, 0], Neck: [6, -8, 0] }, { olhar: [-0.2, 0.2], vento: 1.4 }); copoMao(); const m = H.mao('E'); dedo.visible = true; dedo.position.copy(m).add(V(-0.2, 0.32, 0.25)); dedo.rotation.set(lerp(0.2, 1.25, k), 0, 0.1); poeGota(m.clone().add(V(-0.25, 0.75, 1.15)), 0.5, 0.2); C.cinema({ corre: [m, 0.18 * k], onda: [m, 0.10 + 0.25 * k, k * 0.6] }); return { pos: V(1.5, 3.0, 8.0), alvo: V(0.75, 4.0, 0), fov: 48, roll: 0.07, foco: 6.4, desfoco: 1.7 }; });
+  // ================= 4. "NUNCA?..." =================
+  // 16 careca borrado na frente, à esquerda; ele nítido atrás, à direita
+  plano(t[15], (u, T) => { um(T); sol(0.35); careca(-0.62, 3.2, 162, 'paciencia', { ...SOLTO, Neck: [9, -8, 0] }, { olhar: [0, 0.4] }); const f = T > t[15] + 0.7 && T < t[15] + 1.5; heroi(1.5, -4.2, 196, f ? 'desprezo' : 'soberbo', { ...COPO, Neck: [4, 8, 0] }, { olhar: [0.5, 0], vento: 0.4, fala: f }); copoMao(); return { ...CAM.foco(T, t[15] + 0.1, V(0, 5.5, 11.2), V(0.15, 4.75, 0), V(-0.62, 5.3, 3.9), V(1.5, 4.7, -3.6), { dur: 0.4, fov: 34 }), desfoco: 3 }; });
+  // 17 a gota escorre pelo copo
+  const COPOX = V(0, 3.0, 5.4), fundo4 = (T) => { um(T); sol(0.4); heroi(0.3, -0.8, 182, 'soberbo', { ...COPO, RightShoulder: [80, 0, -14], Neck: [6, 0, 0] }, { vento: 0.3 }); copo.poe(COPOX); };
+  plano(t[16], (u, T) => { fundo4(T); const y = lerp(1.12, 0.10, u * u * 0.6 + u * 0.4), r = 0.352 + 0.10 * y; poeGota(COPOX.clone().add(V(0.05, y, r + 0.02)), 0.24); const k = V(0.05, (y + 1.16) / 2 + 0.05, 0.352 + 0.10 * (y + 1.16) / 2 + 0.005).add(COPOX); rastro.visible = true; rastro.position.copy(k); rastro.scale.set(1, Math.max(0.02, 1.16 - y), 1); rastro.rotation.x = 0.1; return { pos: V(0.35, 3.75, 8.6), alvo: V(0.05, lerp(3.95, 3.45, u), 5.4), fov: 32, foco: 2.85, desfoco: 2.6 }; });
+  // 18 a câmera cai junto com ela
+  plano(t[17], (u, T) => { fundo4(T); const y = lerp(2.75, -0.2, u * u); poeGota(V(0.05, y + 1.0, 5.8), 0.44); return { pos: V(0.25, y + 1.15, 8.4), alvo: V(0.05, y + 1.05, 5.8), fov: 32, foco: 2.6, desfoco: 3 }; });
+  // 19 alinhou: dedo, gota e mosquito na mesma linha
+  const ladoY = 3.62, mira = (T, k = 0) => { heroi(0, 1.6, 0, 'poderOlho', { RightShoulder: [30, 0, 10], LeftShoulder: [90, 0, 0], ...PE, Waist: [0, 0, 0], Neck: [6, 0, 0] }, { vento: 0.6 }); const m = H.mao('E'); dedo.visible = true; dedo.scale.setScalar(1.25); dedo.position.set(m.x, m.y + 0.14, m.z - 0.12 - 0.22 * k); dedo.rotation.set(lerp(0.15, -1.35, k), 0, 0); return m; };
+  plano(t[18], (u, T) => { um(T); const m = mira(T), y = m.y + 0.42, s = sv(u / 0.5); poeGota(V(m.x, lerp(y + 2.2, y, s), m.z - 0.78), 0.62); M.poe(V(m.x, y + 0.03 * Math.sin(T * 9), m.z - 1.62), { esc: 0.34, ang: 205 }); return { pos: V(m.x + 6.2, lerp(y + 1.6, y + 0.1, s), m.z - 0.86), alvo: V(m.x, lerp(y + 1.6, y + 0.05, s), m.z - 0.86), fov: 36, foco: 6.2, tripe: true, desfoco: 3 }; });
+  // 20 o peteleco, visto por trás do mosquito
+  plano(t[19], (u, T) => { um(T, { luz: 1.9 }); const k = sv((u - 0.35) / 0.2), m = mira(T, k), y = m.y + 0.42; const p = V(m.x, y, m.z - 0.95 - 1.1 * k); poeGota(p, 0.5 + 0.12 * k); gota.rotation.x = -0.8 * k; M.poe(V(m.x + 0.12, y + 0.62, m.z - 2.5), { esc: 0.26, ang: 180 }); C.cinema({ corre: [p, 0.55 * k], onda: [p, 0.08 + 0.3 * k, k] }); return { pos: V(m.x + 0.1, y - 0.35, m.z - 5.6), alvo: V(m.x + 0.75, y + 0.35, 1), fov: 50, roll: 0.06, foco: 3.6, desfoco: 2 }; });
 
-  // ================= 5. O CÉU ABRE =================
-  plano(t[19], (u, T) => { dois(T); po2(T, 0.5); cacos(T, [0, 26, -20, 80, 60, 160, 1.6], 260); heroi(-1.9, 2.5, -5, 'soberbo', { ...COPO, LeftShoulder: [80, 0, -4] }, { vento: 1.5 }); copoMao(); careca(1.9, 2.5, 6, 'atento'); sacola(0, 20); C.tremor(t[19] + 0.1, 1.2); return { ...CAM.dolly(u, V(0, 3.4, 12), V(0, 3.0, 19), V(0, 13, -30), { fov: 66 }), desfoco: 0.35 }; });
-  // 20 drone para trás e para cima
-  plano(t[20], (u, T) => { dois(T); po2(T, 0.42); heroi(-1.9, 0, 0); copoMao(); careca(1.9, 0, 0); sacola(); const k = sv(u); return { pos: V(lerp(4, 16, k), lerp(16, 44, k), lerp(24, 52, k)), alvo: V(0, lerp(4, 2, k), -30), fov: 58, desfoco: 0.35 }; });
-  // 21 silêncio: tripé
-  plano(t[21], (u, T) => { dois(T); po2(T, 0.2, 90); const q = T > t[21] + 1.6 ? 0.8 : -0.8; heroi(-1.95, 0, 180, 'soberbo', COPO, { olhar: [q * 0.8, -0.1], vento: 0.15 }); copoMao(); careca(1.95, 0, 180, 'atento', SOLTO, { olhar: [q, -0.1] }); sacola(); return { pos: V(0, 3.4, 17), alvo: V(0, 5.6, 0), fov: 40, tripe: true, desfoco: 1.2 }; });
-  // 22 ele olha para o menino
-  plano(t[22], (u, T) => { dois(T, { estrelas: 0 }); careca(-0.62, 3.4, 164, 'atento', { ...SOLTO, Neck: [4, lerp(8, -12, sv(u * 1.6)), 0] }, { olhar: [lerp(0, -0.8, sv(u * 1.6)), 0] }); heroi(1.5, -4, 190, 'calmo', COPO, { vento: 0.3 }); copoMao(); return { pos: V(0, 5.5, 11.4), alvo: V(0.05, 4.75, 0), fov: 36, foco: 7.6, tripe: true, desfoco: 3 }; });
+  // ================= 5. O CÉU RACHA AO MEIO =================
+  plano(t[20], (u, T) => { const a = sv(u / 0.55); dois(T, { ceu: lerp(0.12, 1, a), dia: lerp(0.2, 0.75, a) }); po2(T, 0.5); cacos(T, [0, 26, -20, 80, 60, 160, 1.6], 260); heroi(-1.9, 2.5, -5, 'soberbo', { ...COPO, LeftShoulder: [88, 0, 0] }, { vento: 1.5 }); copoMao(); careca(1.9, 2.5, 6, 'atento'); sacola(0, 20); C.tremor(t[20] + 0.1, 1.2); return { ...CAM.dolly(u, V(0, 3.6, 13), V(0, 3.0, 22), V(0, 15, -30), { fov: 68 }), desfoco: 0.3 }; });
+  // 22 drone: até o horizonte
+  plano(t[21], (u, T) => { dois(T); po2(T, 0.42); heroi(-1.9, 0, 0); copoMao(); careca(1.9, 0, 0); sacola(); const k = sv(u); return { pos: V(lerp(4, 14, k), lerp(24, 74, k), lerp(26, 62, k)), alvo: V(0, lerp(8, 10, k), lerp(-40, -90, k)), fov: 62, desfoco: 0.3 }; });
+  // 23 CORTE SECO: o globo
+  plano(t[22], (u, T) => { W.quadro(T, { varal: false, espaco: 1 }); const o = W.globo(lerp(0.12, 1, sv(u / 0.6)), T); return { pos: o.clone().add(V(0, 20, lerp(360, 450, u))), alvo: o.clone(), fov: 46, desfoco: 0, tripe: true }; });
+
+  // 24 silêncio: tripé
+  plano(t[23], (u, T) => { dois(T); po2(T, 0.2, 90); const q = T > t[23] + 1.6 ? 0.8 : -0.8; heroi(-1.95, 0, 180, 'soberbo', COPO, { olhar: [q * 0.8, -0.1], vento: 0.15 }); copoMao(); careca(1.95, 0, 180, 'atento', SOLTO, { olhar: [q, -0.1] }); sacola(); return { pos: V(0, 3.4, 17), alvo: V(0, 5.6, 0), fov: 40, tripe: true, desfoco: 1.2 }; });
+  // 25 ele olha para o menino
+  plano(t[24], (u, T) => { dois(T); careca(-0.62, 3.4, 164, 'atento', { ...SOLTO, Neck: [4, lerp(8, -12, sv(u * 1.6)), 0] }, { olhar: [lerp(0, -0.8, sv(u * 1.6)), 0] }); heroi(1.5, -4, 190, 'calmo', COPO, { vento: 0.3 }); copoMao(); return { pos: V(0, 5.5, 11.4), alvo: V(0.05, 4.75, 0), fov: 36, foco: 7.6, tripe: true, desfoco: 3 }; });
 
   // ================= 6. EDIT =================
-  const ED = criaEdit(C, { t0: 48.4, bpm: 117.39 }), pl = (b, d, fn, o) => ED.plano(b, d, (u, T) => { G.R.inicio(); copo.some(); S.some(); M.some(); extra.forEach(e => { e.visible = false; }); C.luz('trancaforte'); dois(T); return { desfoco: 1.4, ...fn(u, T) }; }, o);
+  const ED = criaEdit(C, { t0: 52.2, bpm: 117.39 }), pl = (b, d, fn, o) => ED.plano(b, d, (u, T) => { G.R.inicio(); copo.some(); S.some(); M.some(); extra.forEach(e => { e.visible = false; }); C.luz('trancaforte'); dois(T); return { desfoco: 1.4, ...fn(u, T) }; }, o);
   const CALMO = { RightShoulder: [-3, 0, 7], LeftShoulder: [-3, 0, -7], ...PE, Neck: [7, 0, 0] }, olhos = () => [cabeca(H, [0.27, -0.03, -0.68]), cabeca(H, [-0.27, -0.03, -0.68])], PO = { vento: 1.1, poder: 0.2 };
   pl(0, 2, (u, T) => { heroi(0, 0, 180, 'poderOlho', { ...CALMO, Neck: [30, 0, 0] }, { ...PO, olhar: [0, 0.75] }); cacos(T, [0, 5, 4, 16, 12, 14, 0.22], 90); return { pos: V(0, 0.45, 5.6), alvo: V(0, 3.9, 0), fov: 66 }; }, { chega: 0.5, tinta: true, foco: V(0, 4.6, 0), pulsa: [1], olhos });
   pl(2, 2, (u, T) => { heroi(0, 0, 180, 'poderOlho', { ...CALMO, Neck: [-50, 0, 0] }, { ...PO, olhar: [0, -0.35] }); cacos(T, [0, 3, 6, 18, 8, 16, 0.2], 90); return { pos: V(0.2, 11.6, 7.2), alvo: V(0, 4, 0.1), fov: 36, roll: 0.2 }; }, { entra: 'recua', chega: 0.5, pulsa: [1], olhos });
   pl(4, 1, (u, T) => { heroi(0, 0, 180, 'poderOlho', CALMO, PO); return { pos: V(0, 4.75, 8), alvo: V(0, 4.78, 0), fov: 15 }; }, { chega: 0.6, pulsa: [0.5], olhos });
-  pl(5, 2, (u, T) => { W.U.uE.value = 0; careca(-0.62, 3.4, 162, 'atento', { ...SOLTO, Neck: [4, -12, 0] }, { olhar: [-0.8, 0] }); heroi(1.5, -4, 188, 'soberbo', CALMO, { vento: 1 }); return { pos: V(0, 5.5, 11.4), alvo: V(0.05, 4.75, 0), fov: 36, foco: T > 48.4 + 6 * 60 / 117.39 ? 14.8 : 7.6, desfoco: 3 }; }, { pulsa: [1] });
+  pl(5, 2, (u, T) => { careca(-0.62, 3.4, 162, 'atento', { ...SOLTO, Neck: [4, -12, 0] }, { olhar: [-0.8, 0] }); heroi(1.5, -4, 188, 'soberbo', CALMO, { vento: 1 }); return { pos: V(0, 5.5, 11.4), alvo: V(0.05, 4.75, 0), fov: 36, foco: T > 52.2 + 6 * 60 / 117.39 ? 14.8 : 7.6, desfoco: 3 }; }, { pulsa: [1] });
   pl(7, 5, (u, T) => { heroi(0, 0, 180, 'soberbo', COPO, { vento: 1.2 }); copoMao(); cacos(T, [0, 12, -8, 50, 30, 60, 0.9], 160); return { pos: V(0, 1.6, lerp(12, 16, u)), alvo: V(0, 8.6, -10), fov: 60, desfoco: 0.5 }; }, { entra: 'recua', chega: 0.5, pulsa: [1, 2, 3], tinta: true, foco: V(0, 4, 0) });
 }
