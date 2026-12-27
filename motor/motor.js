@@ -351,7 +351,12 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     const dur = (P.cine.obturador ?? 0.5) / (P.fps || 30), N = largura * altura * 4; soma2 ??= new Uint32Array(N); soma2.fill(0); let info;
     S.semTexto = true; for (let i = 0; i < n; i++) { info = quadro(clamp(T + ((i + 0.5) / n - 0.5) * dur, p.t0 + 1e-4, p.t1 - 1e-4)); const d = g2.getImageData(0, 0, largura, altura).data; for (let j = 0; j < N; j++) soma2[j] += d[j] * d[j]; }
-    const im = g2.getImageData(0, 0, largura, altura); for (let j = 0; j < N; j++) im.data[j] = Math.sqrt(soma2[j] / n); g2.putImageData(im, 0, 0); S.semTexto = false; S.doisD(); return info;
+    const im = g2.getImageData(0, 0, largura, altura); for (let j = 0; j < N; j++) im.data[j] = Math.sqrt(soma2[j] / n); g2.putImageData(im, 0, 0); S.semTexto = false; if (!S.soImagem) S.doisD(); return info;
   }
-  return { gl, comp, sol, quadro: quadroCine, planos, C, out, P, cam, atores, cena };
+  // para a gravação final: devolve a imagem sem texto e, separado, a camada 2D (clarão, cartelas e legenda) com fundo transparente. n = posições somadas no quadro
+  function camadas(T, n = 1, q = 0.95) {
+    const c = (P.cine ??= {}), v = c.sub; c.sub = n; S.soImagem = true; S.semTexto = n < 2; quadroCine(T); S.semTexto = false; S.soImagem = false; c.sub = v; const imagem = out.toDataURL('image/jpeg', q);
+    g2.clearRect(0, 0, largura, altura); S.doisD(); return [imagem, out.toDataURL('image/png')];
+  }
+  return { gl, comp, sol, quadro: quadroCine, camadas, planos, C, out, P, cam, atores, cena };
 }
