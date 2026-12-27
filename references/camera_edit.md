@@ -21,7 +21,7 @@ const ED = criaEdit(C, { t0: 2.13333, bpm: 112.5 });   // t0 = segundo da virada
 ED.plano(0, 1, (u, T) => { cena(T); heroi(...); return { pos, alvo, fov }; }, { entra: 'soco', chega: 0.5, pulsa: [0.5], tinta: true });
 ```
 - **112,5 bpm a 30 fps = 16 quadros por batida.** Tudo cai em quadro inteiro. Outros que servem: 120 (15) e 100 (18).
-- **Música: funk brasileiro, só batida** (pedido do Thiago): `python scripts/batida_funk.py saida.wav --calma 4 --edit 20 --fim 3`, a 128,5714 bpm = 14 quadros por batida. **Sem melodia e sem nada que lembre piano.** Medida: acima do grave, uns 78% do som é batida na referência. A primeira versão, melódica, tinha 30% e ele não gostou (`batida_edit.py`).
+- **Música: funk brasileiro, só batida, no desenho da referência** (pedido do Thiago): `python scripts/batida_funk.py saida.wav --calma 4 --edit 20 --fim 3`, a 117,3913 bpm (46 quadros a cada 3 batidas). Bumbo com grave em **toda batida**, palma em **3-3-3-3-4** (passos 0, 3, 6, 9 e 12 de 16) e **silêncio entre os golpes**: é o corte seco que dá o peso. Sem melodia, sem nada que lembre piano. `--estilo tamborzao` é a versão mais cheia. Copie o ritmo, nunca o áudio da música dos outros.
 - `C.cinema({ tinta: [ponto, 1] })` faz o quadro de impacto sozinho. Precisa do bloco `"cinema"` no `projeto.json`.
 - Na mixagem, não use `loudnorm` neste trecho: ele achata a virada. Só baixe o volume.
 
