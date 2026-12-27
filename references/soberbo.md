@@ -12,5 +12,7 @@ Estudo de um short de 1 minuto que o Thiago mandou. Use a construção, nunca a 
 ## Como usar
 - Personagem: `motor_hd/soberbo.js` (`criaSoberbo`, `criaCopo`). Rostos: soberbo, desprezo, sorrisinho, serio, calmo, atento, paciencia, poderOlho. `sorrisinho` no máximo 2 vezes.
 - Vilão: `motor_hd/bigornao.js`. Mundo que dobra como pano: `motor_hd/mundo_toalha.js`.
-- Ficha: `ficha_soberbo/`. Vídeo: `truque_da_toalha/` (30 planos, 51,6 s).
+- Ficha: `ficha_soberbo/`. Vídeo: `truque_da_toalha/` (30 planos, 49,8 s).
 - `planos.json` aceita `["câmera", "o que acontece", "música"]` na storyboard.
+- **Sem pedido de like, seguir ou comentário neste estilo** (Thiago, 27/12/2026): o tom é mais sério e a história roda normal. Ele também não fala com quem assiste.
+- O copo nunca sai da mão: ele puxa o mundo com a outra.
