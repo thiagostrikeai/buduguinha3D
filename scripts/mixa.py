@@ -72,7 +72,11 @@ if MU:
     corta = np.minimum(1, np.sqrt(fv / fm) * db(-MU.get("folga", 11))); corta = 1 - (1 - corta) * fala
     mus *= corta[:, None].astype(np.float32)
     print("voz acima da musica (dB, enquanto fala):", round(20 * np.log10(np.sqrt((voz[ligada] ** 2).mean()) / np.sqrt((mus[ligada] ** 2).mean())), 1))
-    mix = mix[:, None] + mus
+    # com musica: comprime e nivela so a voz+efeitos; a musica entra depois, sem ser puxada para cima nas pausas
+    v = np.frombuffer(subprocess.run([FF, "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", "acompressor=threshold=-20dB:ratio=3:attack=4:release=120:makeup=5dB,alimiter=limit=0.84:level=0", "-f", "f32le", "-"], input=mix.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32)
+    v = np.pad(v, (0, max(0, N - len(v))))[:N]
+    mus *= np.sqrt((v[ligada] ** 2).mean() / (voz[ligada] ** 2).mean())
+    mix = v[:, None] + mus
 def lufs(a):
     ch = "2" if a.ndim == 2 else "1"
     r = subprocess.run([FF, "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", ch, "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode("utf8", "ignore")
@@ -80,12 +84,14 @@ def lufs(a):
     except IndexError: return -70.0
 for _ in range(3):
     mix = mix * db(-14 - lufs(mix)); pk = np.abs(mix).max()
-    if pk > .89: mix *= .89 / pk
+    if pk > .89 and not MU: mix *= .89 / pk
+    if pk > .87 and MU:
+        mix = np.frombuffer(subprocess.run([FF, "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", "alimiter=limit=0.84:level=0:attack=3:release=60", "-f", "f32le", "-"], input=mix.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)[:N].copy()
 print("final LUFS", round(lufs(mix), 1), "| efeitos", len(R), "| whoosh nos cortes", sum(1 for r in R if r[1].startswith("whoosh")))
 w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(mix.ndim); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 agora = datetime.datetime.now().strftime("%d-%m_%Hh%M"); nome = P.get("nome", "video")
 cheio = os.path.join(P.get("saida", pasta), f"{nome}_{agora}.mp4"); leve = cheio.replace(".mp4", "_leve.mp4")
 os.makedirs(os.path.dirname(cheio), exist_ok=True)
-subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "acompressor=threshold=-20dB:ratio=3:attack=4:release=120:makeup=5dB,alimiter=limit=0.84,loudnorm=I=-14:TP=-1.2:LRA=9", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
+subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "anull" if MU else "acompressor=threshold=-20dB:ratio=3:attack=4:release=120:makeup=5dB,alimiter=limit=0.84,loudnorm=I=-14:TP=-1.2:LRA=9", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
 subprocess.run([FF, "-v", "error", "-y", "-i", cheio, "-vf", "scale=720:1280", "-c:v", "libx264", "-b:v", "950k", "-maxrate", "1100k", "-bufsize", "2000k", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", leve], check=True)
 print("PRONTO:", cheio, "|", leve, f"({os.path.getsize(leve) / 1e6:.1f} MB)")
