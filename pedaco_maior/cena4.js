@@ -1,7 +1,7 @@
 // Blocos 6 e 7 (122,8 a 168,7 s): água morna, o abraço, a cadeira vazia e o pedaço maior
-import { comum } from './comum.js';
+import { comum, desloca } from './comum.js';
 export default async function (C0) {
-  const { C, V, CAM, G, S, E, J, LU, AZUL, seq, base, plano, at, cam, jorro, meia, picole, fogo, lerp, suave, clamp, anima, H, IR } = await comum(C0), K = LU.CASA, pai = G.pai, ip = G.irmaoP, bp = G.buduP, lara = G.lara, ch = { chuva: 0.25 };
+  const { C, V, CAM, G, S, E, J, LU, AZUL, seq, base, plano, at, cam, jorro, meia, picole, fogo, lerp, suave, clamp, anima, H, IR } = desloca(await comum(C0), 5.2), K = LU.CASA, pai = G.pai, ip = G.irmaoP, bp = G.buduP, lara = G.lara, ch = { chuva: 0.25 };
   const solto = { RightShoulder: [14, 0, 26], LeftShoulder: [14, 0, -26] }, sent = { RightHip: [82, 0, 6], LeftHip: [84, 0, -6] };
   plano(122.76, (u, T) => { LU.luzes(1); C.tres({ principal: [18, 28] }); H.ator(C.pes(0, 0, 180), {}, 'determinado', { ...base, RightShoulder: [-50, 0, 30], LeftShoulder: [60, 0, -10], Waist: [-10, -26, 0], RightHip: [-20, 0, 6], LeftHip: [30, 0, -6], Neck: [0, 24, 0] }, { vento: 0.8 }); J.dobra(H, { bD: 90, bE: 40 }); G.chama(J.mao(H, 'E'), 2.4, 'laranja'); return cam(u, 0, [-1.0, 4.0, 14], [-0.6, 4.2, 11.6], [0, 4.1, 0], undefined, 46); }, ch);
   // --- junta os dois

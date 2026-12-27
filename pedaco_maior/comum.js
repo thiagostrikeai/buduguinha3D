@@ -4,11 +4,14 @@ import { criaRua } from '/vizinhos/motor_hd/rua.js';
 import { criaPoder } from '/vizinhos/motor_hd/poder.js';
 import { criaCenicos } from '/vizinhos/motor_hd/cenicos.js';
 import { criaImpacto, tempoGolpe } from '/vizinhos/motor_hd/impacto.js';
+import { criaFigurino } from '/vizinhos/motor_hd/figurino.js';
 import { criaLugares } from './lugares.js';
 import { criaJunta } from '/vizinhos/motor_hd/junta.js';
 import { anima } from '/vizinhos/motor_hd/anima.js';
+// cenas escritas no tempo da voz original que passaram para depois da luta: o plano roda d segundos mais tarde
+export const desloca = (X, d) => { const C = Object.create(X.C); C.tremor = (t, f) => X.C.tremor(t + d, f); return { ...X, C, plano: (t0, fn, o = {}) => X.plano(t0 + d, (u, T) => fn(u, T - d, T - d - t0), { ...o, tChuva: o.tChuva && ((T) => o.tChuva(T - d)) }) }; };
 export const comum = (C) => C.pedaco ??= (async () => {
-  const { THREE, V, suave, lerp } = C, G = await criaFamilia(C), S = criaRua(C), E = criaPoder(C, S), K2 = criaCenicos(C), I = criaImpacto(C), J = criaJunta(C), LU = criaLugares(C, S), AZUL = '#48b0ff', hz = (n) => { const q = Math.sin(n * 91.3 + 4.1) * 43758.5; return q - Math.floor(q); };
+  const { THREE, V, suave, lerp } = C, G = await criaFamilia(C), S = criaRua(C), E = criaPoder(C, S), K2 = criaCenicos(C), I = criaImpacto(C), J = criaJunta(C), LU = criaLugares(C, S), Z = await criaFigurino(C, G), AZUL = '#48b0ff', hz = (n) => { const q = Math.sin(n * 91.3 + 4.1) * 43758.5; return q - Math.floor(q); };
   G.budu.ambiente({ ceu: '#2c4a5c', chao: '#1a2026', forca: 0.85, luzes: [['#4ab4ff', 7, [-9, 5, -4], 7], ['#ffb35c', 5, [9, 3, 6], 7], ['#9fd4ff', 4, [2, 10, 5], 8], ['#fff2dc', 5, [4, 8, 9], 6]] });
   const seq = (T, L) => anima.sobreposta((t) => anima.poses(t, L), T), base = { RightShoulder: [6, 0, 8], LeftShoulder: [2, 0, -8], RightHip: [4, 0, 4], LeftHip: [-4, 0, -4] };
   // muro de gelo: cresce (k), treme e quebra (q = segundos depois de quebrar)
@@ -17,7 +20,7 @@ export const comum = (C) => C.pedaco ??= (async () => {
   const meias = [G.picole(C.cena, [0, -9, 0], 1, -1), G.picole(C.cena, [0, -9, 0], 1, 1)], meia = (i, p, r = [0, 0, 0], e = 1) => { const m = meias[i]; m.visible = true; p.isVector3 ? m.position.copy(p) : m.position.set(...p); m.rotation.set(...r); m.scale.setScalar(e); };   // 0 = pedaço menor, 1 = pedaço maior
   const pic = G.picole(C.cena, [0, -9, 0], 1), fogo = (L) => L.forEach(([x, z, t, l = 0.9, f = 1]) => G.chama([x, t * 0.37 - 0.4, z], t, 'azul', f, l));
   const paredao = (z = -14) => fogo([[-7.5, z, 15], [0.5, z - 5, 19, 1], [7.5, z, 14], [-12, z - 8, 18], [12, z - 8, 18]]);
-  let jm; const plano = (t0, fn, { chuva = 0.55, modo = 'rua', verao = 0, tChuva = null } = {}) => C.plano(t0, (u, T) => { C.luz('noite'); G.inicio(); J.limpa(); LU.modo(modo); if (G.picP) G.picP.visible = false; meias.forEach(m => { m.visible = false; }); fundo2.forEach(m => { m.visible = false; }); K2.quadro(); S.quadro(tChuva ? tChuva(T) : T, { varais: 0, verao }); S.U.uChuva.value = modo === 'rua' ? chuva : 0; S.sombraPredios(false); E.quadro(T); I.quadro(); blocos.forEach(b => { b.m.visible = false; }); pic.visible = false; jm.count = 0; colunas.forEach(c => c.some()); const r = fn(u, T, T - t0); E.fecha(r.pos); return r; }, { livre: true });
+  const carro0 = S.carros.map(c => ({ p: c.position.clone(), r: c.rotation.clone(), s: c.scale.clone() })); let jm; const plano = (t0, fn, { chuva = 0.55, modo = 'rua', verao = 0, tChuva = null } = {}) => C.plano(t0, (u, T) => { C.luz('noite'); G.inicio(); J.limpa(); LU.modo(modo); if (G.picP) G.picP.visible = false; meias.forEach(m => { m.visible = false; }); fundo2.forEach(m => { m.visible = false; }); K2.quadro(); S.quadro(tChuva ? tChuva(T) : T, { varais: 0, verao }); S.U.uChuva.value = modo === 'rua' ? chuva : 0; S.sombraPredios(false); S.carros.forEach((c, i) => { c.position.copy(carro0[i].p); c.rotation.copy(carro0[i].r); c.scale.copy(carro0[i].s); }); E.quadro(T); I.quadro(); blocos.forEach(b => { b.m.visible = false; }); pic.visible = false; jm.count = 0; colunas.forEach(c => c.some()); const r = fn(u, T, T - t0); E.fecha(r.pos); return r; }, { livre: true });
   const fundo2 = S.G.children.filter(o => o.position.z < -140).map(o => { const m = o.clone(); m.position.z = 52 + (-150 - o.position.z) * -0.6; m.visible = false; m.castShadow = false; S.G.add(m); return m; });   // fecha a rua do outro lado, para a câmera poder olhar para trás
   const colunas = [], picole = (p, r = [-Math.PI / 2, 0, 0], e = 1) => { pic.visible = true; p.isVector3 ? pic.position.copy(p) : pic.position.set(...p); pic.rotation.set(...r); pic.scale.setScalar(e); pic.children.forEach((c) => { c.visible = true; }); };
   const sentado = (H, x, z, ang, rosto, extra = {}, o = {}) => H.ator({ ...C.pes(x, z, ang), pulo: -1.5 }, {}, rosto, { RightHip: [80, 0, 9], LeftHip: [84, 0, -9], Waist: [10, 0, 0], RightShoulder: [18, 0, 24], LeftShoulder: [18, 0, -24], ...extra }, { vento: 0.3, ...o });
@@ -27,5 +30,5 @@ export const comum = (C) => C.pedaco ??= (async () => {
   // atalhos: boneco com altura e inclinação, câmera com deslocamento do lugar
   const at = (H, ox, x, z, ang, rosto, pose = {}, o = {}) => H.ator({ ...C.pes(x + ox, z, ang), pulo: o.y || 0, inclina: o.incl || 0 }, {}, rosto, { ...base, ...pose }, { vento: 0.25, ...o });
   const cam = (u, ox, p0, p1, a0, a1 = a0, fov = 46, ritmo) => { const m = (p) => [p[0] + ox, p[1], p[2]]; return C.CAM.dolly(u, m(p0), m(p1), m(a0), { alvoFim: m(a1), fov, ritmo }); };
-  return { ...C, at, cam, jorro, C, G, S, E, K2, I, J, LU, meia, pic, fundo2, AZUL, hz, seq, base, gelo, picole, fogo, paredao, plano, colunas, sentado, tempoGolpe, anima, IR: G.irmao, H: G.budu };
+  return { ...C, at, cam, jorro, C, G, S, E, K2, I, J, LU, Z, meia, pic, fundo2, AZUL, hz, seq, base, gelo, picole, fogo, paredao, plano, colunas, sentado, tempoGolpe, anima, IR: G.irmao, H: G.budu };
 })();

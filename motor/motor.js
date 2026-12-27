@@ -215,11 +215,11 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       while (i < ws.length) {
         let n = 1; if (i + 1 < ws.length && !/[.,!?…]$/.test(ws[i][0]) && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
         const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
-        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
+        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '').replace(/Ri[āa]n/g, 'Ryan') }); i += n;
       }
     }
   }
-  pedacos.sort((a, b) => a.t0 - b.t0); for (let i = 0; i + 1 < pedacos.length; i++) pedacos[i].t1 = Math.min(pedacos[i].t1, pedacos[i + 1].t0);   // legenda nunca atrasa a próxima palavra
+  pedacos.sort((a, b) => a.t0 - b.t0); for (let i = 0; i + 1 < pedacos.length; i++) pedacos[i].t1 = Math.min(pedacos[i].t1, pedacos[i + 1].t0, pedacos[i].t0 + 1.5);   // legenda nunca atrasa a próxima palavra
   const destaque = new Set((P.destaque || []).map(norm));
   function legenda(t) {
     const p = pedacos.find(p => t >= p.t0 && t < p.t1); if (!p) return;

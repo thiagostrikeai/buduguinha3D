@@ -1,11 +1,13 @@
 {
  "nome": "o_pedaco_maior",
- "fim": 168.7,
+ "fim": 173.9,
  "fps": 30,
  "cenas": [
   "cena1.js",
   "cena2.js",
   "cena3.js",
+  "luta.js",
+  "cena3b.js",
   "cena4.js"
  ],
  "luz": "noite",
@@ -93,6 +95,11 @@
    [
     10.2,
     13.0,
+    3
+   ],
+   [
+    84.3,
+    93.0,
     3
    ]
   ]
