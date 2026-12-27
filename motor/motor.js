@@ -11,6 +11,7 @@ import { Efeitos } from './fx.js';
 import { montaVisual } from './visual.js';
 import { PasseTinta } from './tinta.js';
 import { ligaPCSS, PassePro, Espelho } from './pro.js';
+import { montaCinema } from './cinema.js';
 import { CAM, RITMO, congela, paradaImpacto, atrasado } from './camera.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -66,9 +67,11 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
         vec2 s = p * (1.0 + k * r2) / (1.0 + k * (asp * asp + 1.0)); gl_FragColor = texture2D(tDiffuse, s * 0.5 + 0.5); }` }));
   // olhoPeixe que muda no tempo: C.lente(k) dentro do plano (0 = sem lente)
   if (P.olhoPeixe) { const pass = comp.passes[comp.passes.length - 1]; window.__lente = (k) => { pass.uniforms.k.value = k; pass.enabled = k > 0.001; }; }
+  const CINE = P.cinema && TINTA ? montaCinema(largura, altura, P.cinema) : null; if (CINE) comp.addPass(CINE.lente);   // raios de sol, onda no ar, velocidade e cor de filme (cinema.js)
   const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   if (VIS) comp.addPass(VIS.grade);
+  if (CINE) comp.addPass(CINE.cor);
   if (P.suaviza) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / largura, 1 / altura) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv; float L(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
       void main(){ vec3 m = texture2D(tDiffuse, vUv).rgb; float a = L(texture2D(tDiffuse, vUv + vec2(-.5,-.5)*px*2.).rgb), b = L(texture2D(tDiffuse, vUv + vec2(.5,-.5)*px*2.).rgb), c = L(texture2D(tDiffuse, vUv + vec2(-.5,.5)*px*2.).rgb), d = L(texture2D(tDiffuse, vUv + vec2(.5,.5)*px*2.).rgb), M = L(m);
@@ -103,6 +106,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       return a;
     },
     luz(n) { S.luz = n; },
+    cinema(o) { Object.assign(S.cinema ??= {}, o); },   // lente do plano: sol, onda e corre (cinema.js)
     tres(o) { S.tres = o; },   // desvia a luz de 3 pontos só neste plano: C.tres({ principal: [20, 30] })
     async cenario(nome, { esconde = [] } = {}) {
       const d = await json(`${assets}/cenarios/${nome}.json`);
@@ -235,13 +239,13 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
       if (p.baseTres === undefined) { S.T = p.t0; S.plano = p; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); let r = p.fn(0, p.t0) || [V(0, 10, 20), V(0, 4, 0)]; if (!Array.isArray(r)) r = [r.pos, r.alvo]; p.baseTres = Math.atan2(r[0].x - r[1].x, r[0].z - r[1].z); fx.fim(); }
     }
-    S.tres = null; S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
+    S.tres = null; S.cinema = {}; S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
     fx.inicio();
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
     const FIS = P.vida ? cena.userData.fisica : null;   // física: refaz o último meio segundo sem desenhar, para saber de onde cabelo, capa e manga vêm
     if (FIS?.length) { S.hist = true; for (const f of FIS) f.limpa(); for (let k = 14; k >= 1; k--) { const Th = T - k / 30; S.T = Th; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); try { p.fn(clamp((Th - p.t0) / Math.max(0.001, p.t1 - p.t0)), Th); } catch (e) { } fx.fim(); for (const f of FIS) f.amostra(Th); }
-      S.hist = false; S.T = T; S.tres = null; S.luz = P.luz || 'dia'; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); }
+      S.hist = false; S.T = T; S.tres = null; S.cinema = {}; S.luz = P.luz || 'dia'; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); }
     let r = p.fn(u, T) || [V(0, 10, 20), V(0, 4, 0), 60];
     if (!Array.isArray(r)) r = [r.pos, r.alvo, r.fov, r];
     if (FIS) for (const f of FIS) { f.amostra(T); f.aplica(T); }
@@ -310,7 +314,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
     if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz, r[3]?.foco);
-    if (TINTA) TINTA.antes(); cena.userData.antes?.(cam);
+    if (TINTA) TINTA.antes(); cena.userData.antes?.(cam); if (CINE) CINE.quadro(T, cam, TINTA.rt.depthTexture, S.cinema);
     if (PRO) { cena.userData.pro?.(PRO, cam, T, alvo); const ag = cena.userData.aguas; if (ag) { cena.userData.espelho ??= new Espelho(largura, altura, ag.y); const e = cena.userData.espelho; gl.shadowMap.autoUpdate = true; const fez = e.desenha(gl, cena, cam, ag.malhas); ag.uniforms.tR.value = e.rt.texture; ag.uniforms.mR.value = e.mat; gl.shadowMap.autoUpdate = !fez; } }
     comp.render(); gl.shadowMap.autoUpdate = true;
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
@@ -342,7 +346,8 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   // ---------- obturador de cinema: soma várias posições dentro do mesmo quadro ("cine": { "sub": 6, "obturador": 0.5 }) ----------
   let soma2;
   function quadroCine(T) {
-    const n = P.cine?.sub ?? 1; if (n < 2) return quadro(T);
+    let n = P.cine?.sub ?? 1; for (const [a, b, m] of P.cine?.rapido || []) if (T >= a && T < b) n = m;   // "rapido": [[de, até, amostras]] = borrão de movimento só nos golpes
+    if (n < 2) return quadro(T);
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     const dur = (P.cine.obturador ?? 0.5) / (P.fps || 30), N = largura * altura * 4; soma2 ??= new Uint32Array(N); soma2.fill(0); let info;
     S.semTexto = true; for (let i = 0; i < n; i++) { info = quadro(clamp(T + ((i + 0.5) / n - 0.5) * dur, p.t0 + 1e-4, p.t1 - 1e-4)); const d = g2.getImageData(0, 0, largura, altura).data; for (let j = 0; j < N; j++) soma2[j] += d[j] * d[j]; }

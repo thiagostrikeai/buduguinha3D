@@ -29,8 +29,8 @@ Leia `references/estilo_nesse_mundo.md` (mapa do tempo, ficha, exemplo completo)
 - Preencha a ficha e mostre ao Thiago junto com o roteiro.
 
 ## PADRÃO dos vídeos novos (dez/2026) — vale para tudo, a não ser que ele peça outro estilo
-Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conferido em 26/12/2026). Trabalhe no branch `camera-cinema`. **Modelo atual: `ferias/`** (22 planos com a turma, poderes, contador, moto e caminhão). Também: `heroi_chuva/` (fala, poder, golpe).
-- **Visual dos shorts de luta (padrão):** leia `references/heroi.md`. Material realista e SEM contorno preto (`"tinta": { "real": true, "linha": 0 }`), `motor_hd/rua.js` (noite, chuva, chão que espelha) e `motor_hd/poder.js` (fumaça com volume, bola de energia, faíscas, anel, água). A luz do poder ilumina rosto, chão, chuva e fumaça. Dois climas: noite de chuva, ou fim de tarde roxo e laranja sem chuva com `S.quadro(T, { verao: 1 })` (nele, luz do poder a 55%).
+Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conferido em 26/12/2026). Trabalhe no branch `camera-cinema`. **Modelo atual: `ferias/`** (vídeo inteiro, 126 cortes, com a turma, poderes, contador e cenários). Também: `heroi_chuva/` (fala, poder, golpe).
+- **Visual dos shorts de luta (padrão):** leia `references/heroi.md`. Material realista e SEM contorno preto (`"tinta": { "real": true, "linha": 0 }`), `motor_hd/rua.js` (noite, chuva, chão que espelha) e `motor_hd/poder.js` (fumaça com volume, bola de energia, faíscas, anel, água). A luz do poder ilumina rosto, chão, chuva e fumaça. Três climas: noite de chuva, sol baixo dourado com poeira (`luzOuro`, em `references/luta.md`), ou fim de tarde roxo e laranja sem chuva com `S.quadro(T, { verao: 1 })` (nele, luz do poder a 55%).
 - **Poderes em 6 níveis** (`motor_hd/niveis.js`, `{ nivel: 1..6, monta: 0..1 }`): raio no tênis, foguete nos braços, armadura, laser dos olhos, armadura com capa, cabelo branco com faixa. Cada nível tem que ser mais impactante que o anterior.
 - **Objetos e contador** (`motor_hd/coisas.js`): moto, caminhão, mesa com pizza, bola, trilha de raio e `K.contador(n, t)`, a cartela de amigos no alto da tela.
 - **Cabelo:** topo da cabeça parado, só as pontas penduradas mexem um pouco. Nunca entorte ou estique o cabelo inteiro: parece gelatina e abre careca. **Teste obrigatório** ao mudar cabelo ou criar personagem: `teste_cabelo/`, conferido de frente, lado, costas e cima.
@@ -39,8 +39,9 @@ Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conf
 - **Vida (corpo, roupa, cenário):** `"vida": true` no `projeto.json`; leia `references/vida.md`.
 - **Boca com o áudio:** com `narracao.wav` e `tempos.json` prontos, rode `python scripts/boca.py <pasta>` e ponha `fala: true` só em quem está falando no plano. Narrador não mexe a boca.
 - **Câmera de cinema:** leia `references/camera.md` antes dos planos. Movimentos com nome em `C.CAM` (dolly, zoom, pan, chicote, lateral, segue, lidera, orbita, grua, drone, foco, vertigem, parada). Todo plano tem quadro inicial, caminho, quadro final, o que fica parado e ritmo; um movimento principal por plano.
-- **No `projeto.json`:** `"cine": { "sub": 6, "obturador": 0.5, "mao": 0.35, "impacto": 3.2 }` liga desfoque de movimento, câmera de operador e tremor em rotação. Rascunho com `sub: 1`; final com 5 a 8.
-- **Golpe:** `C.paradaImpacto(T, tc)` no boneco segura 3 quadros no contato. `C.congela` + `orbita` faz bullet time (1 vez por vídeo).
+- **No `projeto.json`:** `"cine": { "sub": 6, "obturador": 0.5, "mao": 0.35, "impacto": 3.2 }` liga desfoque de movimento, câmera de operador e tremor em rotação. Rascunho com `sub: 1`; final com 5 a 8, ou `"rapido": [[de, até, 4]]` para borrar só os golpes (muito mais rápido de gravar).
+- **Luta, chegada de poder e coisa quebrando:** leia `references/luta.md` antes. `motor_hd/impacto.js` faz a carga com pedras subindo, o contato de 10 quadros com estrela e aro (`tempoGolpe` + `I.golpe`), a coluna que quebra com física e a luz de sol baixo com poeira (`luzOuro`); `motor/cinema.js` faz raios de sol, ar dobrando, velocidade e cor de filme. Modelo: `teste_luta/luta.js`.
+- **Golpe pequeno:** `C.paradaImpacto(T, tc)` no boneco segura 3 quadros no contato. `C.congela` + `orbita` faz bullet time (1 vez por vídeo).
 - **Corte em movimento:** ritmo `corte` é o padrão. No máximo 1 em cada 3 planos com aproximação simples.
 - **Boneco antigo R6 HD** (`motor_hd/r6hd.js`), só quando ele pedir o Buduguinha antigo: cabelo MessyHair, camisa BUDUGA, calça preta.
 - **Rostos do herói e da turma nova:** olho anime desenhado em todas as expressões (lista em `references/heroi.md`), sem meme.
@@ -118,6 +119,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 |---|---|
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
+| **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
 | Teste de cabelo | `teste_cabelo/` |
@@ -137,6 +139,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 - Média por plano entre 1 e 1,5 s (o `grava.mjs` imprime).
 - Folha com o 1º quadro de **cada** corte (`--folha cortes`): rosto de frente ou a 45°, nada tampando, legenda legível.
 - Grupo de costas = o `enquadra` está do lado errado: troque `ang` ou o ponto para onde eles olham.
+- Luta: no contato dá para ver os dois, a estrela não tampa o punho por mais de 3 quadros e a poeira fica atrás do rosto.
 - Luz: em cada plano dá para ver o rosto, sem sombra de objeto cortando os olhos, e o personagem se separa do fundo.
 - Plano com poste ou árvore na frente: mude a câmera ou use `{ livre: true }` com posição escrita.
 - Você não ouve o som: confira pelo relatório do `mixa.py`, diga isso e peça o ouvido dele.

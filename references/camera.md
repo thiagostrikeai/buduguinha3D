@@ -37,12 +37,13 @@ Movimento do boneco e da câmera são decididos separados: se o boneco faz muita
 ## Liga no projeto.json
 `"cine": { "sub": 6, "obturador": 0.5, "mao": 0.35, "impacto": 3.2 }`
 - `sub`: desenhos somados por quadro (desfoque de movimento). 1 no rascunho, 5 a 8 no final. O tempo de gravação cresce na mesma proporção.
+- `rapido`: `[[de, até, amostras], ...]` troca o `sub` só nesses trechos (golpe, voo).
 - `mao`: câmera de operador, em graus. `parada` e `foco` desligam sozinhos.
 - `impacto`: força do `C.tremor`, agora em rotação.
 Sem o bloco `cine`, vídeo antigo sai igual ao que era.
 
 ## Tempo
-- `paradaImpacto(T, tc)`: segura 3 quadros no contato e alcança o tempo de novo. Use no boneco, não na câmera.
+- `paradaImpacto(T, tc)`: segura 3 quadros no contato e alcança o tempo de novo. Use no boneco, não na câmera. Golpe principal: `tempoGolpe` (10 quadros), em `references/luta.md`.
 - `congela(T, t0, dur)`: para o boneco enquanto a câmera segue com o T normal.
 
 ## Conferir
