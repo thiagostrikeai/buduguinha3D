@@ -1,4 +1,4 @@
-# mixa.py <pasta_do_projeto> [imagem.mp4] : voz + efeitos da partitura.json (sem musica), whoosh em cada corte,
+# mixa.py <pasta_do_projeto> [imagem.mp4] : voz + efeitos da partitura.json (musica so se o projeto.json pedir), whoosh em cada corte,
 # junta com a imagem e entrega <nome>_DD-MM_HHhMM.mp4 + _leve.mp4 (celular, < 30 MB).
 # Baseado no mixa.py do roblox-tools (mesmos niveis: voz -15 dB rms, efeitos -17, final -14 LUFS).
 import sys, os, json, wave, subprocess, re, shutil, datetime
@@ -55,15 +55,33 @@ for c in FX:
 k = int(.12 * SR); gv = np.convolve((env(voz, 60) > .03).astype(np.float32), np.ones(k * 2) / (k * 2), "same")
 fx *= 1 - gv * (1 - db(-3))  # a voz sempre ganha
 mix = voz + fx
+# musica opcional: "musica": {"arquivo": "musica.wav", "db": 0, "baixa": -8} no projeto.json. estereo; abaixa sozinha quando a voz fala
+MU = P.get("musica")
+mus = None
+if MU:
+    mus = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", os.path.join(pasta, MU.get("arquivo", "musica.wav")), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).copy()
+    mus = np.pad(mus, ((0, max(0, N - len(mus))), (0, 0)))[:N]
+    fala = (env(voz, 60) > .02).astype(np.float32); jan = int(.45 * SR); acum = np.cumsum(np.pad(fala, (jan, jan)))
+    fala = np.minimum(1, (acum[2 * jan:] - acum[:-2 * jan])[:N] / (jan * .6)); suave = int(.15 * SR); fala = np.convolve(fala, np.ones(suave, np.float32) / suave, "same")
+    mus *= (db(MU.get("db", 0)) * (1 - fala * (1 - db(MU.get("baixa", -8)))))[:, None]
+    ligada = env(voz, 60) > .02
+    # garante a folga da voz: onde ela fala, a musica fica pelo menos "folga" dB abaixo (janela de 1,6 s)
+    J = int(1.6 * SR); med = lambda x: np.convolve(x, np.ones(J, np.float32) / J, "same") if len(x) < J else (lambda c: (c[J:] - c[:-J])[:len(x)] / J)(np.cumsum(np.pad(x.astype(np.float64), (J // 2 + 1, J // 2 + 1))))
+    nl = med(ligada.astype(np.float32)); fv = med(voz ** 2 * ligada) / np.maximum(nl, .05); fm = med((mus ** 2).mean(1)) + 1e-9
+    corta = np.minimum(1, np.sqrt(fv / fm) * db(-MU.get("folga", 11))); corta = 1 - (1 - corta) * fala
+    mus *= corta[:, None].astype(np.float32)
+    print("voz acima da musica (dB, enquanto fala):", round(20 * np.log10(np.sqrt((voz[ligada] ** 2).mean()) / np.sqrt((mus[ligada] ** 2).mean())), 1))
+    mix = mix[:, None] + mus
 def lufs(a):
-    r = subprocess.run([FF, "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode("utf8", "ignore")
+    ch = "2" if a.ndim == 2 else "1"
+    r = subprocess.run([FF, "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", ch, "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode("utf8", "ignore")
     try: return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
     except IndexError: return -70.0
 for _ in range(3):
     mix = mix * db(-14 - lufs(mix)); pk = np.abs(mix).max()
     if pk > .89: mix *= .89 / pk
 print("final LUFS", round(lufs(mix), 1), "| efeitos", len(R), "| whoosh nos cortes", sum(1 for r in R if r[1].startswith("whoosh")))
-w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(mix.ndim); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 agora = datetime.datetime.now().strftime("%d-%m_%Hh%M"); nome = P.get("nome", "video")
 cheio = os.path.join(P.get("saida", pasta), f"{nome}_{agora}.mp4"); leve = cheio.replace(".mp4", "_leve.mp4")
 os.makedirs(os.path.dirname(cheio), exist_ok=True)
