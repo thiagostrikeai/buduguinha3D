@@ -1,6 +1,6 @@
 {
  "nome": "careca_mosquito",
- "fim": 47.4,
+ "fim": 50.45,
  "fps": 30,
  "cenas": [
   "cena.js"
@@ -12,9 +12,9 @@
  },
  "movCamera": 0,
  "maoCamera": 0,
- "legenda": false,
- "tamLegenda": 58,
- "alturaLegenda": 0.7,
+ "legenda": true,
+ "tamLegenda": 62,
+ "alturaLegenda": 0.76,
  "neblina": [
   90,
   900
