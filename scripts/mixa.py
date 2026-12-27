@@ -53,6 +53,7 @@ for c in FX:
     if i < 0: a = a[-i:]; i = 0
     a = a[: max(0, N - i)]; fx[i:i + len(a)] += a; R.append((t, n))
 k = int(.12 * SR); gv = np.convolve((env(voz, 60) > .03).astype(np.float32), np.ones(k * 2) / (k * 2), "same")
+fx *= db(PT.get("volume", 0))  # volume geral dos efeitos
 fx *= 1 - gv * (1 - db(-3))  # a voz sempre ganha
 mix = voz + fx
 # musica opcional: "musica": {"arquivo": "musica.wav", "db": 0, "baixa": -8} no projeto.json. estereo; abaixa sozinha quando a voz fala

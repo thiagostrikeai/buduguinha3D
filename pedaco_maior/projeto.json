@@ -1,5 +1,5 @@
 {
-  "musica": { "arquivo": "musica.mp3", "db": 0, "baixa": -7 },
+  "musica": { "arquivo": "musica.mp3", "db": -5, "baixa": -7, "folga": 16 },
  "nome": "o_pedaco_maior",
  "fim": 173.9,
  "fps": 30,
