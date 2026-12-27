@@ -60,6 +60,7 @@ Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conf
 - **Movimento cartoon:** antecipação antes de toda ação, ease in/out, swing nos braços (cabeça firme), freada com mola, corpo vivo parado. Use `motor_hd/anima.js`: `poses`, `passo`, `corrida`, `pulo`, `golpe`, `mola`, `sobreposta`. No golpe, o braço chega 0,1 s antes do contato.
 - **Câmera:** travelling acompanhando, **snap zoom** nas reações e impactos (`snap`), aproximação lenta na tensão, tremor curto no impacto, abre no final.
 - **Luz: iluminação de 3 pontos em todo vídeo novo** (seção abaixo). Fundo bem desfocado; visual do `PROJETO_PADRAO`. O `luzHD(C)` só entra quando o projeto não usa `tinta`; nunca os dois juntos.
+- **Primeiros 3 segundos:** algo grande já acontecendo no quadro 1 e câmera rápida. Abertura lenta ele recusou. Golpe sempre com carga, contato, demora e destruição. Leia `references/careca_mosquito.md`.
 - **Vídeo do Buduguinha sério (Soberbo):** tem música própria, sem pedido de like. Depois da coisa absurda e do espanto de todo mundo, entra o edit de 4 a 8 s (`references/camera_edit.md`).
 - **Som: só whoosh** (cortes e movimentos rápidos). **Nada de efeito de meme** (boing, gasp, som de surpresa, risada, "dun").
 
@@ -140,6 +141,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | Vídeo modelo no visual novo | `ferias/` |
 | **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_funk.py`, `teste_edit/` |
 | **Corte na batida, volume, foco e luz (estudo de referência)** | `references/cinema_musica.md` |
+| **Abertura que prende, golpe em cinco tempos, cidade furada, robôs, globo, troca de foco** | `references/careca_mosquito.md`, `careca_mosquito/`, `motor_hd/cidade.js`, `motor_hd/robo.js`, `motor_hd/tiozao.js` |
 | **Herói sério e prepotente, força absurda** | `references/soberbo.md`, `motor_hd/soberbo.js`, `truque_da_toalha/` |
 | Teste de cabelo | `teste_cabelo/` |
 | Motor (atores, poses, rostos vivos, câmera calma, luz, efeitos, legenda) | `motor/` (`motor.js`, `ator.js`, `mundo.js`, `fx.js`, `index.html`) |

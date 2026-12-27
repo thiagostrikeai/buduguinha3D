@@ -1,0 +1,89 @@
+{
+ "nome": "careca_mosquito_capa",
+ "fim": 2,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "real": true,
+  "linha": 0
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "tamLegenda": 62,
+ "alturaLegenda": 0.76,
+ "neblina": [
+  90,
+  900
+ ],
+ "sombraAlcance": 45,
+ "sombraMapa": 1536,
+ "suaviza": true,
+ "leituraDireta": true,
+ "vida": true,
+ "visual": {
+  "desfoco": 2.0,
+  "bloom": 0.36,
+  "limiarBloom": 1.05,
+  "exposicao": 0.9,
+  "contraste": 1.12,
+  "saturacao": 1.1,
+  "vinheta": 0.24,
+  "tom": 0.03,
+  "amostras": 22
+ },
+ "pro": {
+  "ao": 0.9,
+  "raioAO": 2.2,
+  "volume": 0,
+  "pcss": {
+   "luz": 750,
+   "max": 11,
+   "amostras": 40,
+   "busca": 13
+  },
+  "tres": {
+   "principal": [
+    42,
+    34
+   ],
+   "preenche": [
+    -58,
+    14
+   ],
+   "forcaPreenche": 0.32,
+   "ambiente": 0.7,
+   "contraluz": [
+    -155,
+    30
+   ],
+   "contra": 1.6,
+   "corContra": "#ffb870",
+   "corPreenche": "#b3b0ea"
+  },
+  "tomAO": [
+   0.4,
+   0.42,
+   0.48
+  ]
+ },
+ "corSol": "#ffd3a0",
+ "cine": {
+  "sub": 1,
+  "obturador": 0.6,
+  "mao": 0.25,
+  "impacto": 3.2
+ },
+ "cinema": {
+  "sombra": "#2a2450",
+  "luz": "#ffd8a0",
+  "forca": 0.22,
+  "curva": 0.4,
+  "halo": 0.2,
+  "corRaio": "#ffb060"
+ },
+ "legendaPergunta": true
+}
