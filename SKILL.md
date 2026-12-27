@@ -138,7 +138,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
-| **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_edit.py`, `teste_edit/` |
+| **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_funk.py`, `teste_edit/` |
 | **Corte na batida, volume, foco e luz (estudo de referência)** | `references/cinema_musica.md` |
 | **Herói sério e prepotente, força absurda** | `references/soberbo.md`, `motor_hd/soberbo.js`, `truque_da_toalha/` |
 | Teste de cabelo | `teste_cabelo/` |

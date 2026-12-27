@@ -21,7 +21,7 @@ const ED = criaEdit(C, { t0: 2.13333, bpm: 112.5 });   // t0 = segundo da virada
 ED.plano(0, 1, (u, T) => { cena(T); heroi(...); return { pos, alvo, fov }; }, { entra: 'soco', chega: 0.5, pulsa: [0.5], tinta: true });
 ```
 - **112,5 bpm a 30 fps = 16 quadros por batida.** Tudo cai em quadro inteiro. Outros que servem: 120 (15) e 100 (18).
-- Música: `python scripts/batida_edit.py saida.wav --calma 4 --edit 14 --fim 4`. Composição original, sem samples.
+- **Música: funk brasileiro, só batida** (pedido do Thiago): `python scripts/batida_funk.py saida.wav --calma 4 --edit 20 --fim 3`, a 128,5714 bpm = 14 quadros por batida. **Sem melodia e sem nada que lembre piano.** Medida: acima do grave, uns 78% do som é batida na referência. A primeira versão, melódica, tinha 30% e ele não gostou (`batida_edit.py`).
 - `C.cinema({ tinta: [ponto, 1] })` faz o quadro de impacto sozinho. Precisa do bloco `"cinema"` no `projeto.json`.
 - Na mixagem, não use `loudnorm` neste trecho: ele achata a virada. Só baixe o volume.
 
@@ -32,6 +32,15 @@ ED.plano(0, 1, (u, T) => { cena(T); heroi(...); return { pos, alvo, fov }; }, { 
 4. Segundo impacto em tinta com o gesto dele · o resultado · olhos · reação · olho fechado.
 5. Terceiro impacto e plano épico de 2 batidas, com pulsos cada vez menores.
 6. **Corte seco** para um plano calmo, na última pancada.
+
+## Ângulos (o que mais fez diferença)
+Cada corte muda a ALTURA da câmera, não só a distância. Prontos em `teste_edit/cena.js`:
+- `chao`: câmera no chão e **ele olha para baixo**, para a lente (Neck positivo = queixo para baixo).
+- `teto`: câmera no alto, torta, e **ele olha para cima**, para a lente (Neck -50).
+- `queixo`: de baixo, bem perto. `pes`: rente ao chão, tênis enorme e pedrinhas subindo. `olho`: só os olhos.
+- Drone lá em cima girando, costas de baixo com a logo, perfis de um lado e do outro.
+- Nos planos de 1 batida: pulsos em 0.25, 0.5 e 0.75 com `danca: 2 a 3` (a imagem tomba para um lado e para o outro).
+- `olhos: () => [ponto, ponto]` acende o olho com risco de luz. Só em plano de frente.
 
 ## Regras
 - Uma vez por vídeo, de 4 a 8 s. É a recompensa, não o padrão da câmera.
