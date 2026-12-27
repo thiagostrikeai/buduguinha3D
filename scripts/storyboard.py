@@ -44,8 +44,9 @@ def quebra(d, s, f, larg):
     return L + [a]
 CW = 420; ch = round(ims[0].height * CW / ims[0].width); TX = 200; M = 24; f1, f2, f3 = fonte(22, True), fonte(21), fonte(20, True)
 POR = COL * (3 if ch > CW else 5); pags = []
-for q in range(0, len(ims), POR):
-    lote = range(q, min(len(ims), q + POR)); lin = (len(lote) + COL - 1) // COL; pg = Image.new('RGB', (M + COL * (CW + M), M + lin * (ch + TX + M)), '#12151f'); dr = ImageDraw.Draw(pg)
+for q in range(0, len(ims) if len(ims) % POR != 1 or len(ims) < POR else len(ims) - 1, POR):
+    lote = range(q, len(ims) if len(ims) - q == POR + 1 else min(len(ims), q + POR));   # quadro que sobraria sozinho vai na página anterior
+    lin = (len(lote) + COL - 1) // COL; pg = Image.new('RGB', (M + COL * (CW + M), M + lin * (ch + TX + M)), '#12151f'); dr = ImageDraw.Draw(pg)
     for j, i in enumerate(lote):
         x, y = M + j % COL * (CW + M), M + j // COL * (ch + TX + M); pg.paste(ims[i].resize((CW, ch), Image.LANCZOS), (x, y)); a, b = cortes[i], fins[i]
         dr.text((x, y + ch + 8), f'{i + 1}   {a:.1f} a {b:.1f} s', font=f1, fill='#ffd23a'); c = cam.get(round(a, 1), ''); c, acao, mus = (list(c) + ['', ''])[:3] if isinstance(c, list) else (c, '', ''); dr.text((x + CW, y + ch + 8), mus, font=f3, fill='#ff8fd0' if mus.startswith('Música') else '#8d94a8', anchor='ra'); dr.text((x, y + ch + 38), c, font=f3, fill='#6fd0ff')

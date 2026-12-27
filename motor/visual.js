@@ -64,13 +64,14 @@ export function montaVisual(comp, gl, cam, largura, altura, P) {
   return Object.assign(api, {
     dof, grade, v,
     // a cada quadro: foco na distância do alvo; faixa nítida cresce com a distância (plano aberto quase sem desfoco)
-    quadro(T, pos, alvo, bloom, luz, foco) {
+    quadro(T, pos, alvo, bloom, luz, foco, forca) { const DF = forca ?? v.desfoco;   // forca: "desfoco" devolvido pelo plano
       const d = foco ?? pos.distanceTo(alvo);   // foco: rack focus (CAM.foco)
       const perto = Math.min(2, Math.max(0.1, pos.y * 0.04, d * 0.015));   // near maior em plano aberto/drone: mais precisão de profundidade, sem telhado piscando
       if (Math.abs(cam.near - perto) > 1e-3) { cam.near = perto; cam.updateProjectionMatrix(); }
       dof.uniforms.foco.value = d; dof.uniforms.faixa.value = foco ? Math.max(2.5, d * 0.35) : Math.max(6, d * 1.1);
-      dof.uniforms.frente.value = foco ? -1 : -0.35; dof.uniforms.maxRaio.value = 7 * (foco ? Math.max(1.6, v.desfoco) : v.desfoco) * largura / 1080;   // mudança de foco pede desfoque de verdade dof.uniforms.perto.value = cam.near; dof.uniforms.longe.value = cam.far;
-      dof.enabled = v.desfoco > 0;
+      dof.uniforms.frente.value = foco ? -1 : -0.35; dof.uniforms.maxRaio.value = 7 * (foco ? Math.max(1.6, DF) : DF) * largura / 1080;   // mudança de foco pede desfoque de verdade
+      dof.uniforms.perto.value = cam.near; dof.uniforms.longe.value = cam.far;   // sem isto a distância do foco sai errada
+      dof.enabled = DF > 0;
       gl.toneMappingExposure *= v.exposicao;   // o ACES clareia mais que o tonemapping antigo
       grade.uniforms.T.value = T;
       bloom.strength = v.bloom; bloom.radius = 0.55; bloom.threshold = v.limiarBloom ?? 1.35;

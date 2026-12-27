@@ -313,7 +313,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       }
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
-    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz, r[3]?.foco);
+    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz, r[3]?.foco, r[3]?.desfoco);
     if (TINTA) TINTA.antes(); cena.userData.antes?.(cam); if (CINE) CINE.quadro(T, cam, TINTA.rt.depthTexture, S.cinema);
     if (PRO) { cena.userData.pro?.(PRO, cam, T, alvo); const ag = cena.userData.aguas; if (ag) { cena.userData.espelho ??= new Espelho(largura, altura, ag.y); const e = cena.userData.espelho; gl.shadowMap.autoUpdate = true; const fez = e.desenha(gl, cena, cam, ag.malhas); ag.uniforms.tR.value = e.rt.texture; ag.uniforms.mR.value = e.mat; gl.shadowMap.autoUpdate = !fez; } }
     comp.render(); gl.shadowMap.autoUpdate = true;

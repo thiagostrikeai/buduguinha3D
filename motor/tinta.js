@@ -38,7 +38,7 @@ export class PasseTinta extends Pass {
   constructor(cena, cam, L, A, o = {}) {
     super(); this.real = !!o.real; this.cena = cena; this.cam = cam; cam.layers.enable(1);
     this.rt = new THREE.WebGLRenderTarget(L, A, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); this.rt.depthTexture = new THREE.DepthTexture(L, A); this.rt.depthTexture.type = THREE.UnsignedIntType;
-    this.mn = new THREE.MeshNormalMaterial();
+    this.mn = cena.userData.mn = new THREE.MeshNormalMaterial();
     this.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS,
       uniforms: { tCor: { value: null }, tN: { value: this.rt.texture }, tD: { value: this.rt.depthTexture }, tDC: { value: null }, perto: { value: .1 }, longe: { value: 6000 }, res: { value: new THREE.Vector2(L, A) }, g: { value: (o.espessura ?? 3.2) * A / 1080 }, cor: { value: new THREE.Color(o.cor || '#120a14') }, some: { value: o.some ?? 260 } },
       fragmentShader: `uniform sampler2D tCor,tN,tD,tDC; uniform float perto,longe,g,some; uniform vec2 res; uniform vec3 cor; varying vec2 vUv;

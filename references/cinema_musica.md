@@ -26,6 +26,14 @@ Regra: antes de cada pancada, 2 a 5 s de vazio. O tamanho da queda faz o tamanho
 - No motor: `C.CAM.foco(T, tc, pos, alvo, ptoA, ptoB, { dur })` ou devolva `foco: distância` no plano. Guarde para 2 ou 3 momentos.
 - Ombro ou costas borrados na borda do quadro dão profundidade no 9:16.
 
+### Troca de foco com dois personagens (pedido do Thiago, 27/12/2026)
+Câmera no **tripé**. Um personagem grande na frente, à **esquerda**; o outro em segundo plano, à **direita**. O foco começa em um, o outro fica borrado, e depois **inverte** sem a câmera mexer.
+- Receita no 9:16 que funcionou: câmera em `V(0, 5.5, 11.2)`, lente 36; o da frente em x -0,6 e z 3,2 (ângulo 162); o de trás em x 1,5 e z -4,2. Câmera um pouco acima do ombro do da frente.
+- `return { ...CAM.foco(T, tc, pos, alvo, ptoTras, ptoFrente, { dur: 0.45, fov: 36 }), desfoco: 3 }`. `desfoco` devolvido pelo plano vale só para ele.
+- Serve também com objeto: mosquito no canudo nítido, rosto borrado; depois o rosto fica nítido.
+- Use 2 a 4 vezes por vídeo, nos momentos de olhar. Nas cenas de ação e nos planos abertos, `desfoco` de 0,3 a 0,7.
+- Modelo: `careca_mosquito/cena.js` (`troca1`, `troca2`, `troca3`).
+
 ## 4. Luz e cor
 - Base fria e lavada: sem preto forte nem branco estourado. Só o herói tem cor viva.
 - Preto profundo e dourado só entram com o poder. A luz quente volta no fim como recompensa.
