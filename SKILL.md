@@ -26,7 +26,7 @@ Exemplo que nasceu assim: `pedaco_maior/`.
 - **Texto da voz** sempre pelo `scripts/texto_voz.py` (`inteiro` ou `dividido`). Na voz, "Riān"; na legenda, "Ryan".
 - **Troca de plano a cada 1 a 1,5 s, na palavra.** Câmera, olhos e boca sempre vivos; cabeça se mexe pouco.
 - **Todo plano começa aberto** e fecha devagar. Close só no susto, na piada e na coisinha boba da história. Números em `references/direcao.md`.
-- **Sem música.** Só narração e efeitos.
+- **Sem música**, só narração e efeitos. Exceção: vídeos do Buduguinha sério (`references/soberbo.md`), em que a música é composta antes e manda nos cortes.
 - **Voz:** ele manda os mp3 (Adam/FishStudio ou ElevenLabs). Não mude velocidade nem tom.
 - **Vídeo de referência dá o formato, não a história.** Escreva história e falas novas.
 - Nunca sobrescreva um vídeo entregue (o `mixa.py` põe data e hora no nome). Olhe a folha de quadros **antes** de mandar.
@@ -60,6 +60,7 @@ Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conf
 - **Movimento cartoon:** antecipação antes de toda ação, ease in/out, swing nos braços (cabeça firme), freada com mola, corpo vivo parado. Use `motor_hd/anima.js`: `poses`, `passo`, `corrida`, `pulo`, `golpe`, `mola`, `sobreposta`. No golpe, o braço chega 0,1 s antes do contato.
 - **Câmera:** travelling acompanhando, **snap zoom** nas reações e impactos (`snap`), aproximação lenta na tensão, tremor curto no impacto, abre no final.
 - **Luz: iluminação de 3 pontos em todo vídeo novo** (seção abaixo). Fundo bem desfocado; visual do `PROJETO_PADRAO`. O `luzHD(C)` só entra quando o projeto não usa `tinta`; nunca os dois juntos.
+- **Vídeo do Buduguinha sério (Soberbo):** tem música própria, sem pedido de like. Depois da coisa absurda e do espanto de todo mundo, entra o edit de 4 a 8 s (`references/camera_edit.md`).
 - **Som: só whoosh** (cortes e movimentos rápidos). **Nada de efeito de meme** (boing, gasp, som de surpresa, risada, "dun").
 
 ## Iluminação de 3 pontos (padrão de luz, pedido do Thiago em dez/2026)
@@ -137,6 +138,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
+| **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_edit.py`, `teste_edit/` |
 | **Corte na batida, volume, foco e luz (estudo de referência)** | `references/cinema_musica.md` |
 | **Herói sério e prepotente, força absurda** | `references/soberbo.md`, `motor_hd/soberbo.js`, `truque_da_toalha/` |
 | Teste de cabelo | `teste_cabelo/` |

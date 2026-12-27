@@ -21,6 +21,7 @@ Todo plano começa aberto. Um movimento principal por plano.
 | **Rente ao chão** | lente no asfalto, objeto grande na frente | a coisinha boba da história | nas 2 vezes em que ela aparece | `CAM.dolly` com y de 0,7 a 1,5 |
 | **Troca de foco** | embaça um, revela o outro | dois personagens, segredo | 1 a 2 | `CAM.foco` |
 | **Primeira pessoa** | você vê pelos olhos dele | medo, golpe vindo na câmera | 1 trecho | câmera na altura dos olhos, mãos no quadro |
+| **Edit na batida** | corta e pulsa junto com a música, com quadro de impacto em preto e branco | mostrar o herói depois da coisa absurda | 1 por vídeo, 4 a 8 s | `ED.plano` em `camera_edit.md` |
 | **Tripé parado** | nada se mexe | piada seca, silêncio, última fala | até 3 s | `CAM.parada` |
 
 ## Como escolher
