@@ -2,7 +2,7 @@
 Uso:  python scripts/storyboard.py <pasta> --estima   sem áudio: cria tempos.json estimado pelo roteiro.txt (185 palavras por minuto) e a storyboard em imagem
       python scripts/storyboard.py <pasta>            storyboard em imagem, com os tempos que já existem
       python scripts/storyboard.py <pasta> --audio    quadros parados no tempo da narração (storyboard.mp4), mais a imagem
-Câmera (opcional): planos.json = {"0": "Dolly para fora", "1.26": "Órbita"}; chave = segundo em que o plano começa.
+Câmera (opcional): planos.json = {"0": "Dolly para fora", "1.26": ["Órbita", "o que acontece", "Música sobe"]}; chave = segundo em que o plano começa.
 Opções: --escala 0.4   --colunas 4   --ate 30 (só o começo)
 Cada plano é desenhado a 60% da duração dele. Na cena.js, use q(fala, "palavra"): quando o áudio chegar, os cortes se ajustam sozinhos."""
 import json, re, shutil, subprocess, sys, tempfile
@@ -42,15 +42,16 @@ def quebra(d, s, f, larg):
         if d.textlength((a + ' ' + p).strip(), font=f) > larg and a: L.append(a); a = p
         else: a = (a + ' ' + p).strip()
     return L + [a]
-CW = 420; ch = round(ims[0].height * CW / ims[0].width); TX = 170; M = 24; f1, f2, f3 = fonte(22, True), fonte(21), fonte(20, True)
+CW = 420; ch = round(ims[0].height * CW / ims[0].width); TX = 200; M = 24; f1, f2, f3 = fonte(22, True), fonte(21), fonte(20, True)
 POR = COL * (3 if ch > CW else 5); pags = []
 for q in range(0, len(ims), POR):
     lote = range(q, min(len(ims), q + POR)); lin = (len(lote) + COL - 1) // COL; pg = Image.new('RGB', (M + COL * (CW + M), M + lin * (ch + TX + M)), '#12151f'); dr = ImageDraw.Draw(pg)
     for j, i in enumerate(lote):
         x, y = M + j % COL * (CW + M), M + j // COL * (ch + TX + M); pg.paste(ims[i].resize((CW, ch), Image.LANCZOS), (x, y)); a, b = cortes[i], fins[i]
-        dr.text((x, y + ch + 8), f'{i + 1}   {a:.1f} a {b:.1f} s', font=f1, fill='#ffd23a'); c = cam.get(round(a, 1), ''); dr.text((x, y + ch + 38), c, font=f3, fill='#6fd0ff')
+        dr.text((x, y + ch + 8), f'{i + 1}   {a:.1f} a {b:.1f} s', font=f1, fill='#ffd23a'); c = cam.get(round(a, 1), ''); c, acao, mus = (list(c) + ['', ''])[:3] if isinstance(c, list) else (c, '', ''); dr.text((x + CW, y + ch + 8), mus, font=f3, fill='#ff8fd0' if mus.startswith('Música') else '#8d94a8', anchor='ra'); dr.text((x, y + ch + 38), c, font=f3, fill='#6fd0ff')
         fala = ' '.join(w for w, t in W if a - 0.06 <= t < b - 0.06).replace('Riān', 'Ryan')
-        for n, l in enumerate(quebra(dr, fala, f2, CW)[:3]): dr.text((x, y + ch + 68 + n * 28), l, font=f2, fill='#ffffff')
+        L = [(l, '#ffffff') for l in quebra(dr, fala, f2, CW)[:3] if l] + [(l, '#a9b0c4') for l in quebra(dr, acao, f2, CW) if l]
+        for n, (l, cor) in enumerate(L[:4]): dr.text((x, y + ch + 68 + n * 28), l, font=f2, fill=cor)
     s = P / (f'storyboard_{len(pags) + 1}.jpg' if len(ims) > POR else 'storyboard.jpg'); pg.save(s, quality=90); pags.append(s)
 print(f'{len(ims)} planos ->', ', '.join(p.name for p in pags))
 if '--audio' in A:
