@@ -1,18 +1,29 @@
 ---
 name: "buduguinha-3d-threejs"
-description: "Cria os vídeos verticais de história do Buduguinha em 3D estilo Roblox com three.js (sem abrir o Roblox Studio), usando os assets reais do PACOTE_BUDUGUINHA - personagens, cidades, objetos, luvas, rostos ALTIWYRE e sons. Roteiro, voz, planos com corte a cada 1-1,5 s, câmera calma, rostos vivos, efeitos, legenda e MP4 final. Use quando o Thiago pedir vídeo do Buduguinha em three.js/3D/navegador, ou sem Roblox Studio."
+description: "Guia por perguntas (história, tom, referência, voz, câmera) e cria os vídeos verticais de história do Buduguinha em 3D estilo Roblox com three.js (sem abrir o Roblox Studio), usando os assets reais do PACOTE_BUDUGUINHA - personagens, cidades, objetos, luvas, rostos ALTIWYRE e sons. Roteiro, voz, planos com corte a cada 1-1,5 s, câmera calma, rostos vivos, efeitos, legenda e MP4 final. Use quando o Thiago pedir vídeo do Buduguinha em three.js/3D/navegador, ou sem Roblox Studio."
 ---
 
 # Buduguinha 3D (three.js com os assets do Roblox)
 
 O mesmo jeito de fazer do `inthistown-thiago` (Portal, Luvas, Luvas 2), mas o palco é um motor three.js que roda no Chrome. Os cenários, personagens, luvas, rostos e sons vieram das places do Thiago (`references/ativos.md`). Nada depende do Studio: um vídeo é uma pasta com `cena.js`, a voz e a partitura.
 
+## COMECE POR AQUI: a entrevista
+**Vídeo novo? Antes de escrever ou gravar, leia `references/entrevista.md` e guie o Thiago por perguntas com botões** (AskUserQuestion, até 4 por rodada). Pule o que ele já respondeu. Correção ou continuação de projeto não passa por aqui.
+
+1. **História:** já tem na cabeça, baseada em anime, em um vídeo dele, ou quer ideias? Tom? Como começa (já no meio da ação)? Tem imagem de referência?
+2. **Formato:** duração, tela, quem entra, como termina. Entregue ficha e roteiro. **Espere o OK.**
+3. **Voz e desenhos:** texto inteiro (ElevenLabs) ou dividido em blocos de até 500 (Fish Studio), os dois **sem espaço depois da pontuação e sem enter** (`scripts/texto_voz.py`). Quer character sheet? Storyboard em imagem agora, com o áudio depois, ou as duas?
+4. **Câmera:** analise o roteiro e **já sugira de 5 a 8 cenas com o movimento** (dolly zoom, bullet time, drone, plano-sequência...). Ele marca quais quer. Cardápio em `references/cardapio_camera.md`.
+
+Depois: texto da voz → fichas → storyboard em imagem → áudio → storyboard com áudio → abertura animada → vídeo inteiro → título e capa. Um OK por etapa. Diga sempre em que etapa está.
+Exemplo que nasceu assim: `pedaco_maior/`.
+
 ## Regras do Thiago (valem aqui também)
 - **Responda em português**, simples. Ele julga pelo que vê: mostre folha de quadros ou vídeo.
 - **Herói e narrador: o Buduguinha novo** (`motor_hd/heroi.js`): cabelo branco médio jogado para o lado, olho anime âmbar, curativo, camisa BUDUGA, fone, xadrez na cintura. O boneco antigo só quando ele pedir.
 - **Turma fixa** (`motor_hd/turma.js`): Joana, Arthur, Ryan, Lara (irmã) e Budugão (pai). Não invente outros nomes. Só o herói usa a logo BUDUGA.
 - **Jeito de contar: estilo "Nesse Mundo"** (`references/estilo_nesse_mundo.md`). Leia antes de escrever qualquer roteiro.
-- **Texto da voz** em blocos de até 500 caracteres. Na voz escreva "Riān"; na legenda, "Ryan".
+- **Texto da voz** sempre pelo `scripts/texto_voz.py` (`inteiro` ou `dividido`). Na voz, "Riān"; na legenda, "Ryan".
 - **Troca de plano a cada 1 a 1,5 s, na palavra.** Câmera, olhos e boca sempre vivos; cabeça se mexe pouco.
 - **Todo plano começa aberto** e fecha devagar. Close só no susto, na piada e na coisinha boba da história. Números em `references/direcao.md`.
 - **Sem música.** Só narração e efeitos.
@@ -95,7 +106,7 @@ Os scripts procuram os assets nesta ordem: variável `BUDUGUINHA_ASSETS` → `<p
 3. ffmpeg no PATH (ou `set FFMPEG=C:\Users\epthi\roblox-tools\earshot-venv\Scripts\ffmpeg.exe`).
 
 ## Passo a passo de um vídeo novo
-1. **História** → `references/estilo_nesse_mundo.md` (e `historia.md`). Entregue a ficha e `roteiro.txt` em blocos de até 500 caracteres. **Espere o OK.**
+1. **Entrevista e história** → `references/entrevista.md`, depois `estilo_nesse_mundo.md` (e `historia.md`). Entregue a ficha e o `roteiro.txt` (um bloco por linha). **Espere o OK.**
 2. **Voz** → peça os mp3. `python scripts/alinha.py roteiro.txt <pasta> a1.mp3 a2.mp3 ...` → `narracao.wav` + `tempos.json`.
 3. **Pasta do vídeo** → copie `ferias/` (projeto.json, cena.js, partitura.json; o `exemplo/` é do visual antigo) e ajuste `nome`, `fim` (= duração da voz) e `saida`.
 4. **Primeiros 15-30 s** → escreva os planos em `cena.js` com `q(fala, "palavra")` (`references/api.md`), rostos e sons. Rode `python scripts/boca.py <pasta>`. Confira com `node scripts/grava.mjs <pasta> --folha cortes --escala 0.5` e **olhe a folha** (rosto visível, ninguém de costas sem querer, câmera fora de poste/parede, cabeças dentro do 9:16). Grave o trecho, mostre. **Espere o OK.**
@@ -117,6 +128,10 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 ## Onde está cada coisa
 | O quê | Onde |
 |---|---|
+| **Perguntas do começo e ordem das etapas** | `references/entrevista.md` |
+| **Movimentos de câmera para sugerir** | `references/cardapio_camera.md` |
+| Texto da voz (inteiro ou dividido) · storyboard (imagem e com áudio) | `scripts/texto_voz.py` · `scripts/storyboard.py` |
+| Família do fogo e do gelo: chama, muro de gelo, picolé, cabelo de duas cores (`metade`) | `motor_hd/familia.js`, `pedaco_maior/`, `ficha_familia/` |
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |

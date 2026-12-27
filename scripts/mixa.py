@@ -67,6 +67,6 @@ w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(1); w.setsam
 agora = datetime.datetime.now().strftime("%d-%m_%Hh%M"); nome = P.get("nome", "video")
 cheio = os.path.join(P.get("saida", pasta), f"{nome}_{agora}.mp4"); leve = cheio.replace(".mp4", "_leve.mp4")
 os.makedirs(os.path.dirname(cheio), exist_ok=True)
-subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
+subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "acompressor=threshold=-20dB:ratio=3:attack=4:release=120:makeup=5dB,alimiter=limit=0.84,loudnorm=I=-14:TP=-1.2:LRA=9", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
 subprocess.run([FF, "-v", "error", "-y", "-i", cheio, "-vf", "scale=720:1280", "-c:v", "libx264", "-b:v", "950k", "-maxrate", "1100k", "-bufsize", "2000k", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", leve], check=True)
 print("PRONTO:", cheio, "|", leve, f"({os.path.getsize(leve) / 1e6:.1f} MB)")
