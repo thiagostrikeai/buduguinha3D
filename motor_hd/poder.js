@@ -1,14 +1,14 @@
 // poder.js: efeitos de luta no estilo anime: fumaça com volume, bola de energia, faíscas, anel de choque e respingo de água.
 // Uso:  const E = criaPoder(C, rua);  E.quadro(T) no começo do plano; depois E.fumaca(...), E.bola(...), E.brasas(...), E.anel(...), E.agua(...)
 import { RUIDO } from './rua.js';
-export function criaPoder(C, rua) {
+export function criaPoder(C, rua, { amb = '#4a5458', cima = '#b9bfba' } = {}) {
   const { THREE, V } = C, cena = C.cena, hz = (n) => { const q = Math.sin(n * 73.156 + 19.19) * 43758.5453; return q - Math.floor(q); }, U = rua.U, lim = (x) => Math.max(0, Math.min(1, x));
   const placa = (N, attrs) => { const g = new THREE.InstancedBufferGeometry(), q = new THREE.PlaneGeometry(2, 2); g.index = q.index; g.attributes.position = q.attributes.position; g.attributes.uv = q.attributes.uv; for (const [n, t] of attrs) g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(N * t), t).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; return g; };
   const liga = (g, m, ordem, reflete = false) => { const k = new THREE.Mesh(g, m); k.frustumCulled = false; k.renderOrder = ordem; k.layers.set(1); if (reflete) k.layers.enable(2); cena.add(k); return k; };
 
   // ---------- fumaça: cada bolota tem ruído próprio, luz de cima e luz do poder ----------
   const NF = 220, gF = placa(NF, [['o', 4], ['d', 4], ['c', 3]]), fila = [];
-  const mF = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uL: U.uL, uLc: U.uLc, uAmb: { value: new THREE.Color('#4a5458') }, uCima: { value: new THREE.Color('#b9bfba') } },
+  const mF = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { uL: U.uL, uLc: U.uLc, uAmb: { value: new THREE.Color(amb) }, uCima: { value: new THREE.Color(cima) } },
     vertexShader: `attribute vec4 o, d; attribute vec3 c; varying vec2 u; varying vec4 vd; varying vec3 vc, wp, X, Y, Z; void main(){ u = position.xy; vd = d; vc = c; X = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]); Y = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]); Z = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); float s = sin(d.z), k = cos(d.z); vec2 q = position.xy; wp = o.xyz + (X * q.x + Y * q.y) * o.w; gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.); }`,
     fragmentShader: `varying vec2 u; varying vec4 vd; varying vec3 vc, wp, X, Y, Z; uniform vec4 uL; uniform vec3 uLc, uAmb, uCima; ${RUIDO}
       float corpo(vec2 p){ float s = sin(vd.z), k = cos(vd.z); vec2 q = mat2(k, s, -s, k) * p; return fbm(q * 1.5 + vd.x * 37.) * .95 + fbm(q * 3.4 - vd.x * 11. + vd.y * .7) * .45; }

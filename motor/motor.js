@@ -12,6 +12,7 @@ import { montaVisual } from './visual.js';
 import { PasseTinta } from './tinta.js';
 import { ligaPCSS, PassePro, Espelho } from './pro.js';
 import { montaCinema } from './cinema.js';
+import { PasseGibi } from './gibi.js';
 import { CAM, RITMO, congela, paradaImpacto, atrasado } from './camera.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -79,6 +80,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
         vec2 dir = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float rd = max((a+b+c+d)*.03125, .0078); dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + rd), -8., 8.) * px;
         vec3 A = .5*(texture2D(tDiffuse, vUv + dir*(-1./6.)).rgb + texture2D(tDiffuse, vUv + dir*(1./6.)).rgb), B = A*.5 + .25*(texture2D(tDiffuse, vUv - dir*.5).rgb + texture2D(tDiffuse, vUv + dir*.5).rgb); float lb = L(B);
         gl_FragColor = vec4((lb < mn || lb > mx) ? A : B, 1.); }` }));
+  const GIBI = P.gibi && TINTA ? new PasseGibi(cena, cam, TINTA, largura, altura, { fps: P.fps, ...P.gibi }) : null; if (GIBI) comp.addPass(GIBI);   // visual de quadrinho pintado (gibi.js)
   const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d', { willReadFrequently: !!P.leituraDireta }); let S_px, S_im;
   const fx = new Efeitos(cena); const UI = Math.min(largura, altura) / 1080;
 
@@ -106,6 +108,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       return a;
     },
     luz(n) { S.luz = n; },
+    gibi(o) { Object.assign(S.gibi ??= {}, o); },   // quadrinho: quem, pop, estrela, risco, estala (gibi.js)
     cinema(o) { Object.assign(S.cinema ??= {}, o); },   // lente do plano: sol, onda e corre (cinema.js)
     tres(o) { S.tres = o; },   // desvia a luz de 3 pontos só neste plano: C.tres({ principal: [20, 30] })
     async cenario(nome, { esconde = [] } = {}) {
@@ -239,13 +242,13 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
       if (p.baseTres === undefined) { S.T = p.t0; S.plano = p; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); let r = p.fn(0, p.t0) || [V(0, 10, 20), V(0, 4, 0)]; if (!Array.isArray(r)) r = [r.pos, r.alvo]; p.baseTres = Math.atan2(r[0].x - r[1].x, r[0].z - r[1].z); fx.fim(); }
     }
-    S.tres = null; S.cinema = {}; S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
+    S.tres = null; S.cinema = {}; S.gibi = {}; S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
     fx.inicio();
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
     const FIS = P.vida ? cena.userData.fisica : null;   // física: refaz o último meio segundo sem desenhar, para saber de onde cabelo, capa e manga vêm
     if (FIS?.length) { S.hist = true; for (const f of FIS) f.limpa(); for (let k = 14; k >= 1; k--) { const Th = T - k / 30; S.T = Th; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); try { p.fn(clamp((Th - p.t0) / Math.max(0.001, p.t1 - p.t0)), Th); } catch (e) { } fx.fim(); for (const f of FIS) f.amostra(Th); }
-      S.hist = false; S.T = T; S.tres = null; S.cinema = {}; S.luz = P.luz || 'dia'; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); }
+      S.hist = false; S.T = T; S.tres = null; S.cinema = {}; S.gibi = {}; S.luz = P.luz || 'dia'; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); }
     let r = p.fn(u, T) || [V(0, 10, 20), V(0, 4, 0), 60];
     if (!Array.isArray(r)) r = [r.pos, r.alvo, r.fov, r];
     if (FIS) for (const f of FIS) { f.amostra(T); f.aplica(T); }
@@ -314,7 +317,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
     if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz, r[3]?.foco, r[3]?.desfoco);
-    if (TINTA) TINTA.antes(); cena.userData.antes?.(cam); if (CINE) CINE.quadro(T, cam, TINTA.rt.depthTexture, S.cinema);
+    if (TINTA) TINTA.antes(); cena.userData.antes?.(cam); if (GIBI) GIBI.quadro(T, S.gibi); if (CINE) CINE.quadro(T, cam, TINTA.rt.depthTexture, S.cinema);
     if (PRO) { cena.userData.pro?.(PRO, cam, T, alvo); const ag = cena.userData.aguas; if (ag) { cena.userData.espelho ??= new Espelho(largura, altura, ag.y); const e = cena.userData.espelho; gl.shadowMap.autoUpdate = true; const fez = e.desenha(gl, cena, cam, ag.malhas); ag.uniforms.tR.value = e.rt.texture; ag.uniforms.mR.value = e.mat; gl.shadowMap.autoUpdate = !fez; } }
     comp.render(); gl.shadowMap.autoUpdate = true;
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
