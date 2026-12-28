@@ -89,7 +89,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   let objDefs = null; const malhaNome = {};
   const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], huds: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
 
-  const C = {
+  const C = { projeto: P,
     gl, cena, CAM, RITMO, congela, paradaImpacto, atrasado, THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
     get T() { return S.T; }, VIDA: !!P.vida, get HIST() { return !!S.hist; },
     boca(T) { if (!BOCA) { const a = Math.max(0, Math.sin(T * 21) * 0.5 + Math.sin(T * 13.7) * 0.4 + 0.25); return { a, l: 0.5 + 0.3 * Math.sin(T * 9), r: Math.max(0, Math.sin(T * 7.3)) * 0.6, d: 0.4, li: 0.3, v: a }; }

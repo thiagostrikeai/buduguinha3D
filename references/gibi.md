@@ -69,3 +69,12 @@ if (T >= tc && T < tc + 0.48) { I.quadro(); E.quadro(); S.poder(V(3, 6, 4), 0.35
 - `risco` em plano de andar suja tudo: só em golpe, arrancada e voo.
 - `I.pedras` depois da explosão passa na frente da câmera; em quadro `pop` elas viram buraco no boneco.
 - `pop` toda hora cansa. Trocas rápidas de cor podem incomodar quem é sensível a luz piscando: no máximo 3 por segundo em vídeo publicado.
+
+## Passar um vídeo pronto para este estilo (testado em `careca_mosquito_gibi/`, 28/12/2026)
+- A pasta nova só tem `projeto.json` (com `"gibi": { "limpo": 1.3 }`, 24 quadros), voz e tempos, e um `cena.js` de uma linha que reaproveita a cena original. A cena liga o estilo com `C.projeto.gibi`; sem ele, sai igual ao original.
+- `roda()` em `careca_mosquito/cena.js`: câmera no tempo cheio e pose a 12 por segundo, sem mexer nos planos. Câmera grudada em algo que anda (gota, passo) fica toda no tempo cheio.
+- Luz quente escurece a pele e deixa a camisa laranja: use `limpo`.
+- Céu abrindo, céu azul e globo somem debaixo do céu pintado: use `C.gibi({ ceuReal: true })` (ou `0` para o quadro inteiro).
+- Não volte de ação para calmo no meio do mesmo plano: pisca. Mude no corte.
+- Troca de foco: o `quem` é só quem está em foco.
+- Tempo na nuvem (vídeo de 50 s, 2 gravações juntas): 540p 14 min, 720p 24 min, 1080p cerca de 45 min, mais uns 5 min para juntar.
