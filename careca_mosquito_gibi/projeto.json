@@ -1,7 +1,7 @@
 {
  "nome": "careca_mosquito_gibi",
  "fim": 50.45,
- "fps": 24,
+ "fps": 30,
  "cenas": [
   "cena.js"
  ],
@@ -25,7 +25,7 @@
  "leituraDireta": true,
  "vida": true,
  "visual": {
-  "desfoco": 0,
+  "desfoco": 2.0,
   "bloom": 0.2,
   "limiarBloom": 1.05,
   "exposicao": 0.85,

@@ -76,5 +76,8 @@ if (T >= tc && T < tc + 0.48) { I.quadro(); E.quadro(); S.poder(V(3, 6, 4), 0.35
 - Luz quente escurece a pele e deixa a camisa laranja: use `limpo`.
 - Céu abrindo, céu azul e globo somem debaixo do céu pintado: use `C.gibi({ ceuReal: true })` (ou `0` para o quadro inteiro).
 - Não volte de ação para calmo no meio do mesmo plano: pisca. Mude no corte.
-- Troca de foco: o `quem` é só quem está em foco.
-- Tempo na nuvem (vídeo de 50 s, 2 gravações juntas): 540p 14 min, 720p 24 min, 1080p cerca de 45 min, mais uns 5 min para juntar.
+- **Troca de foco (pedido do Thiago):** nada de foco lavado do modo calmo, que muda a cor e parece sombra. Use a lente do vídeo normal: `C.gibi({ real: 1 })` + `foco` e `desfoco: 3` no plano, tudo no tempo cheio, passagem de 0,62 s. Vale para todo plano com alguém desfocado.
+- **Destruição (prédio, céu, cidade):** `C.gibi({ real: [1, 0], ceuReal: true })`: fundo com cor e movimento do original, só os bonecos em tinta. Pedra a 12 poses por segundo fica dura.
+- Vídeo com troca de foco: grave a 30 quadros, pose a 15 por segundo.
+- Comentário `//` dentro de uma linha do shader apaga o resto da linha e a tela fica preta.
+- Tempo na nuvem (vídeo de 50 s, 2 gravações juntas): a 24 quadros por segundo, 540p 14 min, 720p 24 min, 1080p cerca de 45 min; a 30 quadros, some 25% ou mais, mais uns 5 min para juntar.
