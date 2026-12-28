@@ -16,7 +16,7 @@ export function edit(X, t0, { fim = 1.2, rio, mundo } = {}) {
   const faz = (i, T, b, [passo, rosto, [ang, h, d, ya, fov]]) => { const q = P[passo](b), f = b % 1, bate = Math.exp(-f * 5.5), t = T - t0; mundo?.(T, t, b, i);
     G.budu.ator({ ...C.pes(q.x || 0, 0, 180 + q.a), pulo: q.y }, {}, rosto, { ...base, ...q.e }, { nivel: 0, vento: 0.5 + 0.5 * bate, luzes: [0, 1, 2, 3].map((k) => (Math.floor(b * 2) % 4 === k ? 1.4 : 0.15)), piscar: passo !== 'dedo' }); if (q.m) X.mindinho(true, q.m);
     const an = (ang + (i % 2 ? -1 : 1) * 16 * (b / 2) ) * pi / 180, chega = 1 + 0.42 * Math.exp(-b * 8), z = d * chega * (1 - 0.07 * bate); if (b < 0.09) { C.fx.flash = 0.42 * (1 - b / 0.09); C.fx.corFlash = ['#ffffff', '#ffd23a', '#ff4fa0', '#3ad0ff'][i % 4]; }
-    return { pos: V(Math.sin(an) * z, h + 0.12 * bate, Math.cos(an) * z), alvo: V((q.x || 0) * 0.5, ya, 0), fov: fov - 3.5 * bate, rolo: 0.05 * S(b, 0.5) * (i % 2 ? 1 : -1) }; };
+    return { pos: V(Math.sin(an) * z, h + 0.12 * bate, Math.cos(an) * z), alvo: V((q.x || 0) * 0.5, ya, 0), fov: fov - 3.5 * bate, roll: 0.05 * S(b, 0.5) * (i % 2 ? 1 : -1) }; };
   L.forEach((l, i) => plano(t0 + i * 2 * BAT, (u, T) => faz(i, T, (T - t0) / BAT - i * 2, l), { rio, abre: 1 }));
   plano(t0 + DUR, (u, T) => faz(10, T, (T - t0) / BAT - 20, ['pose', 'rindo', [-6, 2.0, 12.5, 4.6, 50]]), { rio, abre: 1 });
 }

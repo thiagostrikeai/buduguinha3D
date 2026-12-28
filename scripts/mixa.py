@@ -55,18 +55,28 @@ for c in FX:
 k = int(.12 * SR); gv = np.convolve((env(voz, 60) > .03).astype(np.float32), np.ones(k * 2) / (k * 2), "same")
 fx *= 1 - gv * (1 - db(-3))  # a voz sempre ganha
 mix = voz + fx
+# música do projeto: PT["musica"] = [[inicio, arquivo em <pasta>/som, dB rms, {ate, entra, sai, de, abaixa}]] em volta (loop), estéreo; abaixa sozinha quando alguém fala
+MUS = np.zeros((N, 2), np.float32)
+for t, nome_m, g, *o in PT.get("musica", []):
+    o = o[0] if o else {}; m = np.frombuffer(subprocess.run([FF, "-v", "error", "-i", os.path.join(pasta, "som", nome_m + ".wav"), "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).copy()
+    m = m[int(o.get("de", 0) * SR):] * (db(g) / np.sqrt((m ** 2).mean())); d = int((o["ate"] - t) * SR) if "ate" in o else len(m); m = np.tile(m, (int(np.ceil(d / len(m))), 1))[:d].copy()
+    a, b = int(o.get("entra", .02) * SR), int(o.get("sai", .3) * SR); m[:a] *= np.linspace(0, 1, a)[:, None]; m[-b:] *= np.linspace(1, 0, b)[:, None]
+    i = int(t * SR); m = m[:max(0, N - i)]; k2 = int(.25 * SR); gl = np.convolve((env(voz, 60) > .03).astype(np.float32), np.ones(k2) / k2, "same")[i:i + len(m)]; MUS[i:i + len(m)] += m * (1 - gl * (1 - db(-o.get("abaixa", 7))))[:, None]
+TEMM = bool(PT.get("musica")); est = lambda: np.stack([mix, mix], 1) + MUS
+if TEMM: mix = est()
 def lufs(a):
-    r = subprocess.run([FF, "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode("utf8", "ignore")
+    r = subprocess.run([FF, "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", str(a.ndim), "-i", "-", "-af", "ebur128=peak=true", "-f", "null", "-"], input=a.astype(np.float32).tobytes(), capture_output=True).stderr.decode("utf8", "ignore")
     try: return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1])
     except IndexError: return -70.0
 for _ in range(3):
     mix = mix * db(-14 - lufs(mix)); pk = np.abs(mix).max()
-    if pk > .89: mix *= .89 / pk
+    if TEMM: mix = np.where(np.abs(mix) > .7, np.sign(mix) * (.7 + .19 * np.tanh((np.abs(mix) - .7) / .19)), mix)   # segura só os picos, sem esmagar o silêncio
+    elif pk > .89: mix *= .89 / pk
 print("final LUFS", round(lufs(mix), 1), "| efeitos", len(R), "| whoosh nos cortes", sum(1 for r in R if r[1].startswith("whoosh")))
-w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
+w = wave.open(os.path.join(pasta, "mix.wav"), "wb"); w.setnchannels(mix.ndim); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes()); w.close()
 agora = datetime.datetime.now().strftime("%d-%m_%Hh%M"); nome = P.get("nome", "video")
 cheio = os.path.join(P.get("saida", pasta), f"{nome}_{agora}.mp4"); leve = cheio.replace(".mp4", "_leve.mp4")
 os.makedirs(os.path.dirname(cheio), exist_ok=True)
-subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "acompressor=threshold=-20dB:ratio=3:attack=4:release=120:makeup=5dB,alimiter=limit=0.84,loudnorm=I=-14:TP=-1.2:LRA=9", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
+subprocess.run([FF, "-v", "error", "-y", "-i", vin, "-i", os.path.join(pasta, "mix.wav"), "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "alimiter=limit=0.89:level=false" if TEMM else "acompressor=threshold=-20dB:ratio=3:attack=4:release=120:makeup=5dB,alimiter=limit=0.84,loudnorm=I=-14:TP=-1.2:LRA=9", "-c:a", "aac", "-b:a", "192k", "-ar", "44100", "-ac", "2", "-shortest", "-movflags", "+faststart", cheio], check=True)
 subprocess.run([FF, "-v", "error", "-y", "-i", cheio, "-vf", "scale=720:1280", "-c:v", "libx264", "-b:v", "950k", "-maxrate", "1100k", "-bufsize", "2000k", "-preset", "medium", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", leve], check=True)
 print("PRONTO:", cheio, "|", leve, f"({os.path.getsize(leve) / 1e6:.1f} MB)")
