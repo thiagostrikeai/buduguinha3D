@@ -137,6 +137,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
+| **Estilo quadrinho pintado** (pose a 12 por segundo, pontos, traço, quadro de impacto) | `references/gibi.md`, `motor/gibi.js`, `estilo_gibi/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
 | **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_funk.py`, `teste_edit/` |
