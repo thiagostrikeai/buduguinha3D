@@ -80,7 +80,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
         vec2 dir = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float rd = max((a+b+c+d)*.03125, .0078); dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + rd), -8., 8.) * px;
         vec3 A = .5*(texture2D(tDiffuse, vUv + dir*(-1./6.)).rgb + texture2D(tDiffuse, vUv + dir*(1./6.)).rgb), B = A*.5 + .25*(texture2D(tDiffuse, vUv - dir*.5).rgb + texture2D(tDiffuse, vUv + dir*.5).rgb); float lb = L(B);
         gl_FragColor = vec4((lb < mn || lb > mx) ? A : B, 1.); }` }));
-  const GIBI = P.gibi && TINTA ? new PasseGibi(cena, cam, TINTA, largura, altura, P.gibi) : null; if (GIBI) comp.addPass(GIBI);   // visual de quadrinho pintado (gibi.js)
+  const GIBI = P.gibi && TINTA ? new PasseGibi(cena, cam, TINTA, largura, altura, { fps: P.fps, ...P.gibi }) : null; if (GIBI) comp.addPass(GIBI);   // visual de quadrinho pintado (gibi.js)
   const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d', { willReadFrequently: !!P.leituraDireta }); let S_px, S_im;
   const fx = new Efeitos(cena); const UI = Math.min(largura, altura) / 1080;
 

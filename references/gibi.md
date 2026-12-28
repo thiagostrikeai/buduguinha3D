@@ -1,4 +1,4 @@
-# Estilo quadrinho pintado (gibi)
+# Estilo "Buduguinha e Spider-Man" (quadrinho pintado, `gibi`)
 Estudo dos 15 primeiros segundos do trailer 2 de "Através do Aranhaverso" que o Thiago mandou (27/12/2026). Copiamos a linguagem visual, nunca personagem, logo ou cena do filme.
 Modelo pronto: `estilo_gibi/` (11,75 s: andar + luta). Código: `motor/gibi.js`.
 
@@ -18,6 +18,19 @@ Modelo pronto: `estilo_gibi/` (11,75 s: andar + luta). Código: `motor/gibi.js`.
 ## Ligar
 `projeto.json`: `"gibi": {}`, `"fps": 24`, `"cine": { "sub": 1 }`, `"visual": { "desfoco": 0 }` (copie o de `estilo_gibi/`). Precisa de `tinta`. Em TODO plano: `C.gibi({ quem: [bonecos] })`, senão eles viram fundo.
 Cores em `"gibi"`: `sombra, meio, luz, longe, ceuAlto, ceu, ceuBaixo, fileteA, fileteB`. Paletas do `pop`: verde, mostarda, laranja, noite, rosa.
+
+## Misturar com outro visual (assinatura nas lutas)
+`projeto.json`: `"gibi": { "mescla": true }`. O vídeo sai igual ao normal, e o estilo só entra nos quadros em que o plano chama:
+```js
+if (T >= tc && T < tc + 0.48) { I.quadro(); E.quadro(); S.poder(V(3, 6, 4), 0.35, '#ffe0b0'); C.cinema({ onda: null, sol: null, corre: null });
+  C.gibi({ liga: 1, pop: T < tc + 0.067 ? 'rosa' : 'verde', troca: 1, estrela: [contato, 6], quem: [H, A] }); }
+```
+- Isso vem DEPOIS de desenhar o plano: apaga pedra, faísca, clarão e ar dobrado, que abrem buraco no boneco no quadro chapado.
+- Entra no contato exato e sai quando o outro voa. A 1ª pose em uma cor, o resto em outra.
+- Tire esses quadros do `cine.rapido` (borrão de movimento), senão as cores se misturam.
+- Duração: golpe principal 12 a 15 quadros; batida ou chegada do poder 2 a 5. No máximo 5 entradas por vídeo.
+- `liga: 1` sem `pop` dá o quadrinho pintado normal: use para a luta inteira.
+- Modelo: `teste_luta_mescla/`.
 
 ## Movimento
 - Todos os tempos na grade de 1/12 s (`g(n) = n / 12`), senão o contato cai entre duas poses.

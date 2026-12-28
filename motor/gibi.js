@@ -5,6 +5,7 @@
 //   C.gibi({ troca: 0..1 })                        quanto o boneco também entra na paleta do pop (1 = inteiro)
 //   C.gibi({ risco: [V, força] })                  velocidade: a tinta do fundo estica saindo do ponto
 //   C.gibi({ estala: [V, raio, força] })           bolhas pretas de energia em volta do ponto, atrás do boneco
+//   MISTURAR com outro visual: "gibi": { "mescla": true } e, só nos quadros do golpe, C.gibi({ liga: 1, quem: [...], pop, estrela }). Fora disso o vídeo sai igual ao normal
 // pose em 12 por segundo, câmera em 24: const Tq = emDois(T)
 import * as THREE from 'three';
 import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
@@ -17,13 +18,14 @@ export const PAL = {
   noite: ['#070618', '#6a1a8c', '#1f5ad0', '#22c4e0', '#ff2a8a', '#7af0f0', '#2a1a9c'],
   rosa: ['#1c0630', '#5a1ac0', '#ff2f86', '#ff86b4', '#20e0e8', '#fff0c8', '#4a10b0'],
 };
+const raizDe = (H) => H.nos?.b?.raiz ?? H.grupo ?? H;   // herói e turma, ator antigo ou um objeto three.js qualquer
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const RU = `float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }`;
 const srgb = (c) => { const k = new THREE.Color(c).convertLinearToSRGB(); return new THREE.Vector3(k.r, k.g, k.b); };
 export class PasseGibi extends Pass {
   constructor(cena, cam, TINTA, L, A, o = {}) {
-    super(); Object.assign(this, { cena, cam, TINTA }); const UI = Math.min(L, A) / 1080, res = new THREE.Vector2(L, A);
+    super(); Object.assign(this, { cena, cam, TINTA, mescla: !!o.mescla, fps: o.fps || 24 }); const UI = Math.min(L, A) / 1080, res = new THREE.Vector2(L, A);
     const rt = (l, a, f, t) => new THREE.WebGLRenderTarget(l, a, { minFilter: f, magFilter: f, type: t }); this.rtM = rt(L, A, THREE.NearestFilter, THREE.HalfFloatType); this.rtK = rt(Math.round(L / 2), Math.round(A / 2), THREE.LinearFilter, THREE.UnsignedByteType);
     this.mM = new THREE.ShaderMaterial({ side: 2, vertexShader: 'varying float z; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); z = -p.z; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying float z; void main(){ gl_FragColor = vec4(1., z, 0., 1.); }' });
     this.kuw = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: VS, uniforms: { t: { value: null }, px: { value: new THREE.Vector2(2 / L, 2 / A) }, e: { value: Math.max(1, 1.25 * UI * (o.pincel ?? 1)) } }, fragmentShader: `uniform sampler2D t; uniform vec2 px; uniform float e; varying vec2 vUv;
@@ -81,13 +83,13 @@ export class PasseGibi extends Pass {
         gl_FragColor = vec4(clamp(o, 0., 1.), 1.); }` });
     this.v = new THREE.Vector3(); this.m4 = new THREE.Matrix4();
   }
-  quadro(T, s = {}) { this.s = s; const U = this.mat.uniforms, c = this.cam, tela = (p) => { this.v.copy(p).project(c); return [this.v.x * .5 + .5, this.v.y * .5 + .5]; }, esc = (p, r) => r * c.projectionMatrix.elements[5] / c.position.distanceTo(p) * .5; c.updateMatrixWorld();
-    U.near.value = c.near; U.far.value = c.far; this.m4.copy(c.matrixWorld).setPosition(0, 0, 0); U.inv.value.copy(this.m4).multiply(c.projectionMatrixInverse); U.sem.value = Math.round(emDois(T) * 12) % 97; U.pop.value = s.pop ? 1 : 0; U.tr.value = s.troca ?? 1; if (s.pop) PAL[s.pop].forEach((k, i) => U['p' + i].value.copy(srgb(k)));
+  quadro(T, s = {}) { this.s = s; this.enabled = !this.mescla || !!s.liga; if (!this.enabled) return; const U = this.mat.uniforms, c = this.cam, tela = (p) => { this.v.copy(p).project(c); return [this.v.x * .5 + .5, this.v.y * .5 + .5]; }, esc = (p, r) => r * c.projectionMatrix.elements[5] / c.position.distanceTo(p) * .5; c.updateMatrixWorld();
+    U.near.value = c.near; U.far.value = c.far; this.m4.copy(c.matrixWorld).setPosition(0, 0, 0); U.inv.value.copy(this.m4).multiply(c.projectionMatrixInverse); U.sem.value = Math.floor(T * this.fps / 2 + 1e-3) % 97; U.pop.value = s.pop ? 1 : 0; U.tr.value = s.troca ?? 1; if (s.pop) PAL[s.pop].forEach((k, i) => U['p' + i].value.copy(srgb(k)));
     U.est.value.set(0, 0, 0); U.ris.value.set(0, 0, 0); U.kir.value.set(0, 0, 0, 0); if (s.estrela) U.est.value.set(...tela(s.estrela[0]), esc(...s.estrela)); if (s.risco) U.ris.value.set(...tela(s.risco[0]), s.risco[1]); if (s.estala) U.kir.value.set(...tela(s.estala[0]), esc(s.estala[0], s.estala[1]), s.estala[2]);
-    const q = (s.quem || []).map(H => H.nos?.b?.torso).filter(Boolean); if (q[0]) { q[0].getWorldPosition(this.v); U.foco.value = this.v.distanceTo(c.position); this.v.project(c); U.anc.value.set(this.v.x * .5 + .5, this.v.y * .5 + .5); } }
+    const q = (s.quem || []).map(H => H.nos?.b?.torso ?? raizDe(H)).filter(Boolean); if (q[0]) { q[0].getWorldPosition(this.v); U.foco.value = this.v.distanceTo(c.position); this.v.project(c); U.anc.value.set(this.v.x * .5 + .5, this.v.y * .5 + .5); } }
   render(r, w, read) {
     const c = this.cam, mask = c.layers.mask, L = [], au = r.shadowMap.autoUpdate, f = this.cena.fog; r.shadowMap.autoUpdate = false;
-    for (const H of this.s.quem || []) (H.nos.b.raiz).traverse(o => { if (o.isMesh && !(o.material?.transparent && o.material.blending === THREE.AdditiveBlending)) { o.layers.enable(5); L.push(o); } });
+    for (const H of this.s.quem || []) raizDe(H).traverse(o => { if (o.isMesh && !(o.material?.transparent && o.material.blending === THREE.AdditiveBlending)) { o.layers.enable(5); L.push(o); } });
     c.layers.set(5); this.cena.overrideMaterial = this.mM; const a0 = r.getClearAlpha(); r.setRenderTarget(this.rtM); r.setClearColor(0, 0); r.clear(); if (L.length) r.render(this.cena, c); this.cena.overrideMaterial = null; c.layers.mask = mask; r.setClearColor(0, a0); L.forEach(o => o.layers.disable(5));
     this.kuw.uniforms.t.value = read.texture; this.fs.material = this.kuw; r.setRenderTarget(this.rtK); this.fs.render(r);
     this.mat.uniforms.tC.value = read.texture; this.fs.material = this.mat; r.setRenderTarget(this.renderToScreen ? null : w); this.fs.render(r); r.shadowMap.autoUpdate = au; }
