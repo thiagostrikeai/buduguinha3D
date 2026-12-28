@@ -1,16 +1,17 @@
 # O PETELECO (novelinha das armaduras). NOME: fala | [ação]
 BUDU: Nessa cidade, todo mundo tem uma armadura. E eles tão rindo de mim. Porque olha a minha! Enferrujada, quebrada, e só metade.
+RYAN: Olha a minha! É a mais forte da cidade! A sua parece uma lata de sardinha!
 JOANA: Ei! Isso não é legal, pessoal! Não ri dele!
 [ela entra na frente dele, de braços abertos. A Lara ri fingindo e pisca para a câmera]
 BUDU: A Joana é a única que me defende.
 BUDU: Hoje é a prova de poder da escola. E a regra é simples: a primeira coisa que a armadura toca vira o seu poder.
 JOANA: Oi, eu sou a Joana! Eu toquei no fogo, por isso a minha armadura é vermelha. E esse aqui é o meu poder!
 LARA: Eu sou a Lara! Eu toquei na água, e a minha ficou azul. Olha só o que eu faço!
-RYAN: Eu sou o Ryan! Eu toquei num raio. Doeu? Doeu. Mas olha isso!
+RYAN: Eu sou o Ryan, o mais forte da cidade! Eu toquei num raio. Doeu? Doeu. Mas olha isso!
 ARTHUR: Eu sou o Arthur. Eu toquei numa montanha. Agora a montanha sou eu.
 BUDU: E eu sou o Buduguinha. Essa aqui é a minha armadura. E tudo que eu toco, nada acontece.
 BUDU: Fogo? Nada. Água? Nada. Raio? Nada. Pedra? Nada. Só acende uma luzinha.
-ARTHUR: Parabéns! Você ganhou um pisca-pisca!
+RYAN: Parabéns! Você ganhou um pisca-pisca!
 BUDU: O meu pai faz as armaduras daqui. E ele só me pediu uma coisa na vida.
 PAI: Filho, nunca dá um peteleco com essa mão.
 RYAN: Ui, que medo do peteleco!
@@ -18,10 +19,13 @@ RYAN: Ui, que medo do peteleco!
 DEVORADOR: Eu sou o Devorador. Todo poder que me toca vira meu.
 [o Devorador vai na direção do Buduguinha]
 JOANA: Fica longe dele!
-RYAN: Toma raio!
-LARA: Para! Vocês tão deixando ele mais forte!
+RYAN: Sai da frente, eu sou o mais forte! Toma raio!
+LARA: Para! Você tá deixando ele mais forte!
+[o Devorador agarra o Ryan e suga o raio. A armadura dele apaga]
+RYAN: Socorro! A minha armadura apagou!
 ARTHUR: Corre, Buduguinha! Você não tem poder!
-DEVORADOR: Agora você. Me dá o seu poder. Ué. Nada? Cadê o seu poder?
+BUDU: Solta ele.
+DEVORADOR: Você? Então me dá o seu poder. Ué. Nada? Cadê o seu poder?
 BUDU: Pai, posso?
 PAI: Só um. E devagar.
 ARTHUR: Pode o quê?
@@ -30,14 +34,19 @@ BUDU: Amigão, você que tá assistindo agora. Eu passei a vida inteira fingindo
 DEVORADOR: Foi só isso?
 [tudo atrás dele vai embora até o horizonte, o céu se abre, ele cai]
 [os amigos olham. EDIT: funk, Buduguinha feliz, 8 a 10 s]
+[ele ajuda o Ryan a levantar]
 RYAN: Você sempre soube?
 BUDU: Desde os cinco anos. Sabe aquela montanha sem topo? Foi um espirro.
 LARA: Eu sou irmã dele. Eu tava na frente.
 PAI: Eu tirei metade da armadura pra ver se ele enfraquecia. Não enfraqueceu.
 JOANA: E cadê a outra metade?
 PAI: Vocês tão usando.
-ARTHUR: E você deixou a gente rir de você?
+RYAN: E por que você me salvou? Eu era o que mais ria de você.
+BUDU: Ué. Você tava precisando.
+ARTHUR: E por que você nunca contou?
 BUDU: Se eu contasse, vocês iam ter medo de mim. Eu preferi a risada. E assim eu descobri quem me defende de verdade.
 ARTHUR: Então a gente continua rindo. Mas agora é fingindo.
 JOANA: E eu continuo te defendendo. Fingindo que precisa!
+RYAN: E eu continuo sendo o mais forte?
+BUDU: Continua, Ryan. Continua.
 BUDU: Segue a gente, amigão, e guarda o meu segredo. Porque amanhã tem escola de novo, e...
