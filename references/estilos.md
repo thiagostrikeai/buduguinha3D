@@ -6,7 +6,7 @@ Pedido do Thiago (27/12/2026): antes de tudo, mostrar os estilos com uma descri�
 | # | Estilo | Descrição para mostrar | Onde está |
 |---|---|---|---|
 | 1 | **Buduguinha Cinema** (padrão) | Visual de filme: luz realista, chuva ou pôr do sol, poder que ilumina a rua | `ferias/`, `references/heroi.md`, `references/luta.md` |
-| 2 | **Buduguinha e Spider-Man** | Quadrinho pintado: pose travada, pontinhos, traço de tinta, cores que trocam e pausa no golpe | `estilo_gibi/`, `references/gibi.md` |
+| 2 | **Buduguinha e Spider-Man** | Pintura suave e pose travada na conversa; na ação vira quadrinho: traço, pontinhos, cores que trocam e pausa no golpe | `teste_calma/` (conversa), `estilo_gibi/` (ação), `references/gibi.md` |
 | 3 | **Buduguinha Sério** | Frio e forte demais: poucas falas, música que manda nos cortes, sem pedir like | `careca_mosquito/`, `truque_da_toalha/`, `references/soberbo.md` |
 | 4 | **Buduguinha Trancaforte** | Desenho de RPG colorido: contorno preto, floresta, moedas e níveis | `trancaforte/` (só no GitHub) |
 | 5 | **Buduguinha Blocos** | Roblox clássico: boneco quadrado, rosto de meme, dia claro, humor | `nessa_cidade/`, `cabelo_poder/` (só no GitHub), seção "Estilo R6" do SKILL.md |

@@ -15,7 +15,7 @@ O mesmo jeito de fazer do `inthistown-thiago` (Portal, Luvas, Luvas 2), mas o pa
 | Estilo | Breve descrição |
 |---|---|
 | **1. Buduguinha Cinema** (padrão) | Visual de filme: luz realista, chuva ou pôr do sol, poder que ilumina a rua |
-| **2. Buduguinha e Spider-Man** | Quadrinho pintado: pose travada, pontinhos, traço de tinta, cores que trocam e pausa no golpe |
+| **2. Buduguinha e Spider-Man** | Pintura suave e pose travada na conversa; na ação vira quadrinho: traço, pontinhos, cores que trocam e pausa no golpe |
 | **3. Buduguinha Sério** | Frio e forte demais: poucas falas, música que manda nos cortes, sem pedir like |
 | **4. Buduguinha Trancaforte** | Desenho de RPG colorido: contorno preto, floresta, moedas e níveis |
 | **5. Buduguinha Blocos** | Roblox clássico: boneco quadrado, rosto de meme, dia claro, humor |
@@ -149,7 +149,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
 | **Lista de estilos e como perguntar** | `references/estilos.md`, `references/estilos.jpg` |
-| **Estilo Buduguinha e Spider-Man** (vídeo inteiro ou misturado na luta) | `references/gibi.md`, `motor/gibi.js`, `estilo_gibi/`, `teste_luta_mescla/` |
+| **Estilo Buduguinha e Spider-Man** (vídeo inteiro ou misturado na luta) | `references/gibi.md`, `motor/gibi.js`, `teste_calma/`, `estilo_gibi/`, `teste_luta_mescla/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
 | **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_funk.py`, `teste_edit/` |

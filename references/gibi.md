@@ -2,6 +2,31 @@
 Estudo dos 15 primeiros segundos do trailer 2 de "Através do Aranhaverso" que o Thiago mandou (27/12/2026). Copiamos a linguagem visual, nunca personagem, logo ou cena do filme.
 Modelo pronto: `estilo_gibi/` (11,75 s: andar + luta). Código: `motor/gibi.js`.
 
+## Dois modos (o mais importante)
+Recorte de 16,5 s que o Thiago mandou em 27/12/2026: **na maioria das cenas não há ação, e a imagem é outra.** Traço preto, ponto grande e cor trocando são só para o golpe.
+
+| | Modo calmo (padrão) | Modo ação |
+|---|---|---|
+| Quando | conversa, andar, olhar, reação | golpe, poder, voo, arrancada |
+| Boneco | liso, volume suave, um lado na sombra, **sem contorno preto**, pontinho miúdo só na luz | traço preto falhado, degraus, hachura, filete rosa/ciano |
+| Fundo | lavado, mais claro que o boneco, prédios em camadas na névoa, luzes com a cor separada | pintura forte, riscos, paleta chapada |
+| Cor | tudo numa família só (pêssego, rosa, lilás) + uma cor viva no boneco | neon |
+| Câmera | quase parada, aproximação mínima | corre, inclina, treme |
+| Plano | média de 1,6 s; em conversa, de 1 a 4 s | 0,5 a 1,5 s |
+
+**Troca sozinho:** `pop`, `risco` e `estala` passam o plano para ação; sem eles, é calmo. Forçar: `C.gibi({ calma: 0..1 })`. No modo `mescla` o padrão é ação.
+Modelo: `teste_calma/` (conversa de 9,5 s que vira ação no fim).
+
+### Receita da cena calma
+- **Boneco mais escuro que o fundo.** Luz de lado: `principal: [68, 30], forcaPreenche: 0.22, ambiente: 0.42`.
+- **Alguém na frente, fora de foco,** na beira do quadro (ombro de quem escuta). Ele NÃO entra em `quem`: assim vira mancha macia de cor.
+- **Fundo com camadas:** gente parada longe, varal de luz e a cidade (`CID` em `teste_calma/cena.js`), nos dois lados da rua. Céu vazio atrás do boneco fica pobre.
+- **Atuação:** uma pose nova só quando a fala pede, com `'mola'` de 0,3 s, e segura. Cabeça inclinada + olho desviando + uma mão. Não balance o corpo sem motivo.
+- **Uma pausa de graça:** plano de lado em que ninguém se mexe por 1 s.
+- Névoa por clima, em `"gibi"`: `"nevoa": [escuro, meio, claro]`. Fim de tarde (padrão) `#7d5c84 #cf9c98 #f3d3b4`; escola de manhã, tons de `#4e3b42 #c3a375 #fbe2aa`; trem no fim do dia, `#4b364c #c290a2 #ebdad9`.
+- Som: rua baixinha e roupa mexendo. Sem whoosh em corte de conversa.
+- Braço cruzado não funciona neste boneco (braço curto). Use mão na cintura (`CRUZ`) ou mão na nuca (`RightShoulder: [120, 0, 60]`, cotovelo 116), com `motor_hd/junta.js`.
+
 ## O que a medição mostrou (vídeo a 24 quadros por segundo)
 | Recurso | No trailer | No motor |
 |---|---|---|
@@ -40,6 +65,7 @@ if (T >= tc && T < tc + 0.48) { I.quadro(); E.quadro(); S.poder(V(3, 6, 4), 0.35
 - Soco: câmera de lado e braços de quem apanha para fora, para o punho aparecer.
 
 ## Erros que já aconteceram
+- Traço preto e ponto grande em cena de conversa: pesado e longe da referência. Deixe o modo calmo agir.
 - `risco` em plano de andar suja tudo: só em golpe, arrancada e voo.
 - `I.pedras` depois da explosão passa na frente da câmera; em quadro `pop` elas viram buraco no boneco.
 - `pop` toda hora cansa. Trocas rápidas de cor podem incomodar quem é sensível a luz piscando: no máximo 3 por segundo em vídeo publicado.
