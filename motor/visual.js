@@ -33,10 +33,10 @@ const DOF = {
 
 const GRADE = {
   uniforms: { tDiffuse: { value: null }, contraste: { value: 1.08 }, saturacao: { value: 1.12 }, vinheta: { value: 0.35 },
-    sombra: { value: new THREE.Color('#1c2a44') }, luz: { value: new THREE.Color('#ffd8a8') }, tom: { value: 0.12 }, grao: { value: 0.025 }, T: { value: 0 }, res: { value: new THREE.Vector2(1080, 1920) } },
+    lift: { value: new THREE.Vector3(0, 0, 0) }, ganho: { value: new THREE.Vector3(1, 1, 1) }, gama: { value: 1 }, sombra: { value: new THREE.Color('#1c2a44') }, luz: { value: new THREE.Color('#ffd8a8') }, tom: { value: 0.12 }, grao: { value: 0.025 }, T: { value: 0 }, res: { value: new THREE.Vector2(1080, 1920) } },
   vertexShader: DOF.vertexShader,
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float contraste, saturacao, vinheta, tom, grao, T; uniform vec3 sombra, luz; uniform vec2 res; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float contraste, saturacao, vinheta, tom, grao, T; uniform vec3 sombra, luz, lift, ganho; uniform float gama; uniform vec2 res; varying vec2 vUv;
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + T * 7.0) * 43758.5453); }
     void main(){
       vec3 c = texture2D(tDiffuse, vUv).rgb;
@@ -44,6 +44,7 @@ const GRADE = {
       c = mix(vec3(l), c, saturacao);                                       // saturação
       c = (c - 0.5) * contraste + 0.5;                                      // contraste
       c = mix(c, c * mix(sombra * 2.2, luz * 1.15, smoothstep(0.05, 0.75, l)), tom);   // sombras frias, luzes quentes
+      c = pow(max(c * ganho + lift * (1.0 - c), 0.0), vec3(1.0 / gama));      // lift, ganho e gama (cena.userData.cor)
       vec2 q = vUv - 0.5; q.x *= res.x / res.y;
       c *= 1.0 - vinheta * smoothstep(0.35, 0.95, length(q) * 1.25);       // vinheta
       c += (hash(vUv * res) - 0.5) * grao;                                  // grão fino de filme

@@ -5,10 +5,11 @@ import { criaCoisas } from '/vizinhos/motor_hd/coisas.js';
 import { criaCenicos } from '/vizinhos/motor_hd/cenicos.js';
 import { criaImpacto, tempoGolpe } from '/vizinhos/motor_hd/impacto.js';
 import { anima } from '/vizinhos/motor_hd/anima.js';
+import { criaCidadePro } from '/vizinhos/motor_hd/cidade_pro.js';
 export const comum = (C) => C.armad ??= (async () => {
   const { THREE, V, CAM, suave, sai, clamp, lerp } = C, cena = C.cena, hz = (n) => { const q = Math.sin(n * 57.31 + 3.7) * 43758.5453; return q - Math.floor(q); };
   // ---------- cidade ----------
-  const gramaM = []; C.chao({ cor: [66, 122, 54], y: -0.25 }).traverse((o) => { for (const k of [].concat(o.material || [])) if (k.color) { o.material = k.clone(); gramaM.push([o.material, o.material.color.clone()]); } }); await C.cenario('cidade_luvas', { esconde: ['PontHora', 'PontMin', 'body_geom', 'Poste', 'Lampiao', 'Banco', 'Pe'] }); { const cid = cena.children.find((o) => o.name === 'cidade_luvas'), feitos = new Set(); cid.position.y = -0.25; cid.traverse((o) => { for (const k of [].concat(o.material || [])) if (!feitos.has(k)) { feitos.add(k); k.color?.multiplyScalar(0.62); if (k.envMapIntensity !== undefined) k.envMapIntensity = 0.35; } }); }
+  const gramaM = []; C.chao({ cor: [66, 122, 54], y: -0.25 }).traverse((o) => { for (const k of [].concat(o.material || [])) if (k.color) { o.material = k.clone(); gramaM.push([o.material, o.material.color.clone()]); } }); const CP = await criaCidadePro(C, 'cidade_luvas', { esconde: ['PontHora', 'PontMin', 'body_geom', 'Poste', 'Lampiao', 'Banco', 'Pe'] }); console.log('copias', JSON.stringify(CP.contagem));
   const G = await criaArmaduras(C, { criancas: 6 }), N = G.crianca, X = G.R.caixa;
   // luz do poder (no lugar da rua.js)
   const U = { uT: { value: 0 }, uL: { value: new THREE.Vector4(0, 0, 0, 0) }, uLc: { value: new THREE.Color('#ffa040') } }, pl = new THREE.PointLight('#fff', 0, 60, 1.6); cena.add(pl);
@@ -109,7 +110,7 @@ export const comum = (C) => C.armad ??= (async () => {
   // ---------- começo e fim de cada plano ----------
   const seq = (T, L) => anima.sobreposta((t) => anima.poses(t, L), T), base = { RightShoulder: [6, 0, 9], LeftShoulder: [2, 0, -9], RightHip: [4, 0, 4], LeftHip: [-4, 0, -4] };
   let hora = [17, 42];
-  const plano = (t0, fn, { luz = 'trancaforte' } = {}) => C.plano(t0, (u, T) => { const LZ = typeof luz === 'function' ? luz(T) : luz; C.luz(LZ); gramaM.forEach(([k, c]) => k.color.copy(c).multiplyScalar(LZ === 'noite' || LZ === 'festa' ? 0.22 : 1)); G.R.inicio(); K.quadro(); K2.quadro(); I.quadro(); todos.forEach((g) => { g.visible = false; }); nc = ne = np = npr = nb = nz = 0; cf = false; orbs.forEach((m) => { m.userData.n = 0; }); zz.forEach((k) => { k.visible = false; }); pl.intensity = 0; U.uL.value.w = 0; U.uT.value = T; E.quadro(T); relogio(...(T < 70.9 ? hora : T < 109.6 || T > 173.8 ? [17, 52] : [18, 0]));
+  const plano = (t0, fn, { luz = 'trancaforte' } = {}) => C.plano(t0, (u, T) => { const LZ = typeof luz === 'function' ? luz(T) : luz; C.luz(LZ); CP.quadro(LZ, T); gramaM.forEach(([k, c]) => k.color.copy(c).multiplyScalar(LZ === 'noite' || LZ === 'festa' ? 0.22 : 1)); G.R.inicio(); K.quadro(); K2.quadro(); I.quadro(); todos.forEach((g) => { g.visible = false; }); nc = ne = np = npr = nb = nz = 0; cf = false; orbs.forEach((m) => { m.userData.n = 0; }); zz.forEach((k) => { k.visible = false; }); pl.intensity = 0; U.uL.value.w = 0; U.uT.value = T; E.quadro(T); relogio(...(T < 70.9 ? hora : T < 109.6 || T > 173.8 ? [17, 52] : [18, 0]));
     const r = fn(u, T, T - t0); caco.count = nc; est.count = ne; pingo.count = np; bolI.count = nb; conf.visible = cf; pratosI.forEach((k, i) => { k.count = Math.floor((npr + 2 - i) / 3); k.instanceMatrix.needsUpdate = true; }); for (const m of orbs) { m.count = m.userData.n; m.instanceMatrix.needsUpdate = true; } for (const m of [caco, est, pingo, bolI]) m.instanceMatrix.needsUpdate = true; if (caco.instanceColor) caco.instanceColor.needsUpdate = true; if (est.instanceColor) est.instanceColor.needsUpdate = true; E.fecha(r.pos); return r; }, { livre: true });
   const estalo = (T, tz, f0, f1) => lerp(f0, f1, C.RITMO.chega((T - tz) / 0.16));
   // grupinho de crianças da rua: modo 'pula' | 'olha' | 'ri' | 'corre'

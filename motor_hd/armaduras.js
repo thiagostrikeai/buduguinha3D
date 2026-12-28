@@ -24,7 +24,7 @@ export async function criaArmaduras(C, { criancas = 0 } = {}) {
   };
   const fis = (o) => new THREE.MeshPhysicalMaterial(o), emi = (c, k = 1.3) => new THREE.MeshStandardMaterial({ color: '#0a0806', emissive: c, emissiveIntensity: k });
   const MG = { // materiais da armadura do vô, velha e nova
-    velha: { chapa: fis({ map: T.ferrugem, roughness: 0.5, metalness: 0.45 }), borda: fis({ color: '#7a4526', roughness: 0.6, metalness: 0.5 }), malha: fis({ color: '#3a322d', roughness: 0.9 }), joia: fis({ color: '#2a2422', roughness: 0.5 }), prego: fis({ color: '#8d7a68', metalness: 0.7, roughness: 0.5 }) },
+    velha: { chapa: fis({ map: T.ferrugem, bumpMap: T.ferrugem, bumpScale: 1.6, roughnessMap: T.ferrugem, roughness: 0.95, metalness: 0.45 }), borda: fis({ color: '#7a4526', roughness: 0.6, metalness: 0.5 }), malha: fis({ color: '#3a322d', roughness: 0.9 }), joia: fis({ color: '#2a2422', roughness: 0.5 }), prego: fis({ color: '#8d7a68', metalness: 0.7, roughness: 0.5 }) },
     nova: { chapa: fis({ map: T.galaxia, emissiveMap: T.galaxiaL, emissive: '#ffffff', emissiveIntensity: 0.95, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }), borda: fis({ color: '#ffb818', metalness: 0.75, roughness: 0.26, clearcoat: 0.6 }), malha: fis({ color: '#120f22', roughness: 0.55 }), joia: emi('#ff5ad0', 2), prego: fis({ color: '#ffe08a', metalness: 0.8, roughness: 0.25 }) } };
   const remendo = fis({ color: '#b9b4a6', roughness: 0.7, metalness: 0.1 }), fita = fis({ color: '#9aa3ad', roughness: 0.45 });
   // luzinhas do pisca-pisca: fogo, água, raio, terra
