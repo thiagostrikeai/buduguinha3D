@@ -80,4 +80,4 @@ if (T >= tc && T < tc + 0.48) { I.quadro(); E.quadro(); S.poder(V(3, 6, 4), 0.35
 - **Destruição (prédio, céu, cidade):** `C.gibi({ real: [1, 0], ceuReal: true })`: fundo com cor e movimento do original, só os bonecos em tinta. Pedra a 12 poses por segundo fica dura.
 - Vídeo com troca de foco: grave a 30 quadros, pose a 15 por segundo.
 - Comentário `//` dentro de uma linha do shader apaga o resto da linha e a tela fica preta.
-- Tempo na nuvem (vídeo de 50 s, 2 gravações juntas): a 24 quadros por segundo, 540p 14 min, 720p 24 min, 1080p cerca de 45 min; a 30 quadros, some 25% ou mais, mais uns 5 min para juntar.
+- Tempo na nuvem (vídeo de 50 s, 2 gravações juntas): a 24 quadros por segundo, 540p 14 min, 720p 24 min, 1080p cerca de 45 min; a 30 quadros, 720p 35 min e 1080p 1h (medido), mais uns 5 min para juntar.
