@@ -31,6 +31,7 @@ Receita em `cinema_musica.md`, seção 3.
 - `"legendaPergunta": true` no projeto mantém o "?" na legenda.
 
 ## Som
+Tremor somado com desfoque de movimento vira fantasma: em plano aberto com `sub` alto, tremor até 0,15.
 Efeitos abaixam sozinhos quando alguém fala. Corte seco para o espaço: zera tudo e deixa só um grave. Não use `loudnorm`, que achata os silêncios.
 
 ## Gravação final
