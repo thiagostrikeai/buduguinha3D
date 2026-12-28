@@ -30,7 +30,9 @@ export const comum = (C) => C.mindi ??= (async () => {
   const acai = (p, r = [0, 0, 0], e = 1, derrama = 0) => { copo.visible = true; copo.position.copy(p); copo.rotation.set(...r); copo.scale.setScalar(e); poca.visible = derrama > 0; poca.position.set(p.x + 0.9, 0.07, p.z + 0.3); poca.scale.set(1.5 * derrama + 0.01, 1, 1.0 * derrama + 0.01); };
   const picos = [0, 1, 2, 3].map((v) => { const g = new THREE.ConeGeometry(6, 30, 9, 10).translate(0, 15, 0), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), n = 0.78 + 0.44 * hz(Math.round(a.getX(i) * 7) * 1.3 + Math.round(y * 3) * 2.1 + Math.round(a.getZ(i) * 7) * 3.1 + v); a.setX(i, a.getX(i) * n + (v % 2 ? 1 : -1) * y * 0.14); a.setZ(i, a.getZ(i) * n); } const q = g.toNonIndexed(); q.computeVertexNormals(); const k = poe(C.cena, q, new THREE.MeshStandardMaterial({ map: G.T.pedra, color: '#d8d0b8', roughness: 0.95, flatShading: true }), [0, 0, 0]); k.visible = false; return k; }); let np = 0;
   X.poePico = (x, z, e) => { const k = picos[np++ % 4]; k.visible = e > 0.01; k.position.set(x, -1, z); k.scale.set(e, Math.max(0.01, e), e); };
+  // ângulo para (x,z) olhar para (tx,tz); k puxa um pouco o corpo para a câmera (0 = exato), para o rosto aparecer
+  const mira = (x, z, tx, tz, k = 0.3) => { let a = Math.atan2(-(tx - x), -(tz - z)) * 180 / Math.PI; if (a < 0) a += 360; return lerp(a, 180, k); }, olha = (x, z, tx, tz, k) => C.pes(x, z, mira(x, z, tx, tz, k));
   const limpa = () => { np = 0; picos.forEach((k) => { k.visible = false; }); rG.visible = copo.visible = poca.visible = false; for (const t in letr) letr[t].visible = false; };
   const planoL = (t0, fn, op) => plano(t0, (u, T, t) => { limpa(); return fn(u, T, t); }, op);
-  return { ...X, mindinhoPai, poePico: X.poePico, RJ, D, plano: planoL, mindinho, ponta, mi, flash, fluxo, racha, texto, acai, limpa, noPalco: (x, z, a) => ({ ...C.pes(x, z, a), pulo: 1.75 }) };
+  return { ...X, mira, olha, mindinhoPai, poePico: X.poePico, RJ, D, plano: planoL, mindinho, ponta, mi, flash, fluxo, racha, texto, acai, limpa, noPalco: (x, z, a) => ({ ...C.pes(x, z, a), pulo: 1.75 }) };
 })();
