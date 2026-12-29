@@ -29,6 +29,13 @@ with tempfile.TemporaryDirectory() as d:
     grava('0.01', d); cortes = [c for c in json.loads((P / 'cortes.json').read_text()) if c < min(ate, cfg['fim'])]
     fins = cortes[1:] + [min(ate, cfg['fim'])]; meio = [f'{a + (b - a) * 0.6:.2f}' for a, b in zip(cortes, fins)]; grava(','.join(meio), d)
     ims = [Image.open(Path(d) / f'quadro_{m}.jpg').convert('RGB') for m in meio]
+    vid = []   # vídeo: plano com mais de 2,2 s ganha um quadro a cada ~1,1 s
+    for a, b, im in zip(cortes, fins, ims):
+        n = max(1, round((b - a) / 1.1)) if b - a > 2.2 else 1; vid += [[a + (b - a) * j / n, (b - a) / n, im if n == 1 else f'{a + (b - a) * (j + 0.55) / n:.2f}'] for j in range(n)]
+    ex = [v[2] for v in vid if isinstance(v[2], str)]
+    if '--audio' in A and ex:
+        grava(','.join(ex), d)
+    vid = [[t, q, Image.open(Path(d) / f'quadro_{x}.jpg').convert('RGB') if isinstance(x, str) and '--audio' in A else x] for t, q, x in vid]
 W = [w for r in json.loads((P / 'tempos.json').read_text(encoding='utf-8')) for w in r['w']] if (P / 'tempos.json').exists() else []
 cam = {round(float(k), 1): v for k, v in json.loads((P / 'planos.json').read_text(encoding='utf-8')).items()} if (P / 'planos.json').exists() else {}
 def fonte(t, neg=False):
@@ -54,14 +61,16 @@ for q in range(0, len(ims) if len(ims) % POR != 1 or len(ims) < POR else len(ims
         L = [(l, '#ffffff') for l in quebra(dr, fala, f2, CW)[:3] if l] + [(l, '#a9b0c4') for l in quebra(dr, acao, f2, CW) if l]
         for n, (l, cor) in enumerate(L[:4]): dr.text((x, y + ch + 68 + n * 28), l, font=f2, fill=cor)
     s = P / (f'storyboard_{len(pags) + 1}.jpg' if len(ims) > POR else 'storyboard.jpg'); pg.save(s, quality=90); pags.append(s)
+if len(pags) > 1:
+    L = [Image.open(p) for p in pags]; L[0].save(P / 'storyboard.pdf', save_all=True, append_images=L[1:], quality=88)
 print(f'{len(ims)} planos ->', ', '.join(p.name for p in pags))
 if '--audio' in A:
     ff = shutil.which('ffmpeg')
     if not ff: import imageio_ffmpeg; ff = imageio_ffmpeg.get_ffmpeg_exe()
     with tempfile.TemporaryDirectory() as d:
         L = []
-        for i, im in enumerate(ims):
-            im.crop((0, 0, im.width // 2 * 2, im.height // 2 * 2)).save(Path(d) / f'{i:04}.jpg', quality=93); L += [f"file '{i:04}.jpg'", f'duration {fins[i] - cortes[i]:.4f}']
-        L += [f"file '{len(ims) - 1:04}.jpg'", 'duration 5', f"file '{len(ims) - 1:04}.jpg'"]; (Path(d) / 'l.txt').write_text('\n'.join(L)); s = P / 'storyboard.mp4'
+        for i, (_, q, im) in enumerate(vid):
+            im.crop((0, 0, im.width // 2 * 2, im.height // 2 * 2)).save(Path(d) / f'{i:04}.jpg', quality=93); L += [f"file '{i:04}.jpg'", f'duration {q:.4f}']
+        L += [f"file '{len(vid) - 1:04}.jpg'", 'duration 5', f"file '{len(vid) - 1:04}.jpg'"]; (Path(d) / 'l.txt').write_text('\n'.join(L)); s = P / 'storyboard.mp4'
         subprocess.run([ff, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(Path(d) / 'l.txt'), '-i', str(P / 'narracao.wav'), '-vf', 'fps=30,tpad=stop_mode=clone:stop_duration=6', '-t', f'{fins[-1]:.3f}', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(s)], check=True)
     print('storyboard com áudio:', s)

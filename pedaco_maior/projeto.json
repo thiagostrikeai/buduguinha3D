@@ -1,9 +1,15 @@
 {
+  "musica": { "arquivo": "musica.mp3", "db": -5, "baixa": -7, "folga": 16 },
  "nome": "o_pedaco_maior",
- "fim": 25.9,
+ "fim": 173.9,
  "fps": 30,
  "cenas": [
-  "cena1.js"
+  "cena1.js",
+  "cena2.js",
+  "cena3.js",
+  "luta.js",
+  "cena3b.js",
+  "cena4.js"
  ],
  "luz": "noite",
  "tinta": {
@@ -78,8 +84,38 @@
   "impacto": 3.2,
   "rapido": [
    [
-    10.3,
+    1.7,
+    4.4,
+    3
+   ],
+   [
+    6.1,
+    7.2,
+    3
+   ],
+   [
+    10.2,
     13.0,
+    3
+   ],
+   [
+    84.3,
+    93.0,
+    3
+   ],
+   [
+    65.8,
+    69.35,
+    3
+   ],
+   [
+    137.0,
+    139.4,
+    3
+   ],
+   [
+    172.5,
+    173.9,
     3
    ]
   ]
