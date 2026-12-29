@@ -26,8 +26,9 @@ Exemplo que nasceu assim: `pedaco_maior/`.
 - **Texto da voz** sempre pelo `scripts/texto_voz.py` (`inteiro` ou `dividido`). Na voz, "Riān"; na legenda, "Ryan".
 - **Troca de plano a cada 1 a 1,5 s, na palavra.** Câmera, olhos e boca sempre vivos; cabeça se mexe pouco.
 - **Todo plano começa aberto** e fecha devagar. Close só no susto, na piada e na coisinha boba da história. Números em `references/direcao.md`.
-- **Sem música.** Só narração e efeitos.
+- **Sem música.** Só narração e efeitos (exceção: vídeo de dança, com a música que ele mandar).
 - **Voz:** ele manda os mp3 (Adam/FishStudio ou ElevenLabs). Não mude velocidade nem tom.
+- **Dança em um vídeo = o trio:** Buduguinha na frente, **Joana e Ryan atrás dançando junto**. Movimentos prontos em `motor_hd/danca.js`; leia `references/danca.md`.
 - **Vídeo de referência dá o formato, não a história.** Escreva história e falas novas.
 - Nunca sobrescreva um vídeo entregue (o `mixa.py` põe data e hora no nome). Olhe a folha de quadros **antes** de mandar.
 - Rostos: mostre a ideia antes de aplicar (`references/rostos.md`).
@@ -135,6 +136,7 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
+| **Dança: trio, passos prontos (`funk`), copiar dança de um vídeo** | `references/danca.md`, `motor_hd/danca.js`, `motor_hd/dancas/`, `scripts/captura_danca.py`, `danca_trio/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
 | Teste de cabelo | `teste_cabelo/` |
