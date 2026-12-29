@@ -1,0 +1,9 @@
+// ficha do elenco de "Arthurzinho Descalço": 1 pessoa por segundo; 12 a 17 = pés em close
+import { criaSelecao } from '/vizinhos/motor_hd/selecao.js';
+export default async function (C) {
+  const { THREE, V } = C, F = await criaSelecao(C), fundo = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8fc7a4', roughness: 0.9 })); fundo.receiveShadow = true; C.cena.add(fundo); F.budu.ambiente({ forca: 0.55 });
+  const base = { RightShoulder: [6, 0, 8], LeftShoulder: [-4, 0, -8], RightHip: [3, 0, 3], LeftHip: [-3, 0, -3] }, Q = [['arthur', 'feliz'], ['pai', 'neutro'], ['ryan', 'esperto', 0], ['joana', 'esperto', 1], ['budu', 'feliz', 1], ['lara', 'rindo'], ['tecnico', 'bravo'], ['paiRyan', 'esperto'], ['fogo', 'rindo'], ['raio', 'determinado'], ['gelo', 'esperto'], ['ryan', 'rindo', 1]], pes = [];
+  const solto = () => pes.forEach(p => { p.visible = false; });
+  Q.forEach(([id, r, oc], i) => C.plano(i, (u, T) => { C.luz('trancaforte'); solto(); F.R.inicio(); const H = F[id], g = ['pai', 'paiRyan', 'tecnico'].includes(id); H.ator(C.pes(0, 0, 164), {}, r, id === 'tecnico' ? { ...base, LeftShoulder: [38, 0, -6] } : base, { piscar: false, olhar: [0, 0], vento: 0.2 }); if (oc !== undefined) F.oculos(H, !!oc); const k = g ? 1.18 : 1; return { pos: V(0, 3.9 * k, 17 * k), alvo: V(0, 3.35 * k, 0), fov: 30, tripe: true }; }, { livre: true }));
+  [null, 'ouro', 'fogo', 'raio', 'gelo', 'salto'].forEach((t, i) => { const p = F.pecas(t); p.position.y = p.userData.sobe || 0; p.rotation.y = Math.PI + 0.75; p.visible = false; C.cena.add(p); pes.push(p); C.plano(12 + i, () => { C.luz('trancaforte'); solto(); F.R.inicio(); p.visible = true; return { pos: V(0.3, 2.3, 6.4), alvo: V(0.3, 0.35, 0.1), fov: 26, tripe: true }; }, { livre: true }); });
+}
