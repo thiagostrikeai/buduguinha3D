@@ -49,3 +49,17 @@ Fichas em `vitoriano/fichas/` (fichas, storyboard e loop ficam só no GitHub, br
 
 ## Legenda
 Até 3 palavras, Luckiest Guy, a 73% da altura. Cor por personagem; palavra forte maior e amarela (`projeto.json`: `"forte": "TREINO|SOL"`).
+
+## Fórmula da série (capítulos com votação)
+O capítulo 1 engajou muito. Mantenha este esqueleto em todo capítulo novo. Modelo: `vitoriano/parte2.js`.
+1. **O voto abre o vídeo**, já em ação: "vocês escolheram X, então vai ser X".
+2. **O poder escolhido decepciona** ou não funciona de cara.
+3. **Missão simples com contador e preço** (barra de vida, golpes, mortes).
+4. **Saudade das outras opções:** duas falas "se eu fosse...", mostrando o que elas fariam ali.
+5. **Quase perde** e descobre a regra do poder no pior momento: quase silêncio, explosão, golpes rápidos.
+6. **"Ficou muito fácil"**, seguido de um momento de paz e emoção.
+7. **O Sistema para tudo** e oferece A, B e C. Cada opção tem uma vantagem e uma perda; uma delas é um personagem que já apareceu, reforçado.
+8. **O mundo cresce no último segundo** (algo muito maior aparece) e "Qual eu viro? A, B ou C?".
+
+**Estojos de poder:** o Osvaldo só guarda 3 poderes. 1 = Duque Carmesim; 2 = voto do capítulo 2; 3 = vazio. Mostre os estojos antes de toda escolha (`estojos()` em `parte2.js`).
+**Som:** trilha composta para as cenas (`musica.py`), com o mesmo tema da caixinha em todos os capítulos, e não um loop. Falas niveladas em `som.py`.
