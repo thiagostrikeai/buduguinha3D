@@ -1,6 +1,6 @@
 ---
 name: "buduguinha-3d-threejs"
-description: "Guia por perguntas (história, tom, referência, voz, câmera) e cria os vídeos verticais de história do Buduguinha em 3D estilo Roblox com three.js (sem abrir o Roblox Studio), usando os assets reais do PACOTE_BUDUGUINHA - personagens, cidades, objetos, luvas, rostos ALTIWYRE e sons. Roteiro, voz, planos com corte a cada 1-1,5 s, câmera calma, rostos vivos, efeitos, legenda e MP4 final. Use quando o Thiago pedir vídeo do Buduguinha em three.js/3D/navegador, ou sem Roblox Studio."
+description: "Guia por perguntas (estilo visual, história, tom, referência, voz, câmera) e cria os vídeos verticais de história do Buduguinha em 3D estilo Roblox com three.js (sem abrir o Roblox Studio), usando os assets reais do PACOTE_BUDUGUINHA - personagens, cidades, objetos, luvas, rostos ALTIWYRE e sons. Roteiro, voz, planos com corte a cada 1-1,5 s, câmera calma, rostos vivos, efeitos, legenda e MP4 final. Use quando o Thiago pedir vídeo do Buduguinha em three.js/3D/navegador, ou sem Roblox Studio."
 ---
 
 # Buduguinha 3D (three.js com os assets do Roblox)
@@ -10,11 +10,22 @@ O mesmo jeito de fazer do `inthistown-thiago` (Portal, Luvas, Luvas 2), mas o pa
 ## COMECE POR AQUI: a entrevista
 **Vídeo novo? Antes de escrever ou gravar, leia `references/entrevista.md` e guie o Thiago por perguntas com botões** (AskUserQuestion, até 4 por rodada). Pule o que ele já respondeu. Correção ou continuação de projeto não passa por aqui.
 
+0. **Estilo (sempre a primeira pergunta):** mande `references/estilos.jpg` e a lista abaixo, e pergunte qual ele quer. Na mesma rodada: "Nas lutas, quer misturar o Buduguinha e Spider-Man em alguns momentos, como assinatura?" Botões, padrões e regras em `references/estilos.md`.
+
+| Estilo | Breve descrição |
+|---|---|
+| **1. Buduguinha Cinema** (padrão) | Visual de filme: luz realista, chuva ou pôr do sol, poder que ilumina a rua |
+| **2. Buduguinha e Spider-Man** | Pintura suave e pose travada na conversa; na ação vira quadrinho: traço, pontinhos, cores que trocam e pausa no golpe |
+| **3. Buduguinha Sério** | Frio e forte demais: poucas falas, música que manda nos cortes, sem pedir like |
+| **4. Buduguinha Trancaforte** | Desenho de RPG colorido: contorno preto, floresta, moedas e níveis |
+| **5. Buduguinha Blocos** | Roblox clássico: boneco quadrado, rosto de meme, dia claro, humor |
+
 1. **História:** já tem na cabeça, baseada em anime, em um vídeo dele, ou quer ideias? Tom? Como começa (já no meio da ação)? Tem imagem de referência?
 2. **Formato:** duração, tela, quem entra, como termina. Entregue ficha e roteiro. **Espere o OK.**
 3. **Voz e desenhos:** texto inteiro (ElevenLabs) ou dividido em blocos de até 500 (Fish Studio), os dois **sem espaço depois da pontuação e sem enter** (`scripts/texto_voz.py`). Quer character sheet? Storyboard em imagem agora, com o áudio depois, ou as duas?
 4. **Câmera:** analise o roteiro e **já sugira de 5 a 8 cenas com o movimento** (dolly zoom, bullet time, drone, plano-sequência...). Ele marca quais quer. Cardápio em `references/cardapio_camera.md`.
 
+As regras "padrão" deste arquivo são do estilo 1. Escolheu outro? O arquivo dele em `references/estilos.md` ganha onde houver conflito.
 Depois: texto da voz → fichas → storyboard em imagem → áudio → storyboard com áudio → abertura animada → vídeo inteiro → título e capa. Um OK por etapa. Diga sempre em que etapa está.
 Exemplo que nasceu assim: `pedaco_maior/`.
 
@@ -137,6 +148,8 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
+| **Lista de estilos e como perguntar** | `references/estilos.md`, `references/estilos.jpg` |
+| **Estilo Buduguinha e Spider-Man** (vídeo inteiro ou misturado na luta) | `references/gibi.md`, `motor/gibi.js`, `teste_calma/`, `estilo_gibi/`, `teste_luta_mescla/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |
 | **Câmera de edit (dança na batida), depois da coisa absurda** | `references/camera_edit.md`, `motor/edit.js`, `scripts/batida_funk.py`, `teste_edit/` |

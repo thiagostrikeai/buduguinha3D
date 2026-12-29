@@ -8,10 +8,19 @@ Pedido do Thiago (27/12/2026): quando a skill for ativada, guie o processo por p
 - Ponha a opção que você recomenda em primeiro, com "(Recomendado)".
 - "Você decide", "tanto faz" ou sem resposta = use o **padrão** da tabela, diga em uma linha qual usou e siga.
 - Pedido pequeno (corrigir um plano, trocar um som, continuar um projeto) **não passa pela entrevista**.
-- Uma rodada por vez, na hora em que a resposta serve. Não junte as quatro no começo.
+- Uma rodada por vez, na hora em que a resposta serve. Não junte todas no começo.
 - Ele pode mandar referência ou áudio no meio do trabalho: encaixe e siga, sem recomeçar.
 
-## Rodada 1: a história (assim que a skill abre)
+## Rodada 0: o estilo (assim que a skill abre, antes da história)
+Leia `references/estilos.md`. Mande a imagem `references/estilos.jpg` e a lista dos 5 estilos com a descrição curta. Depois pergunte com botões, as duas juntas:
+| Pergunta | Opções | Padrão |
+|---|---|---|
+| Qual estilo você quer? | Cinema · Buduguinha e Spider-Man · Sério · Trancaforte ou Blocos | Cinema |
+| Nas lutas, quer misturar o Buduguinha e Spider-Man em alguns momentos, como assinatura? | Só no golpe principal · Nos golpes e na chegada do poder · A luta inteira · Não misturar | só no golpe principal |
+
+Se a mensagem dele já diz o estilo, pule a primeira e faça só a da mistura.
+
+## Rodada 1: a história
 | Pergunta | Opções | Padrão |
 |---|---|---|
 | Você já tem a história? | Tenho na cabeça, vou contar · Baseada em um anime · Baseada em um vídeo ou texto que vou mandar · Quero ideias | 5 ideias |

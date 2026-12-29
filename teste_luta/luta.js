@@ -5,7 +5,7 @@ import { criaPoder } from '/vizinhos/motor_hd/poder.js';
 import { criaImpacto, tempoGolpe, luzOuro } from '/vizinhos/motor_hd/impacto.js';
 import { anima } from '/vizinhos/motor_hd/anima.js';
 export default async function luta(C, NOVO) {
-  const { THREE, V, CAM, suave, sai, clamp, lerp } = C, G = await criaTurma(C, { criancas: 0 }), S = criaRua(C), E = criaPoder(C, S), I = NOVO ? criaImpacto(C) : null, H = G.H0, A = G.arthur, OURO = '#ffb040';
+  const { THREE, V, CAM, suave, sai, clamp, lerp } = C, G = await criaTurma(C, { criancas: 0 }), S = criaRua(C), E = criaPoder(C, S), I = NOVO ? criaImpacto(C) : null, H = G.H0, A = G.arthur, OURO = '#ffb040'; C.LUTA = { H, A, I, E, S };
   H.ambiente(NOVO ? { ceu: '#8a5a48', chao: '#4a2c1c', forca: 0.6, luzes: [['#ff9a40', 9, [2, 3, -9], 8], ['#ffb060', 6, [9, 3, -5], 7], ['#8fb0e0', 3, [-6, 8, 7], 8], ['#ffe6c8', 4, [4, 7, 9], 7]] } : { ceu: '#6a4a78', chao: '#3a2a26', forca: 0.95, luzes: [['#ffb35c', 7, [-9, 3, -4], 7], ['#ff9a6c', 6, [9, 3, -6], 7], ['#cbb4ff', 4, [2, 10, 5], 8], ['#fff2dc', 4, [4, 8, 9], 7]] });
   { const p0 = S.poder; S.poder = (p, f, c) => p0(p, f * 0.55, c); }
   // tempos
