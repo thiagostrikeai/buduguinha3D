@@ -53,7 +53,7 @@ for c in FX:
     if i < 0: a = a[-i:]; i = 0
     a = a[: max(0, N - i)]; fx[i:i + len(a)] += a; R.append((t, n))
 k = int(.12 * SR); gv = np.convolve((env(voz, 60) > .03).astype(np.float32), np.ones(k * 2) / (k * 2), "same")
-fx *= 1 - gv * (1 - db(-3))  # a voz sempre ganha
+fx *= 1 - gv * (1 - db(-PT.get("fxAbaixa", 3)))  # a voz sempre ganha
 mix = voz + fx
 # música do projeto: PT["musica"] = [[inicio, arquivo em <pasta>/som, dB rms, {ate, entra, sai, de, abaixa}]] em volta (loop), estéreo; abaixa sozinha quando alguém fala
 MUS = np.zeros((N, 2), np.float32)
