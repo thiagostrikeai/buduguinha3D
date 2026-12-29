@@ -1,6 +1,6 @@
 ---
 name: "buduguinha-3d-threejs"
-description: "Guia por perguntas (estilo visual, história, tom, referência, voz, câmera) e cria os vídeos verticais de história do Buduguinha em 3D estilo Roblox com three.js (sem abrir o Roblox Studio), usando os assets reais do PACOTE_BUDUGUINHA - personagens, cidades, objetos, luvas, rostos ALTIWYRE e sons. Roteiro, voz, planos com corte a cada 1-1,5 s, câmera calma, rostos vivos, efeitos, legenda e MP4 final. Use quando o Thiago pedir vídeo do Buduguinha em three.js/3D/navegador, ou sem Roblox Studio."
+description: "Guia por perguntas (estilo visual, história, tom, referência, voz, câmera) e cria os vídeos verticais de história do Buduguinha em 3D estilo Roblox com three.js (sem abrir o Roblox Studio), usando os assets reais do PACOTE_BUDUGUINHA - personagens, cidades, objetos, luvas, rostos ALTIWYRE e sons. Roteiro, voz, planos com corte a cada 1-1,5 s, câmera de cinema, rostos vivos, efeitos, legenda e MP4 final. Seis estilos, incluindo o Vitoriano (anime 3D de época). Use quando o Thiago pedir vídeo do Buduguinha em three.js/3D/navegador, sem Roblox Studio, ou no estilo vitoriano."
 ---
 
 # Buduguinha 3D (three.js com os assets do Roblox)
@@ -19,6 +19,7 @@ O mesmo jeito de fazer do `inthistown-thiago` (Portal, Luvas, Luvas 2), mas o pa
 | **3. Buduguinha Sério** | Frio e forte demais: poucas falas, música que manda nos cortes, sem pedir like |
 | **4. Buduguinha Trancaforte** | Desenho de RPG colorido: contorno preto, floresta, moedas e níveis |
 | **5. Buduguinha Blocos** | Roblox clássico: boneco quadrado, rosto de meme, dia claro, humor |
+| **6. Vitoriano** | Anime 3D de época: casacas, espadas ornamentadas, salão do relógio, quadro colorido no golpe |
 
 1. **História:** já tem na cabeça, baseada em anime, em um vídeo dele, ou quer ideias? Tom? Como começa (já no meio da ação)? Tem imagem de referência?
 2. **Formato:** duração, tela, quem entra, como termina. Entregue ficha e roteiro. **Espere o OK.**
@@ -29,6 +30,15 @@ As regras "padrão" deste arquivo são do estilo 1. Escolheu outro? O arquivo de
 Depois: texto da voz → fichas → storyboard em imagem → áudio → storyboard com áudio → abertura animada → vídeo inteiro → título e capa. Um OK por etapa. Diga sempre em que etapa está.
 Exemplo que nasceu assim: `pedaco_maior/`.
 
+## Direção padrão (câmera, cortes, movimento): vale para os 6 estilos
+**Leia `references/direcao_vitoriana.md` antes de escrever qualquer plano.** É a direção do "Chefe do Tutorial", que o Thiago quer em tudo (29/12/2026), sem mudar o gráfico de cada estilo. O essencial:
+- **Cada plano tem quadro A, gatilho e quadro B.** Sai aberto, algo acontece na palavra, a câmera bate no B em 0,13 s (`DIR.estalo`).
+- **Seis movimentos:** estalo, corre e abre, detalhe → rosto, do chão, espiral, dolly zoom. Nunca o mesmo tamanho e ângulo duas vezes seguidas.
+- **Câmera um pouco inclinada**, trocando de lado dentro do plano. **Chicote** em metade dos cortes, sempre saindo e entrando pelo mesmo lado.
+- **Personagem:** pose em dois (`emDois`), antecipação longa, golpe em 1 pose, **batida seca** (`vira`), reação 0,17 s depois.
+- **Condução:** já começa na ação, uma informação por plano, respiro antes da pancada, luz que muda com a história.
+Código `motor/direcao.js` · modelo `teste_direcao/`. No estilo 3 (Sério) entra só uma parte: veja a tabela do guia.
+
 ## Regras do Thiago (valem aqui também)
 - **Responda em português**, simples. Ele julga pelo que vê: mostre folha de quadros ou vídeo.
 - **Herói e narrador: o Buduguinha novo** (`motor_hd/heroi.js`): cabelo branco médio jogado para o lado, olho anime âmbar, curativo, camisa BUDUGA, fone, xadrez na cintura. O boneco antigo só quando ele pedir.
@@ -37,7 +47,7 @@ Exemplo que nasceu assim: `pedaco_maior/`.
 - **Texto da voz** sempre pelo `scripts/texto_voz.py` (`inteiro` ou `dividido`). Na voz, "Riān"; na legenda, "Ryan".
 - **Troca de plano a cada 1 a 1,5 s, na palavra.** Câmera, olhos e boca sempre vivos; cabeça se mexe pouco.
 - **Todo plano começa aberto** e fecha devagar. Close só no susto, na piada e na coisinha boba da história. Números em `references/direcao.md`.
-- **Sem música**, só narração e efeitos. Exceção: vídeos do Buduguinha sério (`references/soberbo.md`), em que a música é composta antes e manda nos cortes.
+- **Sem música**, só narração e efeitos. Exceção: vídeos do Buduguinha sério (`references/soberbo.md`), em que a música é composta antes e manda nos cortes, e o estilo Vitoriano, com loop bem baixo do começo ao fim (`references/vitoriano.md`).
 - **Voz:** ele manda os mp3 (Adam/FishStudio ou ElevenLabs). Não mude velocidade nem tom.
 - **Vídeo de referência dá o formato, não a história.** Escreva história e falas novas.
 - Nunca sobrescreva um vídeo entregue (o `mixa.py` põe data e hora no nome). Olhe a folha de quadros **antes** de mandar.
@@ -51,7 +61,7 @@ Leia `references/estilo_nesse_mundo.md` (mapa do tempo, ficha, exemplo completo)
 - Preencha a ficha e mostre ao Thiago junto com o roteiro.
 
 ## PADRÃO dos vídeos novos (dez/2026) — vale para tudo, a não ser que ele peça outro estilo
-Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conferido em 26/12/2026). Trabalhe no branch `camera-cinema`. **Modelo atual: `ferias/`** (vídeo inteiro, 126 cortes, com a turma, poderes, contador e cenários). Também: `heroi_chuva/` (fala, poder, golpe).
+Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conferido em 26/12/2026). Trabalhe no branch `estilo-vitoriano`, que juntou todos os outros em 29/12/2026. **Modelo atual: `ferias/`** (vídeo inteiro, 126 cortes, com a turma, poderes, contador e cenários). Também: `heroi_chuva/` (fala, poder, golpe).
 - **Visual dos shorts de luta (padrão):** leia `references/heroi.md`. Material realista e SEM contorno preto (`"tinta": { "real": true, "linha": 0 }`), `motor_hd/rua.js` (noite, chuva, chão que espelha) e `motor_hd/poder.js` (fumaça com volume, bola de energia, faíscas, anel, água). A luz do poder ilumina rosto, chão, chuva e fumaça. Três climas: noite de chuva, sol baixo dourado com poeira (`luzOuro`, em `references/luta.md`), ou fim de tarde roxo e laranja sem chuva com `S.quadro(T, { verao: 1 })` (nele, luz do poder a 55%).
 - **Poderes em 6 níveis** (`motor_hd/niveis.js`, `{ nivel: 1..6, monta: 0..1 }`): raio no tênis, foguete nos braços, armadura, laser dos olhos, armadura com capa, cabelo branco com faixa. Cada nível tem que ser mais impactante que o anterior.
 - **Objetos e contador** (`motor_hd/coisas.js`): moto, caminhão, mesa com pizza, bola, trilha de raio e `K.contador(n, t)`, a cartela de amigos no alto da tela.
@@ -109,8 +119,8 @@ Vídeo no visual de luta: use o bloco `pro` de `ferias/projeto.json`, já ajusta
 ## Onde ficam os assets (não vêm dentro da skill)
 Os assets (~40 MB: sons, malhas, rostos, cenários) ficam no GitHub, no repositório **thiagostrikeai/buduguinha3D**, pasta `assets/`. A skill instalada no Claude é a versão leve (SKILL.md, references, scripts, motor, motor_hd e exemplos em código, sem voz nem vídeo).
 Os scripts procuram os assets nesta ordem: variável `BUDUGUINHA_ASSETS` → `<pasta da skill>/assets` → `C:\Users\epthi\OneDrive\Área de Trabalho\CLAUDE AI\buduguinha-assets`.
-- **No PC:** `git clone -b camera-cinema https://github.com/thiagostrikeai/buduguinha3D` e rode os scripts de dentro do clone (ele já tem `assets/`), ou aponte `set BUDUGUINHA_ASSETS=<clone>\assets`.
-- **Na nuvem (sessão do Claude):** clone o repositório no início, no branch `camera-cinema`, que tem tudo (`git clone` funciona pela rede liberada) e trabalhe dentro do clone.
+- **No PC:** `git clone -b estilo-vitoriano https://github.com/thiagostrikeai/buduguinha3D` e rode os scripts de dentro do clone (ele já tem `assets/`), ou aponte `set BUDUGUINHA_ASSETS=<clone>\assets`.
+- **Na nuvem (sessão do Claude):** clone o repositório no início, no branch `estilo-vitoriano`, que tem tudo (`git clone` funciona pela rede liberada) e trabalhe dentro do clone.
 - Atualizou um asset ou a skill? Faça commit e push no repositório. Ao mudar o SKILL.md, reinstale também a versão leve no Claude.
 
 ## Instalação (uma vez, no PC)
@@ -148,6 +158,8 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
+| **Direção padrão: câmera, cortes, movimento e condução** | `references/direcao_vitoriana.md`, `motor/direcao.js`, `teste_direcao/` |
+| **Estilo Vitoriano** (motor, elenco, filme aprovado) | `references/vitoriano.md`, `vitoriano/` (fichas, storyboard e loop: só no GitHub) |
 | **Lista de estilos e como perguntar** | `references/estilos.md`, `references/estilos.jpg` |
 | **Estilo Buduguinha e Spider-Man** (vídeo inteiro ou misturado na luta) | `references/gibi.md`, `motor/gibi.js`, `teste_calma/`, `estilo_gibi/`, `teste_luta_mescla/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |

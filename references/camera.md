@@ -1,5 +1,7 @@
 # Câmera de cinema (motor/camera.js)
 
+**Primeiro leia `direcao_vitoriana.md`**: é a direção padrão (A → gatilho → B, estalo, chicote, batida seca). Este arquivo é o catálogo dos movimentos.
+
 Movimentos prontos: `C.CAM.<nome>`. Cada um devolve o quadro do plano (`return CAM.dolly(...)`), com o plano em `{ livre: true }`. Exemplo de todos: `teste_camera/cena.js`.
 
 ## Antes de escrever o plano, responda 5 coisas

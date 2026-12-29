@@ -12,10 +12,10 @@ Pedido do Thiago (27/12/2026): quando a skill for ativada, guie o processo por p
 - Ele pode mandar referência ou áudio no meio do trabalho: encaixe e siga, sem recomeçar.
 
 ## Rodada 0: o estilo (assim que a skill abre, antes da história)
-Leia `references/estilos.md`. Mande a imagem `references/estilos.jpg` e a lista dos 5 estilos com a descrição curta. Depois pergunte com botões, as duas juntas:
+Leia `references/estilos.md`. Mande a imagem `references/estilos.jpg` e a lista dos 6 estilos com a descrição curta. Depois pergunte com botões, as duas juntas:
 | Pergunta | Opções | Padrão |
 |---|---|---|
-| Qual estilo você quer? | Cinema · Buduguinha e Spider-Man · Sério · Trancaforte ou Blocos | Cinema |
+| Qual estilo você quer? | Cinema · Vitoriano · Buduguinha e Spider-Man · Sério, Trancaforte ou Blocos | Cinema |
 | Nas lutas, quer misturar o Buduguinha e Spider-Man em alguns momentos, como assinatura? | Só no golpe principal · Nos golpes e na chegada do poder · A luta inteira · Não misturar | só no golpe principal |
 
 Se a mensagem dele já diz o estilo, pule a primeira e faça só a da mistura.
@@ -68,6 +68,7 @@ Ele tira o espaço depois da pontuação e as quebras de linha, e troca Ryan por
 Mande o texto da voz **primeiro**: ele gera o áudio enquanto você faz as fichas.
 
 ## Rodada 4: câmera (junto da storyboard, ou antes dela)
+A base já está decidida: a direção de `direcao_vitoriana.md`. Aqui ele escolhe só os momentos especiais.
 **Analise o roteiro antes de perguntar.** Escolha de 5 a 8 momentos e já sugira o movimento de cada um. Leia o cardápio em `references/cardapio_camera.md`. Mostre assim:
 
 | Momento | Movimento | Por quê |

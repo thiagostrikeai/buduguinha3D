@@ -13,8 +13,12 @@ Todo plano começa aberto. Um movimento principal por plano.
 | **Passar por dentro** | a câmera atravessa um buraco, janela ou chama | trocar de cena sem corte, loop | 1 a 3 | `CAM.drone` com o objeto no caminho |
 | **Plano-sequência** | uma tomada só, objetos escondem a emenda | mundo cheio de coisa acontecendo | trecho de 10 a 20 s | planos encadeados, objeto cobrindo a lente |
 | **Órbita** | gira em volta do personagem | poder ligando, abraço, pose | livre | `CAM.orbita` |
-| **Snap zoom** | zoom seco na reação | piada, susto, impacto | 3 a 5 | `CAM.zoom` com `ritmo: 'chega'` |
-| **Chicote** | vira rápido e borra | surpresa do lado, troca de cena | 2 a 3 | `CAM.chicote` |
+| **Snap zoom (estalo)** | aberto, e na palavra a lente bate no rosto | piada, susto, impacto, ideia | 1 em cada 5 planos | `DIR.estalo` |
+| **Corre e abre** | colada em quem corre, inclinada, e abre no golpe | começo do vídeo, ataque | 1 a 3 | `DIR.percurso` |
+| **Espiral** | de cima, girando, até o olho | solidão, passagem do tempo | 1 a 2 | `DIR.espiral` |
+| **Detalhe → rosto** | do objeto da frase até o rosto | apresentar alguém ou algo | livre | `DIR.detalheRosto` |
+| **Chicote no corte** | sai virando e o plano seguinte chega do mesmo lado | ligar dois planos | metade dos cortes | `chicote(...)` em `direcao.js` |
+| **Chicote dentro do plano** | vira rápido e borra | surpresa do lado | 2 a 3 | `CAM.chicote` |
 | **Tilt de revelação** | sobe do tênis ao rosto | apresentar herói ou vilão | 1 por personagem | `CAM.pan` |
 | **Grua** | sobe ou desce de verdade | depois da batalha, final | 1 a 2 | `CAM.grua` |
 | **Correr junto** | de lado, por trás ou de frente para ele | corrida, voo, perseguição | livre | `CAM.lateral`, `segue`, `lidera` |
