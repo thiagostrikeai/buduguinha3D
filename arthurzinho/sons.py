@@ -28,6 +28,12 @@ for a,b,g in [(E0,c[50],-15),(c[50]+.2,c[53],-22),(c[54],E1,-15),(E1,c[71],-18)]
 p(E0+.05,'apito',-13,ate=.8,sai=.1);b=q(26,'pegando')-.05;p(b,'chute',1);p(b,'lv_fogo',-5,ate=1.6,sai=.4);p(q(26,'raio')-.1,'lv_raio',-9,ate=1,sai=.3)
 p(q(26,'travessão')+.12,'trave',0);p(q(26,'travessão')+.2,'uuh',-6);p(c[50]+.45,'uuh',-7)
 g=q(33,'gelo')-.05;p(g,'chute',1);p(g,'lv_gelo',-3,ate=2.2,sai=.5);p(q(35,'gol')-.18,'chute',1);p(q(35,'gol')+.05,'gol',-1);p(c[69],'gol',-9)
+# gargalhada do grupo: a mesma risada em 4 tons e tempos diferentes vira uma turma rindo
+def turma(t,g,ate=2.6,sai=.8,pub=0):
+    for n,(d,tom,k) in enumerate([(0,1.0,0),(.07,1.16,-2),(.16,.88,-3),(.24,1.3,-5)]+([(.3,.8,-3),(.42,1.08,-3)] if pub else [])): p(t+d,'e_risos',g+k,tom=tom,ate=ate*tom,sai=sai)
+turma(16.44,-13,ate=.9,sai=.4);turma(T[2]['fim']-.12,2,ate=2.4);turma(q(27,'furou')+.5,-3,ate=3,sai=1.3,pub=1);turma(q(35,'sentado')+.42,-7,ate=1.6)
+# toin nas tiradas
+for t,g in [(T[1]['fim']-.12,-6),(T[7]['fim']+.02,1),(q(27,'furou')+.3,-1),(T[31]['fim']+.02,-1),(q(35,'sentado')+.12,-1)]: p(t,'boing',g)
 json.dump({'whoosh':False,'fx':sorted(fx,key=lambda x:x[0])},open(A+'/partitura.json','w'),ensure_ascii=False);print(len(fx),'sons;',len(c),'cortes')
 r=[]
 for n in sorted(viradas): r.append([round(c[n-1]-.13,3),round(c[n-1]+.22,3),4])

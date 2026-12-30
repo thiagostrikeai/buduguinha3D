@@ -84,9 +84,9 @@ for b,(x,y) in enumerate([('Bm','F#m')]):
     for k,ch in enumerate((x,y)): r,P=AC[ch];s.n('piano',b,k*2,2,r-12,80);s.n('piano',b,k*2,2,r,70);[s.n('piano',b,k*2+j*.5,.9,P[j%3]+(12 if j==3 else 0),64) for j in range(4)];pad(s,b,ch,52,d=2,beat=k*2)
 s.mel('cello',0,[(0,1,62),(1,.5,61),(1.5,.5,59),(2,1.4,57),(3.4,.6,54)],108)
 # 11. pé no chão, filho
-s=cue(c(26),c(28),1,-2,sai=.35);s.mel('violao',0,TEMA[4],96);s.ac('violao',0,0,2,[50,57],66,.03);s.ac('violao',0,2,2,[43,50],66,.03);pad(s,0,'D',58,d=2);pad(s,0,'G',58,d=2,beat=2)
+s=cue(c(26),c(28),1,-2,sai=1.1);s.mel('violao',0,TEMA[4],96);s.ac('violao',0,0,2,[50,57],66,.03);s.ac('violao',0,2,2,[43,50],66,.03);pad(s,0,'D',58,d=2);pad(s,0,'G',58,d=2,beat=2)
 # 12. treino na ladeira: baião subindo
-s=cue(c(28),c(30),3,0)
+s=cue(c(28),c(30),3,0,entra=.8)
 for b,ch in enumerate(['D','G','A7']): baiao(s,b,.85+.08*b);baixo(s,b,ch,tipo='b');cavaco(s,b,ch,.7+.1*b);s.mel('flauta',b,TEMA[[0,2,5][b]],104,12);s.mel('sanfona',b,TEMA[[0,2,5][b]],78);pad(s,b,ch,54+8*b,'arco')
 s.p('bat',2,'........xxxxXXXX',40,96)
 # 13. e se a gente fizer um vídeo?
@@ -94,16 +94,16 @@ M0=F[17]['t']-.1;s=cue(c(30),M0,2,-1,sai=.08)
 for b,ch in enumerate(['G','A7']): cavaco(s,b,ch,.8);s.p('bat',b,'X..xX..xX..xX..x',54,74);s.p('bat',b,'x...X.......X...',87,92);[s.n('pizz',b,k*.5,.3,p,96) for k,p in enumerate([[67,71,74,71,79,74,71,74],[69,73,76,73,79,76,73,81]][b])];baixo(s,b,ch,'contra')
 s.p('bat',1,'........x.x.xxXX',40,92)
 # 14. o dinheiro da comida
-s=cue(c(38),c(40),1,-2,sai=.35,entra=.2);s.L+=[]
+s=cue(c(38),c(40),1,-2,sai=1.0,entra=.7);s.L+=[]
 for k,ch in enumerate(('Em','Bm')): r,P=AC[ch];s.n('piano',0,k*2,2,r,74);[s.n('piano',0,k*2+j*.5,1,P[j%3],62) for j in range(4)];pad(s,0,ch,50,d=2,beat=k*2)
 s.mel('cello',0,[(0,1,59),(1,1,64),(2,1.5,62),(3.5,.5,61)],104)
 # 15. viralizou!
-s=cue(c(40),c(41),2,0)
+s=cue(c(40),c(41),2,0,entra=.6)
 for b,ch in enumerate(['G','A7']): samba(s,b,1,cui=True);cavaco(s,b,ch);baixo(s,b,ch);s.ac('metais',b,0,.4,AC[ch][1]+[AC[ch][1][0]+12],110);s.ac('metais',b,1.5,.8,[p+2 for p in AC[ch][1]],100);s.mel('trompete',b,[(0,.5,74),(.5,.5,79),(1,.5,83),(1.5,1,86),(2.5,.5,83),(3,1,81)] if b==0 else [(0,.5,76),(.5,.5,81),(1,.5,85),(1.5,1.5,88)],96)
 # 16. guarda, pai: abraço
-s=cue(c(41),c(43),1,0,sai=.5);s.mel('arco',0,TEMA[0],100,12);s.mel('cello',0,TEMA[0],92,-12);pad(s,0,'D',70,d=2);pad(s,0,'G',72,d=2,beat=2);s.ac('coro',0,0,4,[62,66,69],58);s.ac('violao',0,0,2,[38,50,57,62,66],74,.05);s.ac('violao',0,2,2,[43,55,59,62,67],74,.05)
+s=cue(c(41),c(43),1,0,sai=1.2);s.mel('arco',0,TEMA[0],100,12);s.mel('cello',0,TEMA[0],92,-12);pad(s,0,'D',70,d=2);pad(s,0,'G',72,d=2,beat=2);s.ac('coro',0,0,4,[62,66,69],58);s.ac('violao',0,0,2,[38,50,57,62,66],74,.05);s.ac('violao',0,2,2,[43,55,59,62,67],74,.05)
 # 17. peneira: batucada e metais, para no "furou"
-fu=q(27,'furou')-.04;tv=q(26,'travessão')+.12;s=cue(c(43),fu,7,0,sai=.03)
+fu=q(27,'furou')-.04;tv=q(26,'travessão')+.12;s=cue(c(43),fu,7,0,sai=.03,entra=.9)
 for b,ch in enumerate(['Bm','Bm','G','A','Bm','G','A7']):
     samba(s,b,1.02,cui=False);baixo(s,b,ch,f=1.05);r,P=AC[ch];[s.n('arco',b,k*.25,.2,(P*2+[P[0]+12])[[0,1,2,1][k%4]],84+(k%4==0)*18) for k in range(16)];s.ac('metais',b,0,.3,[r]+P,114);s.ac('metais',b,.75,.3,P,96);s.ac('metais',b,2.5,.6,[p+(1 if b%2 else 0) for p in P],102)
 s.p('bat',6,'xxxxxxxxXxXxXXXX',40,112);[s.n('arco',6,k*.25,.25,69+k,86+2*k) for k in range(16)];x=(tv-s.t0)/s.b;s.ac('metais',0,x,1.2,[47,50,53,56],124);s.n('orq',0,x,2,49,110)
@@ -141,6 +141,9 @@ for b in range(int(round((s.t1-s.t0)/s.b/4))): dedilha(s,b,['G','A7'][b]);s.mel(
 # 25. "porque nessa cidade...": chamada que cai no começo (loop)
 s=cue(c(74),FIM,1,0,sai=.01);s.p('bat',0,'X.xXx.X.xxXxXXXX',40,108);s.p('bat',0,'X...X...X.X.XXXX',87,112);cavaco(s,0,'A7');s.ac('metais',0,0,.4,[61,64,69,73],100);s.ac('metais',0,1.5,.4,[61,64,69,73],100);[s.ac('metais',0,2.5+k*.5,.35,[p+k*2 for p in(64,67,73)],108) for k in range(3)];s.p('bat',0,'XxxXxxXxXxxXxxXx',70,66)
 
+# pontes: harpa subindo por cima do corte, junto com a transição de luz (cenas do pai -> cenas animadas)
+for k in (28,40,43):
+    s=cue(c(k)-.75,c(k)+.25,1,-3,sai=1.0,entra=.1);[s.n('harpa',0,j*.27,2,p,70+3*j) for j,p in enumerate([57,62,64,66,69,74,76,78,81,86,88,90])];s.ac('cordas',0,0,4,[62,69,74],50)
 ti=np.arange(int(1.3*SR))/SR;IR=np.stack([rg.normal(size=len(ti))*np.exp(-ti*5.2) for _ in(0,1)],1);IR=sosfilt(butter(2,[220,5200],'band',fs=SR,output='sos'),IR,axis=0);IR/=np.sqrt((IR**2).sum(0))
 sy=TS.Synth(samplerate=SR);sf=sy.sfload(SF,gain=-6)
 def toca(L,dur):   # L: (t,d,instr,nota,vel) -> estéreo
