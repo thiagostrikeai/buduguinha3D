@@ -4,7 +4,7 @@ Uso:  python scripts/storyboard.py <pasta> --estima   sem áudio: cria tempos.js
       python scripts/storyboard.py <pasta> --audio    quadros parados no tempo da narração (storyboard.mp4), mais a imagem
 Câmera (opcional): planos.json = {"0": "Dolly para fora", "1.26": "Órbita"}; chave = segundo em que o plano começa.
 Opções: --escala 0.4   --colunas 4   --ate 30 (só o começo)
-Cada plano é desenhado a 60% da duração dele. Na cena.js, use q(fala, "palavra"): quando o áudio chegar, os cortes se ajustam sozinhos."""
+Cada plano é desenhado a 60% da duração dele; pontos.json = {"2": 0.8} muda o ponto do plano 2. Na cena.js, use q(fala, "palavra"): quando o áudio chegar, os cortes se ajustam sozinhos."""
 import json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -27,7 +27,7 @@ def grava(tt, d):
     if r.returncode: sys.exit(r.stdout[-800:] + r.stderr[-800:])
 with tempfile.TemporaryDirectory() as d:
     grava('0.01', d); cortes = [c for c in json.loads((P / 'cortes.json').read_text()) if c < min(ate, cfg['fim'])]
-    fins = cortes[1:] + [min(ate, cfg['fim'])]; meio = [f'{a + (b - a) * 0.6:.2f}' for a, b in zip(cortes, fins)]; grava(','.join(meio), d)
+    fins = cortes[1:] + [min(ate, cfg['fim'])]; PT = json.loads((P / 'pontos.json').read_text()) if (P / 'pontos.json').exists() else {}; meio = [f"{a + (b - a) * PT.get(str(i + 1), 0.6):.2f}" for i, (a, b) in enumerate(zip(cortes, fins))]; grava(','.join(meio), d)
     ims = [Image.open(Path(d) / f'quadro_{m}.jpg').convert('RGB') for m in meio]
 W = [w for r in json.loads((P / 'tempos.json').read_text(encoding='utf-8')) for w in r['w']] if (P / 'tempos.json').exists() else []
 cam = {round(float(k), 1): v for k, v in json.loads((P / 'planos.json').read_text(encoding='utf-8')).items()} if (P / 'planos.json').exists() else {}

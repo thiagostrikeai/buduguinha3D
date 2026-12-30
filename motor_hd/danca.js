@@ -25,11 +25,12 @@ export function criaDanca(C, mov) {
       for (let i = 0; i < P.count; i++) { p0.set(src[i * 3], src[i * 3 + 1], src[i * 3 + 2]).applyMatrix4(o.M); const k = s3((junta + z - p0.y) / (2 * z)); p1.copy(p0).sub(K); if (p1.y < 0) p1.y *= est; p1.applyQuaternion(q).add(K); p0.lerp(p1, k).applyMatrix4(o.I); P.setXYZ(i, p0.x, p0.y, p0.z);
         if (!o.vivo) { p0.set(o.n[i * 3], o.n[i * 3 + 1], o.n[i * 3 + 2]).applyMatrix3(nm).normalize(); p1.copy(p0).applyQuaternion(q); p0.lerp(p1, k).applyQuaternion(qi).normalize(); N.setXYZ(i, p0.x, p0.y, p0.z); } }
       P.needsUpdate = N.needsUpdate = true; if (o.vivo) g.computeVertexNormals(); } }
-  (cena.userData.fisica ??= []).push({ limpa() { }, amostra() { }, aplica() { for (const [b, d] of dobras) if (b.raiz.visible && d.q) for (const n of ['bD', 'bE', 'pD', 'pE']) dobra(d[n], d.q[n], d.q[n].est); } });
+  (cena.userData.fisica ??= []).push({ limpa() { }, amostra() { }, aplica() { for (const [b, d] of dobras) { if (d.vez === C.T && b.raiz.visible) { for (const n of ['bD', 'bE', 'pD', 'pE']) dobra(d[n], d.q[n], d.q[n].est); d.sujo = true; }
+    else if (d.sujo) { d.sujo = false; const r = new Q(); for (const n of ['bD', 'bE', 'pD', 'pE']) dobra(d[n], r); b.torso.position.copy(d.p0); for (const [t, p] of [[d.tD, d.pD0], [d.tE, d.pE0]]) if (t) { t.position.copy(p); t.quaternion.identity(); } } } } });   // saiu da dança: os membros voltam a ser retos
 
   function ator(H, pes, t, rosto, o = {}) {
     const a = H.ator(pes, {}, rosto, null, { vivo: 0, ...o }), b = a.b, L = pts(o.repete ? repete(t) : t, o.repete), g = o.ganho ?? 1;
-    if (!dobras.has(b)) dobras.set(b, { bD: prepara(b.bD, BR), bE: prepara(b.bE, BR), pD: prepara(b.pD, PE), pE: prepara(b.pE, PE), tD: b.pD.children.find(k => !k.isMesh), tE: b.pE.children.find(k => !k.isMesh) });
+    const pe1 = b.pD.children.find(k => !k.isMesh); if (!dobras.has(b) || dobras.get(b).tD !== pe1) dobras.set(b, { p0: b.torso.position.clone(), pD0: pe1?.position.clone(), pE0: b.pE.children.find(k => !k.isMesh)?.position.clone(), bD: prepara(b.bD, BR), bE: prepara(b.bE, BR), pD: prepara(b.pD, PE), pE: prepara(b.pE, PE), tD: b.pD.children.find(k => !k.isMesh), tE: b.pE.children.find(k => !k.isMesh) });
     const d = dobras.get(b), q = {};
     // quadril: só gira no chão; o tronco inclina em cima dele
     const hd = L(24).sub(L(23)), yq = Math.atan2(-hd.z, hd.x) * 0.85, RY = new Q().setFromAxisAngle(Y, yq), RI = RY.clone().invert(); b.raiz.rotation.y = (pes.ang || 0) + yq;
@@ -53,7 +54,7 @@ export function criaDanca(C, mov) {
       const Hp = V(l * 0.5, 2, 0), qU = entre(u), Kn = Hp.clone().addScaledVector(u, -PE.junta), An = Kn.clone().addScaledVector(f, PE.can), qUi = qU.clone().invert(); b[n].quaternion.copy(qU); q[n] = entre(f.clone().applyQuaternion(qUi)); pe.push({ n, l, An, qUi, Hp, t: d[tn] }); }
     const mn = Math.min(pe[0].An.y, pe[1].An.y), off = V(0, 0, 0); let sw = 0; for (const k of pe) { k.sobe = k.An.y - mn; const w = Math.exp(-k.sobe * 9); off.addScaledVector(V(k.An.x - k.l * 0.62, 0, k.An.z), -w); sw += w; } off.divideScalar(sw).applyQuaternion(new Q().setFromAxisAngle(Y, b.raiz.rotation.y));
     for (const k of pe) { const qf = RI.clone().multiply(new Q().setFromAxisAngle(Y, -k.l * 0.16)).multiply(new Q().setFromAxisAngle(V(1, 0, 0), -0.75 * s3(k.sobe / 0.5))); const an = k.An.clone().sub(k.Hp); if (k.t) { k.t.quaternion.copy(k.qUi).multiply(qf); k.t.position.copy(an.add(V(0, -0.4, 0).applyQuaternion(qf)).applyQuaternion(k.qUi)); } }
-    b.raiz.position.set(pes.x + off.x, (pes.y || 0) - (mn - 0.4), pes.z + off.z); d.q = q; return a;
+    b.raiz.position.set(pes.x + off.x, (pes.y || 0) - (mn - 0.4), pes.z + off.z); d.q = q; d.vez = C.T; d.sujo = true; return a;
   }
   // o trio: Joana à esquerda de quem assiste, Ryan à direita, um passo atrás e com um tiquinho de atraso, para não parecer cópia
   function trio(G, t, { x = 0, z = 0, ang = 180, rosto = 'rindo', rostoJoana = 'rindo', rostoRyan = 'rindo', lado = 3.6, fundo = 4.6, repetir = true, op = {} } = {}) {

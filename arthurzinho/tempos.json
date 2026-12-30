@@ -1,0 +1,1762 @@
+[
+{
+"n": 1,
+"t": 0.0,
+"fim": 12.421,
+"quem": "ARTHURZINHO",
+"txt": "Nessa cidade, toda chuteira tem um superpoder. Tem chute que sai pegando fogo. Tem menino que corre igual raio. A Lara pula mais alto que a laje. E tem um que congela até o goleiro.",
+"w": [
+[
+"Nessa",
+0.0
+],
+[
+"cidade,",
+0.36
+],
+[
+"toda",
+1.3
+],
+[
+"chuteira",
+1.42
+],
+[
+"tem",
+1.94
+],
+[
+"um",
+2.1
+],
+[
+"superpoder.",
+2.36
+],
+[
+"Tem",
+3.54
+],
+[
+"chute",
+3.7
+],
+[
+"que",
+4.0
+],
+[
+"sai",
+4.12
+],
+[
+"pegando",
+4.28
+],
+[
+"fogo.",
+4.72
+],
+[
+"Tem",
+5.5
+],
+[
+"menino",
+5.68
+],
+[
+"que",
+6.06
+],
+[
+"corre",
+6.26
+],
+[
+"igual",
+6.42
+],
+[
+"raio.",
+7.01
+],
+[
+"A",
+7.6
+],
+[
+"Lara",
+7.9
+],
+[
+"pula",
+8.1
+],
+[
+"mais",
+8.38
+],
+[
+"alto",
+8.88
+],
+[
+"que",
+9.08
+],
+[
+"a",
+9.24
+],
+[
+"laje.",
+9.45
+],
+[
+"E",
+9.66
+],
+[
+"tem",
+10.16
+],
+[
+"um",
+10.42
+],
+[
+"que",
+10.62
+],
+[
+"congela",
+10.9
+],
+[
+"até",
+11.3
+],
+[
+"o",
+11.6
+],
+[
+"goleiro.",
+11.78
+]
+]
+},
+{
+"n": 2,
+"t": 12.949,
+"fim": 16.288,
+"quem": "ARTHURZINHO",
+"txt": "E tem eu. Arthurzinho Gaúcho. Descalço.",
+"w": [
+[
+"E",
+13.03
+],
+[
+"tem",
+13.21
+],
+[
+"eu.",
+13.35
+],
+[
+"Arthurzinho",
+14.09
+],
+[
+"Gaúcho.",
+14.65
+],
+[
+"Descalço.",
+15.59
+]
+]
+},
+{
+"n": 3,
+"t": 16.561,
+"fim": 18.702,
+"quem": "MENINO",
+"txt": "Ô, pé de barro! Cadê a chuteira?",
+"w": [
+[
+"Ô,",
+16.92
+],
+[
+"pé",
+16.92
+],
+[
+"de",
+17.02
+],
+[
+"barro!",
+17.3
+],
+[
+"Cadê",
+17.85
+],
+[
+"a",
+18.13
+],
+[
+"chuteira?",
+18.25
+]
+]
+},
+{
+"n": 4,
+"t": 19.017,
+"fim": 21.915,
+"quem": "ARTHURZINHO",
+"txt": "Na hora de montar o time, eu sou sempre o último.",
+"w": [
+[
+"Na",
+19.32
+],
+[
+"hora",
+19.44
+],
+[
+"de",
+19.56
+],
+[
+"montar",
+19.74
+],
+[
+"o",
+19.96
+],
+[
+"time,",
+20.16
+],
+[
+"eu",
+20.6
+],
+[
+"sou",
+20.66
+],
+[
+"sempre",
+20.9
+],
+[
+"o",
+21.32
+],
+[
+"último.",
+21.46
+]
+]
+},
+{
+"n": 5,
+"t": 22.357,
+"fim": 29.297,
+"quem": "CARRO DE SOM",
+"txt": "Amanhã tem peneira! A Seleção tá mal das pernas e quer três craques! Só entra de chuteira!",
+"w": [
+[
+"Amanhã",
+22.36
+],
+[
+"tem",
+23.04
+],
+[
+"peneira!",
+23.28
+],
+[
+"A",
+24.22
+],
+[
+"Seleção",
+24.36
+],
+[
+"tá",
+24.72
+],
+[
+"mal",
+25.08
+],
+[
+"das",
+25.36
+],
+[
+"pernas",
+25.68
+],
+[
+"e",
+26.1
+],
+[
+"quer",
+26.28
+],
+[
+"três",
+26.54
+],
+[
+"craques!",
+27.0
+],
+[
+"Só",
+27.94
+],
+[
+"entra",
+28.18
+],
+[
+"de",
+28.52
+],
+[
+"chuteira!",
+28.76
+]
+]
+},
+{
+"n": 6,
+"t": 29.612,
+"fim": 32.418,
+"quem": "ARTHURZINHO",
+"txt": "Era o meu sonho. Já o Ryan Ronaldo...",
+"w": [
+[
+"Era",
+29.65
+],
+[
+"o",
+29.83
+],
+[
+"meu",
+29.97
+],
+[
+"sonho.",
+30.29
+],
+[
+"Já",
+31.17
+],
+[
+"o",
+31.41
+],
+[
+"Ryan",
+31.57
+],
+[
+"Ronaldo...",
+31.73
+]
+]
+},
+{
+"n": 7,
+"t": 32.775,
+"fim": 34.657,
+"quem": "PAI DO RYAN",
+"txt": "Toma, filho. De ouro.",
+"w": [
+[
+"Toma,",
+32.78
+],
+[
+"filho.",
+33.3
+],
+[
+"De",
+34.05
+],
+[
+"ouro.",
+34.33
+]
+]
+},
+{
+"n": 8,
+"t": 34.972,
+"fim": 36.35,
+"quem": "RYAN",
+"txt": "Mas hoje é terça.",
+"w": [
+[
+"Mas",
+34.97
+],
+[
+"hoje",
+35.37
+],
+[
+"é",
+35.63
+],
+[
+"terça.",
+35.85
+]
+]
+},
+{
+"n": 9,
+"t": 36.665,
+"fim": 37.662,
+"quem": "PAI DO RYAN",
+"txt": "Por isso mesmo.",
+"w": [
+[
+"Por",
+36.81
+],
+[
+"isso",
+37.01
+],
+[
+"mesmo.",
+37.31
+]
+]
+},
+{
+"n": 10,
+"t": 38.062,
+"fim": 42.62,
+"quem": "ARTHURZINHO",
+"txt": "Aqui todo mundo ama futebol. Mas tem quem goste mais de dançar.",
+"w": [
+[
+"Aqui",
+38.3
+],
+[
+"todo",
+38.72
+],
+[
+"mundo",
+39.2
+],
+[
+"ama",
+39.48
+],
+[
+"futebol.",
+39.78
+],
+[
+"Mas",
+40.7
+],
+[
+"tem",
+40.98
+],
+[
+"quem",
+41.2
+],
+[
+"goste",
+41.39
+],
+[
+"mais",
+41.58
+],
+[
+"de",
+41.84
+],
+[
+"dançar.",
+41.98
+]
+]
+},
+{
+"n": 11,
+"t": 45.28,
+"fim": 48.821,
+"quem": "ARTHURZINHO",
+"txt": "A propósito, esses são meus amigos. Agora volta aqui pra mim.",
+"w": [
+[
+"A",
+45.44
+],
+[
+"propósito,",
+45.62
+],
+[
+"esses",
+46.46
+],
+[
+"são",
+46.58
+],
+[
+"meus",
+46.76
+],
+[
+"amigos.",
+46.94
+],
+[
+"Agora",
+47.4
+],
+[
+"volta",
+47.98
+],
+[
+"aqui",
+48.34
+],
+[
+"pra",
+48.54
+],
+[
+"mim.",
+48.66
+]
+]
+},
+{
+"n": 12,
+"t": 49.263,
+"fim": 54.961,
+"quem": "PAI",
+"txt": "Filho, eu vou comprar sua chuteira. Você vai ser o melhor do mundo. Come aí, que eu já comi.",
+"w": [
+[
+"Filho,",
+49.26
+],
+[
+"eu",
+50.08
+],
+[
+"vou",
+50.14
+],
+[
+"comprar",
+50.36
+],
+[
+"sua",
+50.78
+],
+[
+"chuteira.",
+50.96
+],
+[
+"Você",
+51.78
+],
+[
+"vai",
+51.94
+],
+[
+"ser",
+52.12
+],
+[
+"o",
+52.3
+],
+[
+"melhor",
+52.46
+],
+[
+"do",
+52.96
+],
+[
+"mundo.",
+53.16
+],
+[
+"Come",
+53.83
+],
+[
+"aí,",
+53.95
+],
+[
+"que",
+54.33
+],
+[
+"eu",
+54.41
+],
+[
+"já",
+54.49
+],
+[
+"comi.",
+54.65
+]
+]
+},
+{
+"n": 13,
+"t": 55.318,
+"fim": 60.766,
+"quem": "ARTHURZINHO",
+"txt": "Esse é meu pai. Trabalha demais e ganha pouco. E ele nunca comeu.",
+"w": [
+[
+"Esse",
+55.34
+],
+[
+"é",
+55.84
+],
+[
+"meu",
+56.1
+],
+[
+"pai.",
+56.26
+],
+[
+"Trabalha",
+57.12
+],
+[
+"demais",
+57.38
+],
+[
+"e",
+57.98
+],
+[
+"ganha",
+58.12
+],
+[
+"pouco.",
+58.4
+],
+[
+"E",
+59.28
+],
+[
+"ele",
+59.38
+],
+[
+"nunca",
+59.66
+],
+[
+"comeu.",
+60.0
+]
+]
+},
+{
+"n": 14,
+"t": 61.081,
+"fim": 62.902,
+"quem": "PAI",
+"txt": "E ó: pé no chão, filho.",
+"w": [
+[
+"E",
+61.27
+],
+[
+"ó:",
+61.35
+],
+[
+"pé",
+61.81
+],
+[
+"no",
+61.95
+],
+[
+"chão,",
+62.23
+],
+[
+"filho.",
+62.95
+]
+]
+},
+{
+"n": 15,
+"t": 63.26,
+"fim": 64.502,
+"quem": "ARTHURZINHO",
+"txt": "Mais que isso, pai?",
+"w": [
+[
+"Mais",
+63.47
+],
+[
+"que",
+63.59
+],
+[
+"isso,",
+63.85
+],
+[
+"pai?",
+64.09
+]
+]
+},
+{
+"n": 16,
+"t": 64.902,
+"fim": 69.978,
+"quem": "ARTHURZINHO",
+"txt": "É por ele que eu treino. Na ladeira. Se a bola escapa, só para na praia.",
+"w": [
+[
+"É",
+65.13
+],
+[
+"por",
+65.23
+],
+[
+"ele",
+65.49
+],
+[
+"que",
+65.65
+],
+[
+"eu",
+65.79
+],
+[
+"treino.",
+65.97
+],
+[
+"Na",
+66.49
+],
+[
+"ladeira.",
+66.65
+],
+[
+"Se",
+67.55
+],
+[
+"a",
+67.69
+],
+[
+"bola",
+67.79
+],
+[
+"escapa,",
+67.89
+],
+[
+"só",
+68.59
+],
+[
+"para",
+68.89
+],
+[
+"na",
+69.15
+],
+[
+"praia.",
+69.37
+]
+]
+},
+{
+"n": 17,
+"t": 70.506,
+"fim": 74.411,
+"quem": "JOANA",
+"txt": "E se a gente fizer um vídeo? Se bombar, dá dinheiro pra chuteira!",
+"w": [
+[
+"E",
+70.51
+],
+[
+"se",
+70.66
+],
+[
+"a",
+70.8
+],
+[
+"gente",
+70.82
+],
+[
+"fizer",
+71.0
+],
+[
+"um",
+71.26
+],
+[
+"vídeo?",
+71.52
+],
+[
+"Se",
+72.15
+],
+[
+"bombar,",
+72.35
+],
+[
+"dá",
+73.11
+],
+[
+"dinheiro",
+73.19
+],
+[
+"pra",
+73.65
+],
+[
+"chuteira!",
+73.85
+]
+]
+},
+{
+"n": 18,
+"t": 74.853,
+"fim": 79.485,
+"quem": "ARTHURZINHO",
+"txt": "Amigão, você que tá assistindo agora: deixa o like! Esse vídeo precisa bombar!",
+"w": [
+[
+"Amigão,",
+75.08
+],
+[
+"você",
+75.56
+],
+[
+"que",
+75.82
+],
+[
+"tá",
+75.9
+],
+[
+"assistindo",
+76.02
+],
+[
+"agora:",
+76.38
+],
+[
+"deixa",
+76.96
+],
+[
+"o",
+77.22
+],
+[
+"like!",
+77.36
+],
+[
+"Esse",
+77.96
+],
+[
+"vídeo",
+78.1
+],
+[
+"precisa",
+78.34
+],
+[
+"bombar!",
+78.9
+]
+]
+},
+{
+"n": 19,
+"t": 81.445,
+"fim": 83.465,
+"quem": "BUDUGUINHA",
+"txt": "Gente... tá subindo.",
+"w": [
+[
+"Gente...",
+81.44
+],
+[
+"tá",
+82.62
+],
+[
+"subindo.",
+82.72
+]
+]
+},
+{
+"n": 20,
+"t": 83.695,
+"fim": 85.373,
+"quem": "JOANA",
+"txt": "Tá subindo de verdade!",
+"w": [
+[
+"Tá",
+83.98
+],
+[
+"subindo",
+84.1
+],
+[
+"de",
+84.54
+],
+[
+"verdade!",
+84.8
+]
+]
+},
+{
+"n": 21,
+"t": 85.603,
+"fim": 86.516,
+"quem": "ARTHURZINHO",
+"txt": "Vai dar certo!",
+"w": [
+[
+"Vai",
+85.76
+],
+[
+"dar",
+85.92
+],
+[
+"certo!",
+86.16
+]
+]
+},
+{
+"n": 22,
+"t": 87.276,
+"fim": 89.26,
+"quem": "PAI",
+"txt": "Filho, consegui juntar. Toma.",
+"w": [
+[
+"Filho,",
+87.41
+],
+[
+"consegui",
+88.01
+],
+[
+"juntar.",
+88.27
+],
+[
+"Toma.",
+89.13
+]
+]
+},
+{
+"n": 23,
+"t": 89.703,
+"fim": 90.985,
+"quem": "ARTHURZINHO",
+"txt": "Era o dinheiro da comida.",
+"w": [
+[
+"Era",
+89.81
+],
+[
+"o",
+89.93
+],
+[
+"dinheiro",
+90.05
+],
+[
+"da",
+90.25
+],
+[
+"comida.",
+90.45
+]
+]
+},
+{
+"n": 24,
+"t": 91.342,
+"fim": 95.164,
+"quem": "JOANA",
+"txt": "Arthurzinho! O vídeo viralizou! Dá pra comprar a chuteira!",
+"w": [
+[
+"Arthurzinho!",
+91.37
+],
+[
+"O",
+92.29
+],
+[
+"vídeo",
+92.41
+],
+[
+"viralizou!",
+92.65
+],
+[
+"Dá",
+93.79
+],
+[
+"pra",
+93.89
+],
+[
+"comprar",
+94.07
+],
+[
+"a",
+94.45
+],
+[
+"chuteira!",
+94.61
+]
+]
+},
+{
+"n": 25,
+"t": 95.734,
+"fim": 98.565,
+"quem": "ARTHURZINHO",
+"txt": "Guarda, pai. Hoje a gente janta. Os dois.",
+"w": [
+[
+"Guarda,",
+95.98
+],
+[
+"pai.",
+96.34
+],
+[
+"Hoje",
+96.88
+],
+[
+"a",
+97.02
+],
+[
+"gente",
+97.12
+],
+[
+"janta.",
+97.32
+],
+[
+"Os",
+97.96
+],
+[
+"dois.",
+98.18
+]
+]
+},
+{
+"n": 26,
+"t": 99.325,
+"fim": 108.79,
+"quem": "LOCUTOR",
+"txt": "Começa a peneira! Lá vem o raio pela direita! Cruzou! Bateu pegando fogo... no travessão! Voltou! A Lara sobe... defendeu!",
+"w": [
+[
+"Começa",
+99.32
+],
+[
+"a",
+99.9
+],
+[
+"peneira!",
+100.0
+],
+[
+"Lá",
+100.82
+],
+[
+"vem",
+100.98
+],
+[
+"o",
+101.12
+],
+[
+"raio",
+101.28
+],
+[
+"pela",
+101.48
+],
+[
+"direita!",
+101.66
+],
+[
+"Cruzou!",
+102.54
+],
+[
+"Bateu",
+103.3
+],
+[
+"pegando",
+103.52
+],
+[
+"fogo...",
+103.92
+],
+[
+"no",
+104.84
+],
+[
+"travessão!",
+105.0
+],
+[
+"Voltou!",
+106.31
+],
+[
+"A",
+107.01
+],
+[
+"Lara",
+107.11
+],
+[
+"sobe...",
+107.23
+],
+[
+"defendeu!",
+108.21
+]
+]
+},
+{
+"n": 27,
+"t": 109.232,
+"fim": 111.802,
+"quem": "LOCUTOR",
+"txt": "Sobrou pro Arthurzinho, sem goleiro... furou!",
+"w": [
+[
+"Sobrou",
+109.45
+],
+[
+"pro",
+109.69
+],
+[
+"Arthurzinho,",
+109.81
+],
+[
+"sem",
+110.53
+],
+[
+"goleiro...",
+110.65
+],
+[
+"furou!",
+111.39
+]
+]
+},
+{
+"n": 28,
+"t": 112.562,
+"fim": 114.5,
+"quem": "ARTHURZINHO",
+"txt": "De chuteira, eu não sentia a bola.",
+"w": [
+[
+"De",
+112.59
+],
+[
+"chuteira,",
+112.79
+],
+[
+"eu",
+113.33
+],
+[
+"não",
+113.51
+],
+[
+"sentia",
+113.81
+],
+[
+"a",
+114.11
+],
+[
+"bola.",
+114.31
+]
+]
+},
+{
+"n": 29,
+"t": 114.985,
+"fim": 116.35,
+"quem": "PAI",
+"txt": "Pé no chão, filho.",
+"w": [
+[
+"Pé",
+115.1
+],
+[
+"no",
+115.3
+],
+[
+"chão,",
+115.62
+],
+[
+"filho.",
+116.24
+]
+]
+},
+{
+"n": 30,
+"t": 117.51,
+"fim": 118.665,
+"quem": "LOCUTOR",
+"txt": "Ele tirou a chuteira?",
+"w": [
+[
+"Ele",
+117.65
+],
+[
+"tirou",
+117.79
+],
+[
+"a",
+118.05
+],
+[
+"chuteira?",
+118.19
+]
+]
+},
+{
+"n": 31,
+"t": 118.852,
+"fim": 120.324,
+"quem": "TÉCNICO",
+"txt": "Só entra de chuteira!",
+"w": [
+[
+"Só",
+118.85
+],
+[
+"entra",
+119.25
+],
+[
+"de",
+119.53
+],
+[
+"chuteira!",
+119.75
+]
+]
+},
+{
+"n": 32,
+"t": 120.639,
+"fim": 121.878,
+"quem": "JOANA",
+"txt": "Ué. Ele entrou.",
+"w": [
+[
+"Ué.",
+121.16
+],
+[
+"Ele",
+121.34
+],
+[
+"entrou.",
+121.5
+]
+]
+},
+{
+"n": 33,
+"t": 122.321,
+"fim": 126.825,
+"quem": "LOCUTOR",
+"txt": "Olha o chute de gelo! Congelou o campo! Ninguém para em pé!",
+"w": [
+[
+"Olha",
+122.47
+],
+[
+"o",
+122.59
+],
+[
+"chute",
+122.85
+],
+[
+"de",
+123.07
+],
+[
+"gelo!",
+123.43
+],
+[
+"Congelou",
+124.25
+],
+[
+"o",
+124.85
+],
+[
+"campo!",
+124.99
+],
+[
+"Ninguém",
+125.93
+],
+[
+"para",
+126.25
+],
+[
+"em",
+126.47
+],
+[
+"pé!",
+126.71
+]
+]
+},
+{
+"n": 34,
+"t": 127.353,
+"fim": 129.569,
+"quem": "ARTHURZINHO",
+"txt": "Chão liso? Isso é a minha ladeira.",
+"w": [
+[
+"Chão",
+127.47
+],
+[
+"liso?",
+127.71
+],
+[
+"Isso",
+128.42
+],
+[
+"é",
+128.62
+],
+[
+"a",
+128.86
+],
+[
+"minha",
+128.94
+],
+[
+"ladeira.",
+129.14
+]
+]
+},
+{
+"n": 35,
+"t": 130.012,
+"fim": 136.285,
+"quem": "LOCUTOR",
+"txt": "Passou por um! Por dois! O Ryan caiu sentado! Cara a cara... gol! Do descalço!",
+"w": [
+[
+"Passou",
+130.18
+],
+[
+"por",
+130.3
+],
+[
+"um!",
+130.52
+],
+[
+"Por",
+131.0
+],
+[
+"dois!",
+131.16
+],
+[
+"O",
+131.9
+],
+[
+"Ryan",
+132.05
+],
+[
+"caiu",
+132.2
+],
+[
+"sentado!",
+132.6
+],
+[
+"Cara",
+133.67
+],
+[
+"a",
+133.85
+],
+[
+"cara...",
+133.91
+],
+[
+"gol!",
+134.75
+],
+[
+"Do",
+135.33
+],
+[
+"descalço!",
+135.51
+]
+]
+},
+{
+"n": 36,
+"t": 137.845,
+"fim": 141.299,
+"quem": "TÉCNICO",
+"txt": "Ryan. Lara. E o último... o descalço.",
+"w": [
+[
+"Ryan.",
+137.94
+],
+[
+"Lara.",
+138.79
+],
+[
+"E",
+139.07
+],
+[
+"o",
+139.61
+],
+[
+"último...",
+139.81
+],
+[
+"o",
+140.53
+],
+[
+"descalço.",
+140.87
+]
+]
+},
+{
+"n": 37,
+"t": 141.699,
+"fim": 145.416,
+"quem": "ARTHURZINHO",
+"txt": "Eu sempre fui o último a ser escolhido. Nunca foi tão bom.",
+"w": [
+[
+"Eu",
+141.74
+],
+[
+"sempre",
+141.98
+],
+[
+"fui",
+142.32
+],
+[
+"o",
+142.5
+],
+[
+"último",
+142.78
+],
+[
+"a",
+142.87
+],
+[
+"ser",
+142.96
+],
+[
+"escolhido.",
+143.2
+],
+[
+"Nunca",
+144.09
+],
+[
+"foi",
+144.49
+],
+[
+"tão",
+144.75
+],
+[
+"bom.",
+145.09
+]
+]
+},
+{
+"n": 38,
+"t": 145.986,
+"fim": 147.046,
+"quem": "PAI",
+"txt": "Já comeu, campeão?",
+"w": [
+[
+"Já",
+146.08
+],
+[
+"comeu,",
+146.26
+],
+[
+"campeão?",
+146.7
+]
+]
+},
+{
+"n": 39,
+"t": 147.361,
+"fim": 148.382,
+"quem": "ARTHURZINHO",
+"txt": "Só se for com você.",
+"w": [
+[
+"Só",
+147.41
+],
+[
+"se",
+147.59
+],
+[
+"for",
+147.75
+],
+[
+"com",
+147.87
+],
+[
+"você.",
+148.07
+]
+]
+},
+{
+"n": 40,
+"t": 148.867,
+"fim": 150.066,
+"quem": "ARTHURZINHO",
+"txt": "Porque nessa cidade...",
+"w": [
+[
+"Porque",
+148.97
+],
+[
+"nessa",
+149.27
+],
+[
+"cidade...",
+149.47
+]
+]
+}
+]
