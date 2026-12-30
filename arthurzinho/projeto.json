@@ -13,30 +13,30 @@
  "movCamera": 0,
  "maoCamera": 0,
  "legenda": false,
- "corSol": "#fff0d2",
+ "corSol": "#ffe3b0",
  "neblina": [
   140,
   1500
  ],
- "sombraAlcance": 45,
- "sombraMapa": 2048,
+ "sombraAlcance": 60,
+ "sombraMapa": 3072,
  "suaviza": true,
  "leituraDireta": true,
  "vida": true,
  "visual": {
-  "desfoco": 0.25,
-  "bloom": 0.25,
+  "desfoco": 0.4,
+  "bloom": 0.3,
   "limiarBloom": 1.0,
-  "exposicao": 0.95,
-  "contraste": 1.06,
-  "saturacao": 1.1,
+  "exposicao": 0.86,
+  "contraste": 1.1,
+  "saturacao": 1.12,
   "vinheta": 0.12,
   "tom": 0.02
  },
  "pro": {
   "ao": 0.9,
   "raioAO": 2,
-  "volume": 0,
+  "volume": 0.55,
   "pcss": {
    "luz": 750,
    "max": 11,
@@ -52,24 +52,98 @@
     -55,
     15
    ],
-   "forcaPreenche": 0.4,
-   "ambiente": 0.7,
+   "forcaPreenche": 0.26,
+   "ambiente": 0.5,
    "contraluz": [
     -140,
     38
    ],
-   "contra": 0.8
+   "contra": 1.05,
+   "corPreenche": "#a9cbff",
+   "corContra": "#ffdca4"
   },
   "tomAO": [
    0.4,
    0.42,
    0.48
-  ]
+  ],
+  "corVolume": "#ffd9a0"
  },
  "cine": {
   "sub": 1,
   "obturador": 0.5,
   "mao": 0.3,
-  "impacto": 3.2
- }
+  "impacto": 3.2,
+  "rapido": [
+   [
+    5.3,
+    5.65,
+    4
+   ],
+   [
+    18.807,
+    19.157,
+    4
+   ],
+   [
+    21.927,
+    22.277,
+    4
+   ],
+   [
+    30.94,
+    31.29,
+    4
+   ],
+   [
+    37.812,
+    38.162,
+    4
+   ],
+   [
+    70.226,
+    70.576,
+    4
+   ],
+   [
+    100.9,
+    101.25,
+    4
+   ],
+   [
+    108.952,
+    109.302,
+    4
+   ],
+   [
+    120.359,
+    120.709,
+    4
+   ],
+   [
+    129.762,
+    130.112,
+    4
+   ],
+   [
+    131.72,
+    132.07,
+    4
+   ],
+   [
+    137.015,
+    137.365,
+    4
+   ]
+  ]
+ },
+ "cinema": {
+  "sombra": "#27466a",
+  "luz": "#ffeccb",
+  "forca": 0.3,
+  "curva": 0.25,
+  "halo": 0.08,
+  "corRaio": "#ffc27a"
+ },
+ "saida": "/tmp/saida"
 }

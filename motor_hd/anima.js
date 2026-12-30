@@ -6,7 +6,7 @@ export const mola = (t, f = 2.4, z = 0.34) => { if (t <= 0) return 0; const w = 
 export const misturaPose = (a, b, k) => { const r = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) { const p = a[n] || [0, 0, 0], q = b[n] || [0, 0, 0]; r[n] = p.map((x, i) => mix(x, q[i], k)); } return r; };
 export const somaPose = (...L) => { const r = {}; for (const p of L) for (const n in p || {}) r[n] = (r[n] || [0, 0, 0]).map((x, i) => x + p[n][i]); return r; };
 // ação sobreposta: cada parte lê a pose um pouco atrasada (quadril puxa, tronco vai, cabeça e braços chegam depois)
-const ATRASO = { RightHip: 0, LeftHip: 0, Waist: 0.025, RightShoulder: 0.055, LeftShoulder: 0.07, Neck: 0.085 };
+const ATRASO = { RightHip: 0, LeftHip: 0, Waist: 0.025, RightShoulder: 0.055, LeftShoulder: 0.07, Neck: 0.085, JoelhoD: 0.02, JoelhoE: 0.02, CotoveloD: 0.09, CotoveloE: 0.1, PontaD: 0.04, PontaE: 0.04 };
 export const sobreposta = (fn, T, k = 1) => { const r = {}; for (const n in ATRASO) { const p = fn(T - ATRASO[n] * k); if (p[n]) r[n] = p[n]; } return r; };
 // sequência de poses: [[t, pose, 'mola' | 'bate' | 'suave', duração]]
 export function poses(T, L) { let p = L[0][1]; for (let i = 1; i < L.length; i++) { const [t, q, modo = 'mola', d = 0.3] = L[i]; if (T <= t) break; const u = (T - t) / d; p = misturaPose(p, q, modo === 'bate' ? lim(u) ** 2.2 : modo === 'suave' ? s3(u) : mola((T - t) * 0.3 / d)); } return p; }
