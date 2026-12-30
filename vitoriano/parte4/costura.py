@@ -1,7 +1,7 @@
 # costura.py: python3 costura.py . Alinha cada voz com o roteiro, corta por linha e monta narracao.wav, tempos.json e legenda.json
 import json,subprocess,re,unicodedata,difflib,numpy as np
 from scipy.io import wavfile
-SR=48000; P=json.load(open('voz/palavras.json')); VOZ={'O':'J1','S':'S1','Q':'Q1','M':'M1','B':'J3','C':'J4'}; PRE={'OSVALDOB: ':'B','OSVALDOC: ':'C','MASCARADA: ':'M','SISTEMA: ':'S','QUEBRA-MAGOS: ':'Q'}
+SR=48000; P=json.load(open('voz/palavras.json')); VOZ={'O':'J1','S':'S1','Q':'Q1','M':'M1','B':'J3','C':'J4','E':'J5','F':'S4'}; PRE={'OSVALDOE: ':'E','SISTEMAF: ':'F','OSVALDOB: ':'B','OSVALDOC: ':'C','MASCARADA: ':'M','SISTEMA: ':'S','QUEBRA-MAGOS: ':'Q'}
 n=lambda s:re.sub(r'\W','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()); NUM={'noventa':'90','tres':'3','cinquenta':'55','vinte':'20','um':'1','quinze':'15','dez':'10','cinco':'5','sessenta':'60','trinta':'30'}; TR={'araize':'arise','brazinha':'brasinha','carmezim':'carmesim'}
 LI=[]
 for l in open('roteiro.txt').read().strip().split('\n'):
@@ -31,7 +31,7 @@ for k,f in VOZ.items():
         for q in range(i,j): d=(b-a)*L[q-i]/sum(L); t[q]=(c,c+d); c+=d
         i=j
     for (i,j,w),x in zip(S,t): T[i]=T[i] or []; T[i].append([w,*x])
-for k in 'SQMBC': A[k]*=alto(A['O'])/alto(A[k])*{'S':.95,'Q':1.05,'M':1.0,'B':1.0,'C':1.0}[k]
+for k in 'SQMBCEF': A[k]*=alto(A['O'])/alto(A[k])*{'S':.95,'Q':1.05,'M':1.0,'B':1.0,'C':1.0,'E':1.0,'F':.95}[k]
 def vale(a,t0,t1):
     X=[int(x*SR) for x in np.arange(t0,max(t1,t0+.02),.005)]; return min(X,key=lambda x:rms(a[max(0,x-360):x+360]))/SR
 # corte de cada linha no ponto mais quieto entre ela e a vizinha da mesma voz
@@ -66,7 +66,7 @@ for i,w0,w1 in ORD:
     for a,b in zip(ped[::2],ped[1::2]):
         z=A[k][int(a*SR):int(b*SR)].copy(); f=min(200,len(z)//4); z[:f]*=np.linspace(0,1,f); z[-f:]*=np.linspace(1,0,f); ys.append(z)
     y=np.concatenate(ys); f=int(.008*SR); y[:f]*=np.linspace(0,1,f); y[-f*3:]*=np.linspace(1,0,f*3); seg.append((round(t,2),k,' '.join(w[w0:w1])[:46]))
-    for a0,x,z in T[i][w0:w1]: L.append(dict(p=i,w=a0,a=round(max(0,mapa(x)-ini)+t,2),b=round(mapa(min(z,fim))-ini+t,2),**({'c':'#7af0ff'} if k=='S' or i in PENSA else {'c':'#ff7a5a'} if k=='Q' else {'c':'#ff8aa8'} if k=='M' else {})))
+    for a0,x,z in T[i][w0:w1]: L.append(dict(p=i,w=a0,a=round(max(0,mapa(x)-ini)+t,2),b=round(mapa(min(z,fim))-ini+t,2),**({'c':'#7af0ff'} if k in 'SF' or i in PENSA else {'c':'#ff7a5a'} if k=='Q' else {'c':'#ff8aa8'} if k=='M' else {})))
     if i in PENSA: # pensamento: ecoa
         n1=len(y); y=np.concatenate([y,np.zeros(int(.0*SR))]); e=np.zeros(n1)
         for d,g in ((.11,.38),(.22,.22),(.33,.12)): q=int(d*SR); e[q:]+=y[:n1-q]*g if n1>q else 0

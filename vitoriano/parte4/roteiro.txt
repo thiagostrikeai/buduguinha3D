@@ -47,3 +47,9 @@ OSVALDOC: Esse mesmo golpe?
 OSVALDOC: Bigode, é com você!
 OSVALDOC: Eu reparei que você abaixa a cabeça quando joga a bola de fogo!
 OSVALDOB: Peraí. O bigode não voltou! A magia nunca afeta ele!
+OSVALDOE: Não troco nenhum!
+SISTEMAF: Nova missão: a Masmorra. Recompensa: mais um estojo e cinco mil e um de vida.
+OSVALDOE: O dragão custa cinco mil! Ainda sobra um!
+OSVALDOE: Mas ela foi pro outro lado.
+OSVALDOE: Me ajuda! A: eu vou pra masmorra? Ou B: eu descubro quem é ela?
+OSVALDOE: O mais votado continua aqui. O outro vira vídeo completo!

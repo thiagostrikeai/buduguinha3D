@@ -42,8 +42,8 @@ def surge(t,d,v=1): faixa(t,d,26,190,.8*v,.7); poe(t,wh(d,60,1500),.5*v); poe(t+
 poe(w(1,'exército')-.1,wh(.3,300,4500),.3)
 poe(K['tAr'],bum(1.5,130,34,.45),1.1); poe(K['tAr']-.1,wh(.3,300,7000),.6); faixa(K['tAr'],.9,60,900,.5,.5)
 for i in range(7): chilro(K['tNa']+.35+i*.19,.05,4100,4300,.07,.5)   # grilo
-pio(K['tNa']+.55,.10,-.3); pio(w(3,'arise',1)+.50,.22,-.1); pio(w(3,'arise',1)+1.05,.20,.1); pio(K['t3']+.15,.06)
-poe(w(3,'arise')+.30,metal(.35,1700,.06),.3); poe(w(3,'arise')+.42,metal(.3,1900,.05),.22); poe(w(3,'arise',1)-.05,wh(.3,250,5000),.4); faixa(w(4,'quis')+.0,.25,300,900,.05,1)
+pio(K['tNa']+.55,.10,-.3); pio(K['tNa']+.95,.08,.2)
+faixa(w(4,'quis')+.0,.25,300,900,.05,1)
 # levante-se
 boom(w(4,'levante')-.02,.95); surge(K['tLv']+.15,(K['t5']-K['tLv'])*.95); [poe(K['tLv']+.5+i*.2,metal(.4,600+90*i,.1),.24,(-.4,.4)[i%2]) for i in range(7)]; pisao(K['tLv']+.84*(K['t5']-K['tLv']),1.0)
 poe(K['t5']+.15,bri(1.4,900),.34); poe(K['t5']+.15,bum(.8,120,40,.25),.8); placaS(w(5,'quebra')); dano(w(5,'sessenta'),1.2); poe(w(5,'sessenta'),ossos(6,.3),.3)
@@ -79,7 +79,7 @@ ts=K['tSl']; poe(ts,bum(2.4,120,26,.8),1.3); poe(ts,wh(.16,2500,9500),.7); faixa
 [poe(K['t21']+.5+i*.95,bum(.2,76,46,.07),.42) or poe(K['t21']+.68+i*.95,bum(.2,66,43,.06),.28) for i in range(6)]; faixa(K['t21'],6.0,200,900,.05,1)
 rugido(K['tMo'],.8,.5); fogo(K['tMo']+.1,.85,.5); x=wh(.95,70,4800); poe(K['tMo'],x*np.linspace(.1,1,len(x)),.7)
 tj=K['tJ']+.14; poe(tj,bum(1.4,110,34,.4),.8); poe(tj,wh(1.3,2600,180),.45); [poe(tj+i*.28,wh(.24,400,3600),.42,(-.5,.5)[i%2]) for i in range(4)]; poe(tj,bri(2.0,1500),.2); pisao(K['t23']+.16,.55); poe(K['t23']+.17,passo(),.7); poe(K['t23']+.1,bri(1.2,1900),.10); faixa(K['t23'],3,300,1200,.05,1)
-[poe(w(24,'ali'),wh(.2,400,4000),.25)]
+
 # adaga no olho
 tr=K['t24c']+.52; poe(tr-.42,metal(.6,3100,.15),.25); poe(tr-.12,wh(.24,500,9000),.75); voa(tr,K['tEy']-tr,1.3); x=wh(K['tEy']-K['tAj'],200,6500); poe(K['tAj'],x*np.linspace(.1,1,len(x)),.55); te=K['tEy']; poe(te,bri(1.6,2900),.42); poe(te,metal(1.6,2300,.5),.55); boom(te,1.1); [poe(te+.05+i*.06,bri(.5,3000+rg.uniform(-600,900)),.13,rg.uniform(-.6,.6)) for i in range(9)]
 rugido(te+.55,1.5,.8); [poe(te+.9+i*.21,metal(.25,900+rg.uniform(0,900),.05),.2) for i in range(7)]
@@ -91,7 +91,7 @@ fogoC(K['tCo']+.60,1.25); rugido(K['tCo']+.7,.7,.3); te1=K['tE1']+.36; poe(te1-.
 for i,t0 in enumerate(K['tR']): voa(t0-.36,.2,1.2); tele(t0-.14,.9,(-.3,.3)[i%2]); adagaS(t0,1.05)
 poe(K['tAd'],wh(.3,400,8000),.6); voa(K['tAd']+.05,.9,1.2); tele(K['tSu']+.45); [poe(K['tSu']+.6+i*.2,wh(.18,500,4000),.4,(-.4,.4)[i%2]) for i in range(5)]; tq=K['tSu']+.74*(w(31,'peraí')-.14-K['tSu']+.1); adagaS(tq,1.3); pisao(tq,.8); rugido(tq+.05,.5,.35)
 tb1=K['t31b']; voa(tb1+.1,1.1,.7); d1=K['t31c']-tb1; tele(tb1+.55*d1,1.2); poe(K['t31b']-.05,wh(.5,3500,150),.4)
-poe(w(31,'mágica')-.08,bri(1.0,2100),.24); [poe(w(32,'esse')+.2+i*.45,wh(.14,1200,9000),.18,(-.7,.7)[i%2]) for i in range(3)]; ui(w(32,'um'),.5)
+poe(w(31,'mágica')-.08,bri(1.0,2100),.24)
 for i,t0 in enumerate(K['tK']):
     if i%2==0: fogoC(t0,1.25)
     else: voa(t0-.3,.18,1.3); tele(t0-.13,1.0,(-.3,.3)[i//2]); adagaS(t0,1.3)
@@ -103,15 +103,21 @@ x=wh(1.12,90,6800); poe(K['tMe'],x*np.linspace(.1,1,len(x)),1.0); fogo(K['tMe'],
 # vitória
 ui(w(36,'vitória')-.03,1.2); poe(w(36,'vitória'),bri(1.8,1500),.24); poe(K['t37']+.02,bri(.8,1700),.2)
 poe(K['tV2'],bri(.9,1300),.24); poe(K['tV2'],bum(.6,150,45,.18),.55); boom(w(37,'levante')-.02,.9); faixa(w(37,'levante'),.9,60,800,.4,.6); poe(K['t38'],wh(.3,2600,200),.45); placaS(w(38,'custo')); dano(w(38,'cinco'),.9); ronco(w(39,'deixa')+.3,.40); ronco(w(39,'deixa')+1.7,.24)
-faixa(K['tSm'],3.0,300,1500,.05,1); poe(w(40,'cadê')-.1,wh(.2,400,4500),.3); poe(K['t41']+.05,wh(.7,2400,500),.16); faixa(K['t41b'],2.2,300,1600,.06,1); None
+faixa(K['tSm'],3.0,300,1500,.05,1); poe(w(40,'cadê')-.1,wh(.2,400,4500),.3); poe(K['t41']+.05,wh(.7,2400,500),.16); 
 # relojoeiro
 poe(K['t42'],bri(2.4,1000),.34); poe(K['t42'],wh(1.4,120,2600),.35); tique(K['t42']+.1,18,.21,.20); placaS(w(42,'relojoeiro')-.04); placaS(K['t42b']+.05); poe(K['t42b']+.1,wh(.7,4000,300),.3)
 for i in range(3): poe(K['t42c']+i*.10-.03,wh(.14,500,5000),.3,(-.4,0,.4)[i]); poe(K['t42c']+.07+i*.10,bum(.25,210,85,.05),.4); poe(K['t42c']+.07+i*.10,metal(.3,1500+250*i,.05),.28)
-tc=w(42,'cheios')-.05; poe(tc,bum(.5,130,55,.15),.75); poe(tc,metal(.5,420,.12),.35); poe(tc+.14,bum(.4,115,50,.12),.5)
+poe(K['t42c']+.15,wh(.6,250,4200),.45); tc=w(42,'cheios')-.05; poe(tc,bum(.5,130,55,.15),.75); poe(tc,metal(.5,420,.12),.35); poe(tc+.14,bum(.4,115,50,.12),.5)
 # votação
-[poe(K['t44']+i*.08-.05,wh(.22,400,6500),.45,(-.5,.5,0)[i]) for i in range(3)]
-for t0,k in(*zip(K['TA'],(150,170,190)),*zip(K['TB'],(150,170,190))): poe(t0,bum(.45,k,48,.1),.65)
-poe(K['tCm'],bri(.6,2300),.2); ui(K['tCm'],.7)
+poe(K['t49']+.05,wh(.2,400,5000),.3); tn=w(36,'nível')-.05; poe(tn-.30,wh(.42,120,4600),.6); poe(tn,bri(1.6,1500),.36); poe(tn,bum(.8,150,45,.2),.8); [poe(tn+i*.09,bri(.5,1200+260*i),.16) for i in range(6)]
+# missão
+poe(K['tMs']+.08,wh(.4,300,3600),.5); placaS(K['tMs']+.2); poe(K['tMs']+.2,bri(1.4,1100),.24); poe(w(50,'masmorra')-.08,bum(1.2,110,34,.35),.9); poe(w(50,'masmorra')-.08,metal(1.3,420,.4),.3); poe(w(50,'recompensa')-.05,wh(.24,400,5200),.35); [ (ui(t0,1.1),poe(t0,bri(.9,f1),.24)) for t0,f1 in((w(50,'mais')-.06,1700),(w(50,'cinco')-.06,2100))]
+poe(w(51,'cinco')-.10,bum(.3,210,80,.05),.45); poe(w(51,'um')-.06,bri(.8,2300),.26); ui(w(51,'um')-.06,1.0)
+pisao(K['t52']+.12,1.1); faixa(K['t52'],1.4,28,240,.6,.5); faixa(K['t52']+.3,1.9,180,900,.22,1); poe(K['t52']+.35,metal(1.4,300,.5),.25); poe(w(52,'outro')-.3,wh(.8,600,3200),.35,.4); poe(K['t53'],wh(.2,400,6000),.4)
+# votação
+[poe(K['t44']+i*.1-.05,wh(.24,400,6500),.45,(-.5,.5)[i]) for i in range(2)]
+for t0,k in((K['tVA'],150),(K['tVB'],175)): poe(t0,bum(.5,k,48,.12),.8); poe(t0,metal(.5,700,.12),.2)
+ui(K['tMV'],1.1); poe(K['tMV'],wh(.2,400,5000),.3); ui(K['tOV'],1.1); poe(K['tOV'],wh(.2,400,5000),.3); poe(K['tCm'],bri(.6,2300),.2); ui(K['tCm'],.7)
 # mistura
 N=int(FIM*SR); v=np.zeros(N); m=min(N,len(nar)); v[:m]=nar[:m]; tt=np.arange(N)/SR
 # nivela as falas: aproxima cada linha de -19 dB (65% do caminho), sem mexer em velocidade nem tom
@@ -127,5 +133,5 @@ e2=maximum_filter1d(np.convolve(np.abs(v),np.ones(2400)/2400,'same')[::480],50);
 mu=wavfile.read('musica.wav')[1].astype(float)/32768; M=np.zeros((N,2)); m=min(N,len(mu)); M[:m]=mu[:m]  # trilha composta (musica.py)
 q2=np.interp(tt,[K['tK'][0]-.2,K['tK'][0],K['tX']+.8,K['tX']+1.0,K['tBO']-.2,K['tBO'],K['tQd']+.8,K['tQd']+1.1],[1,.85,.85,1,1,.85,.85,1]); q2*=np.interp(tt,[K['t28']-.1,K['t28'],K['tCo']-.1,K['tCo'],K['tSm'],K['tSm']+.3,K['t42'],K['t42']+.1],[1,1.8,1.8,1,1,1.7,1.7,1.15]); M*=(.36*(1-.38*np.clip(e2/.06,0,1))*q2)[:,None]; M[-int(.35*SR):]*=np.linspace(1,0,int(.35*SR))[:,None]
 db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
-for n,a,b in(('abre',0,2),('surge',K['tLv'],K['t5']),('explode',K['tIm'],K['tSd']),('fala47',P(47,'eu'),P(47,'fogo')),('carga',K['tAg'],K['t13']),('golpe',K['tT1'],K['t15']),('volta',K['tRw'],K['t16']),('rabo',K['tPa'],K['t21']),('ela',K['tJ'],K['t24c']),('rapida',K['tR'][0]-.4,K['tAd']),('combo',K['tK'][0],K['tX']+1),('espada',K['tEs'],K['t35']),('final',K['tMe'],K['t36']),('fita',K['t41'],K['t42']),('voto2',K['t44'],FIM-.5)): i,j=int(a*SR),int(b*SR); print(f'{n:9} voz {db(v[i:j]):6.1f} musica {db(M[i:j]):6.1f} efeitos {db(G[i:j]):6.1f}')
+for n,a,b in(('abre',0,2),('surge',K['tLv'],K['t5']),('explode',K['tIm'],K['tSd']),('fala47',P(47,'eu'),P(47,'fogo')),('carga',K['tAg'],K['t13']),('golpe',K['tT1'],K['t15']),('volta',K['tRw'],K['t16']),('rabo',K['tPa'],K['t21']),('ela',K['tJ'],K['t24c']),('rapida',K['tR'][0]-.4,K['tAd']),('combo',K['tK'][0],K['tX']+1),('espada',K['tEs'],K['t35']),('final',K['tMe'],K['t36']),('fita',K['t41'],K['t42']),('missao',K['tMs'],K['t51']),('portal',K['t52'],K['t53']),('voto2',K['t44'],FIM-.5)): i,j=int(a*SR),int(b*SR); print(f'{n:9} voz {db(v[i:j]):6.1f} musica {db(M[i:j]):6.1f} efeitos {db(G[i:j]):6.1f}')
 Y=np.tanh((v[:,None]*.95+G+M)*1.1)*.86; Y[-3000:]*=np.linspace(1,0,3000)[:,None]; wavfile.write('som_filme.wav',SR,(Y*32767).astype(np.int16)); print('ok',FIM)

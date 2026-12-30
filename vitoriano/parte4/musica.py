@@ -37,8 +37,7 @@ valsa(g['t1'],g['tAr']-.05,['Dm','E'],.36,.9,T1,1.0,1500); ped(g['t1']+1.6,g['tA
 # arise... e nada
 acorde(g['tAr'],.95,'Am',1.6,3000,1.4,1.3); poe(g['tAr'],timp(33),1.2); sobe(g['tAr'],g['tNa'],(57,64,69,72),.45); fanf(g['tAr'],[69,72,76,81],.08,1.0)
 MUDO=(g['tNa'],g['t3']-g['tNa'])
-for i,k in enumerate((76,75,74)): poe(w(3,'ué')+i*.22,pizz(k-12),.36)
-poe(w(3,'arise')+.3,caixa(88),.2); golpe(w(3,'arise',1),'E',.55,.3); poe(w(4,'ops')-.1,pizz(57),.4); poe(w(4,'ops')+.1,pizz(52),.4); brinca(w(4,'esse'),w(4,'eu')-.1,.30,('F','C')); ped(w(4,'dizer')+.2,g['tLv'],(33,45),.22,600,.1)
+poe(w(4,'ops')-.1,pizz(57),.4); poe(w(4,'ops')+.1,pizz(52),.4); brinca(w(4,'esse'),w(4,'eu')-.1,.30,('F','C')); ped(w(4,'dizer')+.2,g['tLv'],(33,45),.22,600,.1)
 # levante-se
 golpe(w(4,'levante')-.05,'Am',1.2,.9); sobe(g['tLv'],g['t5'],(50,57,62,65,69),.40); ped(g['tLv'],g['t5'],(38,45,50),.30,1200,.3); golpe(g['t5']+.15,'Dm',1.1,.6); pesada(g['t5']+.5,g['t5b'],[38,41],.42,.7); golpe(w(5,'sessenta')-.03,'E',.9,.5); ped(g['t5b'],g['tFo']-2.3,(33,40),.18,600)
 brinca(w(6,'que')-.05,g['tFo'],.34,('E','Am'))
@@ -63,15 +62,14 @@ golpe(g['tCh'],'Dm',1.0,.5); pulso(g['tCh'],g['tPa'],38,.20,.5,.6); ped(g['tCh']
 ped(g['t21']+.4,g['tMo'],(33,45),.20,420,.5); mel(g['t21']+.9,[(81,.62),(80,.62),(76,1.24),(77,.62),(76,.62),(72,1.0)],.95,caixa); [poe(g['t21']+.5+i*.95,tambor(46),.36) for i in range(6)]
 ped(g['tMo'],g['tJ'],(26,38,44,50),.44,1400,.12); pulso(g['tMo'],g['tJ'],38,.24,.45,1.0)
 # ela
-MUDO3=(g['tJ']-.02,.16); acorde(g['tJ']+.14,1.4,'Dm',1.4,3000,1.5,.8); poe(g['tJ']+.14,timp(38),1.1); [poe(g['tJ']+.14,coro(k,2.2),.42) for k in(62,65,69,74)]; mel(g['tJ']+.18,[(k+0,d*.75) for k,d in MASC],1.2); ped(g['t23'],w(24,'aqui')-.1,(38,50,57),.22,700,.7); mel(g['t23']+.2,MASC,1.0,caixa)
-brinca(w(24,'aqui')-.05,g['t24c'],.32,('Dm','E'),.21,(None,)*8)
+MUDO3=(g['tJ']-.02,.16); acorde(g['tJ']+.14,1.4,'Dm',1.4,3000,1.5,.8); poe(g['tJ']+.14,timp(38),1.1); [poe(g['tJ']+.14,coro(k,2.2),.42) for k in(62,65,69,74)]; mel(g['tJ']+.18,[(k+0,d*.75) for k,d in MASC],1.2); ped(g['t23'],g['t24c'],(38,50,57),.22,700,.7); mel(g['t23']+.2,MASC,1.0,caixa)
 pulso(g['t24c'],g['tEy'],38,.18,.42,.9); ped(g['t24c'],g['tEy'],(38,45,50,57),.34,1800,.1); mel(g['tAj'],[(86,.2),(89,.2),(93,.4)],1.1); golpe(g['tEy'],'E',1.5,.9); poe(g['tEy'],metais(40,.9),.4); epica(w(25,'ela')+.1,g['t26'],['Dm','F','G','E'],.160,1.0,T3,1.0)
 # a luta
 luta(g['t26'],g['t26b'],['Dm','Am'],.17,1.0); pesada(g['t26b'],g['t28'],[38,41],.40,1.05); golpe(g['t26b']+.75,'Dm',1.3,.5)
 esgrima(g['t28'],g['t29'],['F','C','G'],.180,1.05,MEL); fanf(g['t28c'],[76,81,84,88],.07,.9); esgrima(g['t29'],g['tCo'],['E'],.165,1.15,MEL[3:]+MEL[:3]); fanf(w(29,'fogo')-.05,[81,84,88,93],.08,1.0)
 epica(g['tCo'],g['t30'],['Am','F'],.150,1.1,T3,1.2); golpe(g['tCo']+.62,'Am',1.0,.4); golpe(g['tE1']+.38,'Dm',1.0,.4)
 luta(g['t30'],g['tAd'],['Dm','Am'],.17,1.05); epica(g['tAd'],g['t31b']-.62,['Dm','Bb','E'],.150,1.1,T3,1.2); mel(g['tSu']+.2,[(93,.15),(89,.15),(86,.15),(81,.3)],1.1); golpe(g['tSu']+1.70,'Dm',1.2,.4)
-ped(g['t31b']-.6,g['t31c'],(38,50,57,62),.26,800,.5); mel(g['t31b'],[(k,d*.7) for k,d in MASC],.9,caixa); fanf(w(31,'mágica')-.05,[77,81,84,89],.09,1.0); valsa(g['t31c'],w(32,'eu')-.1,['F','G'],.36,1.0,T2,1.2,2400); fanf(w(32,'um')-.05,[79,84,88,91],.08,.9)
+ped(g['t31b']-.6,g['t31c'],(38,50,57,62),.26,800,.5); mel(g['t31b'],[(k,d*.7) for k,d in MASC],.9,caixa); fanf(w(31,'mágica')-.05,[77,81,84,89],.09,1.0); valsa(g['t31c'],g['tZg']-.05,['G'],.36,1.0,T2,1.2,2400)
 epica(g['tZg']-.05,g['tDo'],['Am','F','Dm','E'],.146,1.15,T3,1.1)
 for i,t0 in enumerate(g['tK']): acorde(t0,.32,['Am','F','Dm','E'][i],.9,3000,.4,1.1); poe(t0,timp((45,41,38,40)[i]),1.0)
 ped(g['tDo'],g['tX'],(45,52,57,64),.30,2400,.1); acorde(g['tX'],1.2,'Am',1.6,3000,1.6,1.5); poe(g['tX'],timp(33),1.2); ped(g['tX']+.3,g['t34'],(45,57,64),.24,1200)
@@ -84,14 +82,17 @@ t6=w(36,'vitória')-.05; fanf(t6,[72,76,79,84],.12,1.2); poe(t6,timp(48),.9); ac
 valsa(g['t37'],w(37,'peraí')-.1,['C','G'],.36,1.0,T2,1.3,2400); brinca(w(37,'peraí')-.05,g['tL2'],.34,('F','E')); sobe(g['tL2'],g['t38'],(57,64,69,72),.42); golpe(w(37,'levante')-.03,'Am',1.2,.9); MUDO5=(g['t38'],.0)
 poe(w(38,'cinco'),pizz(52),.5); poe(w(38,'cinco')+.3,pizz(48),.5); poe(w(38,'vida')+.1,pizz(45),.5); valsa(w(39,'deixa')-.05,g['tSm'],['F','C','F','G'],.40,.85,T2,1.1,1900)
 # ela sumiu
-poe(g['tSm'],caixa(93),.3); ped(g['tSm'],g['t42'],(38,50,57),.18,650,.4); mel(g['tSm']+.35,MASC,.9,caixa); mel(g['t41b']+.1,[(k,d*.8) for k,d in MASC],1.0)
+poe(g['tSm'],caixa(93),.3); ped(g['tSm'],g['t42'],(38,50,57),.18,650,.4); mel(g['tSm']+.35,MASC,.9,caixa)
 # relojoeiro
 acorde(g['t42'],2.0,'C',1.2,3000,1.0,.6); [poe(g['t42']+i*.13,caixa(84+[0,4,7,12,16,12,7,4][i%8]),.20) for i in range(28)]; fanf(w(42,'relojoeiro')-.05,[76,79,84,88,91],.09,1.1); valsa(g['t42']+1.6,g['t42c'],['F','G'],.40,.9,T2,1.2,2400); golpe(w(42,'cheios')-.05,'E',1.1,.6)
-valsa(g['t42c']+.95,w(43,'mas')-.1,['Am','Dm'],.40,.7,T1,.9,1300); valsa(w(43,'mas')-.05,g['t44'],['F','E'],.40,.95,T2,1.2,2000); mel(w(43,'mas'),[(84,.4),(81,.4),(77,.8),(80,.6)],1.0)
+valsa(g['t43'],w(43,'mas')-.1,['Am','Dm'],.40,.7,T1,.9,1300); valsa(w(43,'mas')-.05,g['tNv'],['F','G'],.40,.95,T2,1.2,2000); mel(w(43,'mas'),[(84,.4),(81,.4),(77,.8)],1.0)
+t7=w(36,'nível')-.05; sobe(g['tNv'],t7,(60,64,67),.4); fanf(t7,[72,76,79,84,88],.09,1.2); acorde(t7,1.2,'C',1.3,2800,.9,.8)
+ped(g['tMs'],g['t51'],(33,45,52),.30,900,.5); golpe(w(50,'masmorra')-.08,'Dm',1.2,.9); pulso(w(50,'masmorra')+.5,g['tMr'],38,.40,.4,.6); epica(g['tMr'],g['t51']-.05,['F','G','C'],.170,.85,T3,.9)
+brinca(g['t51'],g['t52'],.36,('F','C')); golpe(g['t52']+.12,'Dm',1.3,.7); ped(g['t52'],g['t53'],(38,45,50,56),.34,1100,.3); mel(w(52,'ela'),[(k,d*.6) for k,d in MASC],.9,caixa); golpe(g['t53'],'E',.8,.5)
 # votação
-epica(g['t44'],g['TB'][2]+.3,['Dm','Bb','E'],.150,1.0,T3,1.1)
-for t0,k in(*zip(g['TA'],(45,41,40)),*zip(g['TB'],(45,41,40))): poe(t0,timp(k),1.0); [poe(t0,corda(k+j,.4,1900),.20) for j in(12,19,24)]
-fanf(g['TB'][2]+.32,[76,81,84,88],.11,1.0)
+epica(g['t44'],g['tCm'],['Dm','Bb','E'],.150,1.0,T3,1.1)
+for t0,k in((g['tVA'],45),(g['tVB'],41),(g['tMV'],45),(g['tOV'],40)): poe(t0,timp(k),1.0); [poe(t0,corda(k+j,.4,1900),.20) for j in(12,19,24)]
+fanf(g['tCm'],[76,81,84,88],.11,1.0)
 for a,d in(MUDO,MUDO2,MUDO3,MUDO4):
     corta(a,d)
 VZL=(MUDO,MUDO4)
