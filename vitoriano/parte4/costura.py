@@ -1,7 +1,7 @@
 # costura.py: python3 costura.py . Alinha cada voz com o roteiro, corta por linha e monta narracao.wav, tempos.json e legenda.json
 import json,subprocess,re,unicodedata,difflib,numpy as np
 from scipy.io import wavfile
-SR=48000; P=json.load(open('voz/palavras.json')); VOZ={'O':'J1','S':'S1','Q':'Q1','M':'M1'}; PRE={'MASCARADA: ':'M','SISTEMA: ':'S','QUEBRA-MAGOS: ':'Q'}
+SR=48000; P=json.load(open('voz/palavras.json')); VOZ={'O':'J1','S':'S1','Q':'Q1','M':'M1','B':'J3','C':'J4'}; PRE={'OSVALDOB: ':'B','OSVALDOC: ':'C','MASCARADA: ':'M','SISTEMA: ':'S','QUEBRA-MAGOS: ':'Q'}
 n=lambda s:re.sub(r'\W','',unicodedata.normalize('NFD',s.lower()).encode('ascii','ignore').decode()); NUM={'noventa':'90','tres':'3','cinquenta':'55','vinte':'20','um':'1','quinze':'15','dez':'10','cinco':'5','sessenta':'60','trinta':'30'}; TR={'araize':'arise','brazinha':'brasinha','carmezim':'carmesim'}
 LI=[]
 for l in open('roteiro.txt').read().strip().split('\n'):
@@ -31,7 +31,7 @@ for k,f in VOZ.items():
         for q in range(i,j): d=(b-a)*L[q-i]/sum(L); t[q]=(c,c+d); c+=d
         i=j
     for (i,j,w),x in zip(S,t): T[i]=T[i] or []; T[i].append([w,*x])
-for k in 'SQM': A[k]*=alto(A['O'])/alto(A[k])*{'S':.95,'Q':1.05,'M':1.0}[k]
+for k in 'SQMBC': A[k]*=alto(A['O'])/alto(A[k])*{'S':.95,'Q':1.05,'M':1.0,'B':1.0,'C':1.0}[k]
 def vale(a,t0,t1):
     X=[int(x*SR) for x in np.arange(t0,max(t1,t0+.02),.005)]; return min(X,key=lambda x:rms(a[max(0,x-360):x+360]))/SR
 # corte de cada linha no ponto mais quieto entre ela e a vizinha da mesma voz

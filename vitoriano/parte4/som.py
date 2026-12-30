@@ -37,43 +37,47 @@ def dano(t,v=1): poe(t,bum(.35,150,55,.10),.6*v); poe(t+.03,wh(.4,1600,200),.3*v
 def ronco(t,v=.2): faixa(t,.9,60,260,v,1)
 def gonzo(t,v=1): pisao(t,v)
 # 1. voto
-fogo(0,1.9,.55); x=wh(1.9,80,3200); poe(0,x*np.linspace(.3,1,len(x)),.65); boom(K['tTr'],.9); fogo(K['tTr'],1.0,.5); poe(K['tTr']+.34,bri(1.2,1300),.28); poe(K['tTr']+.34,wh(1.0,120,2800),.4); poe(w(0,'caídos',1)-.05,bum(1.0,150,40,.28),.9)
+rugido(0,1.0,.8); fogo(0,2.2,.75); boom(.02,.8); x=wh(1.0,90,4200); poe(.42,x*np.linspace(.2,1,len(x)),.9); fogo(1.0,.9,.9); poe(1.28,wh(.34,7000,260),1.0); poe(1.35,bum(.9,150,38,.28),.8); poe(1.95,wh(.35,2600,200),.5); faixa(1.9,2.0,60,420,.22,1); boom(K['tTr']+.32,.9); poe(K['tTr']+.34,bri(1.2,1300),.28); poe(K['tTr']+.34,wh(1.0,120,2800),.4); poe(w(0,'caídos',1)-.05,bum(1.0,150,40,.28),.9)
+def surge(t,d,v=1): faixa(t,d,26,190,.8*v,.7); poe(t,wh(d,60,1500),.5*v); poe(t+.05,bum(1.0,85,28,.35),.8*v); poe(t+d*.86,bri(.9,900),.30*v); poe(t+d*.86,wh(.25,3800,300),.45*v)
 poe(w(1,'exército')-.1,wh(.3,300,4500),.3)
 poe(K['tAr'],bum(1.5,130,34,.45),1.1); poe(K['tAr']-.1,wh(.3,300,7000),.6); faixa(K['tAr'],.9,60,900,.5,.5)
 for i in range(7): chilro(K['tNa']+.35+i*.19,.05,4100,4300,.07,.5)   # grilo
-pio(K['tNa']+.55,.10,-.3); [ronco(K['t3b']+.2+i*1.1,.16) for i in range(1)]; ronco(K['t3']+.2,.10)
-poe(w(3,'arise')+.30,metal(.35,1700,.06),.3); poe(w(3,'arise')+.42,metal(.3,1900,.05),.22); poe(w(3,'arise',1)-.05,wh(.3,250,5000),.4); ronco(w(3,'arise',1)+.55,.34); faixa(w(4,'quis')+.0,.25,300,900,.05,1)
+pio(K['tNa']+.55,.10,-.3); pio(w(3,'arise',1)+.50,.22,-.1); pio(w(3,'arise',1)+1.05,.20,.1); pio(K['t3']+.15,.06)
+poe(w(3,'arise')+.30,metal(.35,1700,.06),.3); poe(w(3,'arise')+.42,metal(.3,1900,.05),.22); poe(w(3,'arise',1)-.05,wh(.3,250,5000),.4); faixa(w(4,'quis')+.0,.25,300,900,.05,1)
 # levante-se
-boom(w(4,'levante')-.02,.95); faixa(K['tLv']+.2,2.2,28,220,.75,.7); poe(K['tLv']+.2,wh(2.0,60,1500),.45); [poe(K['tLv']+.5+i*.2,metal(.4,600+90*i,.1),.24,(-.4,.4)[i%2]) for i in range(7)]; pisao(K['t5']-.35,.8)
+boom(w(4,'levante')-.02,.95); surge(K['tLv']+.15,(K['t5']-K['tLv'])*.95); [poe(K['tLv']+.5+i*.2,metal(.4,600+90*i,.1),.24,(-.4,.4)[i%2]) for i in range(7)]; pisao(K['tLv']+.84*(K['t5']-K['tLv']),1.0)
 poe(K['t5']+.15,bri(1.4,900),.34); poe(K['t5']+.15,bum(.8,120,40,.25),.8); placaS(w(5,'quebra')); dano(w(5,'sessenta'),1.2); poe(w(5,'sessenta'),ossos(6,.3),.3)
 # fogo
-rugido(K['tFo'],1.0,.55); fogo(K['tFo']+.1,2.0,.6); x=wh(1.9,70,4200); poe(K['tFo']+.15,x*np.linspace(.1,1,len(x)),.7); sg(K['tPr'],6,.125,.45); ti=K['t7']+.28; boom(ti,1.1); fogo(ti,3.0,.6); poe(ti,metal(1.6,520,.45),.5); faixa(ti,3.0,80,900,.35,.6)
+poe(K['tFo']-.05,wh(.4,200,2600),.5); fogo(K['tFo']+.1,2.0,.6); x=wh(1.9,70,4200); poe(K['tFo']+.15,x*np.linspace(.1,1,len(x)),.7); sg(K['tPr'],6,.125,.45); ti=K['t7']+.28; boom(ti,1.1); fogo(ti,3.0,.6); poe(ti,metal(1.6,520,.45),.5); faixa(ti,3.0,80,900,.35,.6)
 poe(w(8,'levantem')-.02,bum(.7,140,42,.2),.85); poe(w(8,'levantem'),bri(1.0,1200),.2)
-for i in range(3): poe(K['t9']+.05+i*.15,bum(.25,260+60*i,120,.06),.5); chilro(K['t9']+.15+i*.17,.17,[900,1200,800][i],[1900,2400,1700][i],.16,(-.4,0,.4)[i])
-sg(K['t9']+.3,12,.11,.16); placaS(w(9,'três')); dano(w(9,'quinze'),.9)
+for i in range(3): surge(K['t9']+i*.13,.62,.42); chilro(K['t9']+.62+i*.13,.19,[900,1200,800][i],[1900,2400,1700][i],.16,(-.4,0,.4)[i])
+sg(K['tCr']+.1,12,.11,.16); placaS(w(9,'três')); dano(w(9,'quinze'),.9)
 for i in range(7): chilro(w(10,'quinze')+.1+i*.22,.09,[1000,1300,850][i%3],[1900,2400,1600][i%3],.11,(-.4,0,.4)[i%3])
 chilro(w(10,'pelo')+.2,.12,1300,1900,.25,.3)
 # atropelo
-rugido(K['tGa'],.75,.7); x=wh(.62,60,3500); poe(K['tGa'],x*np.linspace(.2,1,len(x)),.85); poe(K['tHt'],bum(1.4,130,32,.4),1.2); poe(K['tHt'],ossos(12,.4),.45); poe(K['tHt']+.65,ossos(7,.25),.35); poe(K['tHt']+.65,bum(.6,120,45,.15),.7)
-[poe(K['t11']+i*.6,bum(.2,80,48,.07),.5) or poe(K['t11']+.16+i*.6,bum(.2,70,45,.06),.32) for i in range(2)]; poe(K['t11b'],bum(2.0,130,30,.7),1.1); fogo(K['t11b'],2.2,.65); asaD(K['t11b']+.5,.7); asaD(K['t11b']+1.1,.6); placaS(w(11,'despertado')-.05)
+
+poe(K['t11b'],bum(2.0,130,30,.7),1.1); fogo(K['t11b'],2.2,.65); asaD(K['t11b']+.5,.7); asaD(K['t11b']+1.1,.6); placaS(w(11,'despertado')-.05)
 fogo(K['t12'],3.8,.13); poe(w(12,'gênios')-.08,wh(.2,400,6000),.4)
+# esse mesmo golpe: carga, corrida, explosão, joelhos, espada
+rugido(K['t45']-.05,.7,.7); fogo(K['t45'],2.6,.35); poe(w(46,'é')-.05,wh(.22,400,6000),.4); [pisao(K['tRn']+.08+i*.2,.42) for i in range(5)]; x=wh(.86,80,4600); poe(K['tRn']+.26,x*np.linspace(.15,1,len(x)),.9); rugido(K['tRn']+.1,.5,.4); poe(K['tRn']+.26,bum(.6,190,50,.2),.8)
+ti=K['tIm']; boom(ti,1.25); fogo(ti,1.7,.8); poe(ti,metal(1.6,520,.45),.6); faixa(ti,1.8,60,900,.45,.5); poe(K['tSd'],wh(1.3,300,2600),.45); faixa(K['tSd'],1.5,500,3400,.22,.6); [poe(K['tCo2']+i*.16,passo(),.55,(-.2,.2)[i%2]) for i in range(12)]; ronco(K['tCo2'],.3); boom(w(47,'fogo')-.10,.6); fogoC(w(47,'fogo')-.08,.8); fogo(w(47,'fogo')-.08,1.5,.5)
 # o combo
 def ataque(t0,tc): asaD(t0,.7); x=wh(tc-t0,130,5000); poe(t0,x*np.linspace(.2,1,len(x)),.6)
 ataque(K['t13'],K['tT1']); poe(K['tT1'],metal(1.8,1700,.5),.55); boom(K['tT1'],1.2); fogo(K['tT1'],1.5,.6); faixa(K['tT1']+.2,1.3,200,900,.14,1)
-rugido(K['t14']+.02,1.1,.6); placaS(w(14,'dano')); pisao(K['t14b']+.38,.9); fogo(K['t14b'],.8,.3); fogo(K['t15'] if 't15' in K else w(15,'metade'),2.6,.12)
+rugido(K['t14']+.02,1.1,.6); placaS(K['t14']+.02); fogo(K['t15'],2.6,.12)
 # relógio
 tique(K['tCk'],7,.12,.45); poe(K['tCk'],bum(.9,110,36,.3),.8); x=wh(.85,3500,120); poe(K['tCk'],x,.45)
 y=nar[int((K['tCk']-2.75)*SR):int((K['tCk']-.05)*SR)][::-1][::2]*np.linspace(.6,1,len(nar[int((K['tCk']-2.75)*SR):int((K['tCk']-.05)*SR)][::2])); poe(K['tRw'],y[:int(1.30*SR)],.55)
 faixa(K['tRw'],1.33,900,6000,.22,.8); [poe(K['tRw']+i*.17,wh(.16,5200,500),.35,(-.5,.5)[i%2]) for i in range(8)]; tique(K['tRw'],16,.08,.22); poe(K['t16']-.06,bum(.4,240,60,.09),.7)
 ataque(K['t16'],K['t16']+1.0); poe(K['tU2'],wh(.25,3000,300),.3); [poe(w(16,'eu')+.1+i*.3,bri(.3,1900),.05) for i in range(2)]
-poe(K['t17'],bri(1.6,700),.3); tique(K['t17'],9,.25,.2); placaS(w(17,'tempo')); rugido(K['t17b']+.5,1.2,.35); poe(w(17,'cheia'),bri(.9,1600),.2)
+poe(K['t17'],bri(1.6,700),.3); tique(K['t17'],9,.25,.2); placaS(w(17,'tempo')); rugido(w(17,'restaurado')+.45,1.1,.35); poe(w(17,'restaurado')+.15,bri(.9,1600),.2)
 pisao(w(18,'roubo')-.02,.5); poe(w(19,'o')-.10,wh(.22,300,8000),.7); poe(w(19,'o')+.05,metal(1.2,620,.35),.3); poe(w(20,'eu')-.1,metal(.8,520,.2),.25); poe(w(20,'mim')-.05,metal(.9,640,.25),.35)
-rugido(K['tCh'],1.1,.85); [poe(K['tCh']+i*.2,wh(.2,150,2200),.5,(-.4,.4)[i%2]) for i in range(5)]; poe(K['tCh']+.5,wh(.55,300,3200),.6); x=wh(.58,50,2600); poe(K['tPa'],x*np.linspace(.2,1,len(x)),1.0)
-ts=K['tSl']; poe(ts,bum(2.4,120,26,.8),1.3); faixa(ts,1.6,26,160,.9,.4); fogo(ts,1.3,.6); poe(ts,metal(1.4,430,.4),.4); poe(ts+.05,ossos(14,.5),.45)
+espadona(K['tQg'],1.2); rugido(K['tQg']+.05,.8,.8); poe(K['tPa'],wh(.45,120,900),.4); faixa(K['tPa'],.5,60,400,.3,1); x=wh(.44,90,5200); poe(K['tSl']-.44,x*np.linspace(.15,1,len(x)),1.0)
+ts=K['tSl']; poe(ts,bum(2.4,120,26,.8),1.3); poe(ts,wh(.16,2500,9500),.7); faixa(ts,1.6,26,160,.9,.4); fogo(ts,1.3,.6); poe(ts,metal(1.4,430,.4),.4); poe(ts+.05,ossos(14,.5),.45)
 # um de vida
 [poe(K['t21']+.5+i*.95,bum(.2,76,46,.07),.42) or poe(K['t21']+.68+i*.95,bum(.2,66,43,.06),.28) for i in range(6)]; faixa(K['t21'],6.0,200,900,.05,1)
 rugido(K['tMo'],.8,.5); fogo(K['tMo']+.1,.85,.5); x=wh(.95,70,4800); poe(K['tMo'],x*np.linspace(.1,1,len(x)),.7)
-tj=K['tJ']+.14; poe(tj,bum(1.4,110,34,.4),.8); poe(tj,wh(1.3,2600,180),.45); [poe(tj+i*.28,wh(.24,400,3600),.42,(-.5,.5)[i%2]) for i in range(4)]; poe(tj,bri(2.0,1500),.2); poe(K['t23']+.05,passo(),.6); poe(K['t23']+.1,bri(1.2,1900),.10); faixa(K['t23'],3,300,1200,.05,1)
+tj=K['tJ']+.14; poe(tj,bum(1.4,110,34,.4),.8); poe(tj,wh(1.3,2600,180),.45); [poe(tj+i*.28,wh(.24,400,3600),.42,(-.5,.5)[i%2]) for i in range(4)]; poe(tj,bri(2.0,1500),.2); pisao(K['t23']+.16,.55); poe(K['t23']+.17,passo(),.7); poe(K['t23']+.1,bri(1.2,1900),.10); faixa(K['t23'],3,300,1200,.05,1)
 [poe(w(24,'ali'),wh(.2,400,4000),.25)]
 # adaga no olho
 tr=K['t24c']+.52; poe(tr-.42,metal(.6,3100,.15),.25); poe(tr-.12,wh(.24,500,9000),.75); voa(tr,K['tEy']-tr,1.3); x=wh(K['tEy']-K['tAj'],200,6500); poe(K['tAj'],x*np.linspace(.1,1,len(x)),.55); te=K['tEy']; poe(te,bri(1.6,2900),.42); poe(te,metal(1.6,2300,.5),.55); boom(te,1.1); [poe(te+.05+i*.06,bri(.5,3000+rg.uniform(-600,900)),.13,rg.uniform(-.6,.6)) for i in range(9)]
@@ -83,7 +87,7 @@ poe(K['t26'],metal(1.0,1500,.3),.25); fogo(K['t26'],.8,.3); [pisao(K['t26b']+.05
 agua(w(28,'água')-.04,.8,.8); chilro(w(28,'gotinha')+.1,.16,900,1900,.2); gelo(w(28,'gelo')-.04,1.0); faixa(w(28,'gelo'),.7,2500,8000,.18,.5); chilro(w(28,'geladinho')+.1,.16,1200,2400,.2)
 faixa(K['t28c'],K['tCo']-K['t28c']+.4,1400,5200,.22,.7); poe(K['t28c'],wh(1.4,250,3000),.4); chilro(w(29,'brasinha')+.1,.18,800,1700,.2); boom(w(29,'fogo')-.05,.7); fogo(w(29,'fogo')-.05,1.9,.6)
 fogoC(K['tCo']+.60,1.25); rugido(K['tCo']+.7,.7,.3); te1=K['tE1']+.36; poe(te1-.3,wh(.3,400,6000),.5); adagaS(te1,1.2)
-[poe(K['t30']+.1+i*.3,wh(.14,1200,9000),.42,(-.7,.7)[i%2]) for i in range(5)]
+for i,t0 in enumerate(K['tR']): voa(t0-.36,.2,1.2); tele(t0-.14,.9,(-.3,.3)[i%2]); adagaS(t0,1.05)
 poe(K['tAd'],wh(.3,400,8000),.6); voa(K['tAd']+.05,.9,1.2); tele(K['tSu']+.45); [poe(K['tSu']+.6+i*.2,wh(.18,500,4000),.4,(-.4,.4)[i%2]) for i in range(5)]; tq=K['tSu']+.74*(w(31,'peraí')-.14-K['tSu']+.1); adagaS(tq,1.3); pisao(tq,.8); rugido(tq+.05,.5,.35)
 tb1=K['t31b']; voa(tb1+.1,1.1,.7); d1=K['t31c']-tb1; tele(tb1+.55*d1,1.2); poe(K['t31b']-.05,wh(.5,3500,150),.4)
 poe(w(31,'mágica')-.08,bri(1.0,2100),.24); [poe(w(32,'esse')+.2+i*.45,wh(.14,1200,9000),.18,(-.7,.7)[i%2]) for i in range(3)]; ui(w(32,'um'),.5)
@@ -93,14 +97,14 @@ for i,t0 in enumerate(K['tK']):
 z0=K['tZg']; zd=(K['tK'][0]-.30-z0)/2; [ (voa(z0+i*zd,.12,1.2), tele(z0+i*zd+.42*zd,1.0,(-.3,.3)[i]), adagaS(z0+i*zd+.62*zd,1.0)) for i in range(2)]
 ataque(K['tDo'],K['tX']); fogoC(K['tX'],1.3); adagaS(K['tX'],1.3); boom(K['tX'],1.1); faixa(K['tX'],1.3,1200,5000,.14,1)
 rugido(K['t34'],.8,.8); fogo(K['t34'],1.6,.6); tm=w(34,'minha')-.12; poe(tm-.10,wh(.25,3000,300),.5); poe(tm,bri(1.0,1800),.32); poe(tm,bum(.5,260,70,.1),.6); poe(K['tMg'],bri(.8,1400),.2)
-poe(K['t35'],bum(1.2,120,36,.4),.8); fogo(K['t35'],2.6,.4); asaD(K['t35']+.2,.7); asaD(K['t35']+.95,.7); asaD(K['t35']+1.7,.7)
+poe(K['tEs']+.02,wh(.45,200,6000),.6); poe(K['tEs']+.38,bum(1.4,110,32,.45),1.0); poe(K['tEs']+.38,metal(1.4,900,.4),.5); fogo(K['tEs']+.3,1.2,.7); fogo(K['t35'],2.6,.4); asaD(K['t35']+.2,.7); asaD(K['t35']+.95,.7); asaD(K['t35']+1.7,.7)
 x=wh(1.12,90,6800); poe(K['tMe'],x*np.linspace(.1,1,len(x)),1.0); fogo(K['tMe'],1.0,.4); tb=K['tBO']; poe(tb,metal(2.2,1800,.6),.65); poe(tb,bum(2.6,125,26,.9),1.35); fogo(tb,1.6,.8); faixa(tb,1.6,28,160,.8,.4); rugido(K['tQd']-.1,.8,.5); tq=K['tQd']+.62; poe(tq,bum(2.2,95,24,.8),1.3); faixa(tq,1.5,28,300,.8,.4); poe(tq+.1,metal(1.2,380,.3),.3)
 # vitória
-ui(w(36,'vitória')-.03,1.2); poe(w(36,'vitória'),bri(1.8,1500),.24); ui(w(36,'nível')-.02,1.2); poe(w(36,'nível'),bri(1.2,1900),.22); poe(K['t37']+.02,bri(.8,1700),.2)
+ui(w(36,'vitória')-.03,1.2); poe(w(36,'vitória'),bri(1.8,1500),.24); poe(K['t37']+.02,bri(.8,1700),.2)
 poe(K['tV2'],bri(.9,1300),.24); poe(K['tV2'],bum(.6,150,45,.18),.55); boom(w(37,'levante')-.02,.9); faixa(w(37,'levante'),.9,60,800,.4,.6); poe(K['t38'],wh(.3,2600,200),.45); placaS(w(38,'custo')); dano(w(38,'cinco'),.9); ronco(w(39,'deixa')+.3,.40); ronco(w(39,'deixa')+1.7,.24)
-tele(K['tSm'],.8,.4); faixa(K['tSm'],3.0,300,1500,.05,1); poe(w(40,'cadê')-.1,wh(.2,400,4500),.3); poe(K['t41']+.05,wh(.7,2400,500),.16); faixa(K['t41b'],2.2,300,1600,.06,1); [sg(K['t41b']+.9,6,.2,.10)]
+faixa(K['tSm'],3.0,300,1500,.05,1); poe(w(40,'cadê')-.1,wh(.2,400,4500),.3); poe(K['t41']+.05,wh(.7,2400,500),.16); faixa(K['t41b'],2.2,300,1600,.06,1); None
 # relojoeiro
-poe(K['t42'],bri(2.4,1000),.34); poe(K['t42'],wh(1.4,120,2600),.35); tique(K['t42']+.1,18,.21,.20); placaS(w(42,'relojoeiro')-.04); placaS(w(42,'volta')); poe(w(42,'volta')+.1,wh(.7,4000,300),.3)
+poe(K['t42'],bri(2.4,1000),.34); poe(K['t42'],wh(1.4,120,2600),.35); tique(K['t42']+.1,18,.21,.20); placaS(w(42,'relojoeiro')-.04); placaS(K['t42b']+.05); poe(K['t42b']+.1,wh(.7,4000,300),.3)
 for i in range(3): poe(K['t42c']+i*.10-.03,wh(.14,500,5000),.3,(-.4,0,.4)[i]); poe(K['t42c']+.07+i*.10,bum(.25,210,85,.05),.4); poe(K['t42c']+.07+i*.10,metal(.3,1500+250*i,.05),.28)
 tc=w(42,'cheios')-.05; poe(tc,bum(.5,130,55,.15),.75); poe(tc,metal(.5,420,.12),.35); poe(tc+.14,bum(.4,115,50,.12),.5)
 # votação
@@ -117,10 +121,10 @@ for W in sorted(Lp.values(),key=lambda W:W[0]['a']):
     a0,b0=W[0]['a'],W[-1]['b']; y=v[int(a0*SR):int(b0*SR)]; r=np.array([np.sqrt((y[i:i+2400]**2).mean()) for i in range(0,max(1,len(y)-2400),2400)]); l=20*np.log10(np.sqrt((r[r>r.max()*.15]**2).mean())); g1=min(9,.65*(-19-l)); gx+=[a0-.06,b0+.04]; gy+=[g1,g1]
 v*=10**(np.interp(tt,gx,gy)/20)
 e=np.convolve(np.abs(v),np.ones(4800)/4800,'same'); duck=1-.35*np.clip(e/.08,0,1)
-G=X[:N]*.55*duck[:,None]; q1=np.interp(tt,[K['tAr']-.1,K['tAr'],K['tNa'],K['tNa']+.2,K['tGa'],K['tGa']+.3,K['t11'],K['t11']+.2,K['tCh'],K['tPa'],K['t21'],K['t21']+.4,K['tMe'],K['tBO'],K['t36']-.2,K['t36']],[1,.6,.6,1,1,.75,.75,1,1,.68,.68,1,1,.66,.66,1]); G*=q1[:,None]
+G=X[:N]*.55*duck[:,None]; q1=np.interp(tt,[K['tAr']-.1,K['tAr'],K['tNa'],K['tNa']+.2,K['tIm']-.1,K['tIm'],K['tSd'],K['tSd']+.3,K['tCh'],K['tPa'],K['t21'],K['t21']+.4,K['tMe'],K['tBO'],K['t36']-.2,K['t36']],[1,.6,.6,1,1,.75,.75,1,1,.68,.68,1,1,.66,.66,1]); G*=q1[:,None]
 e2=maximum_filter1d(np.convolve(np.abs(v),np.ones(2400)/2400,'same')[::480],50); e2=np.interp(np.arange(N),np.arange(len(e2))*480,np.convolve(e2,np.ones(40)/40,'same'))
 mu=wavfile.read('musica.wav')[1].astype(float)/32768; M=np.zeros((N,2)); m=min(N,len(mu)); M[:m]=mu[:m]  # trilha composta (musica.py)
 q2=np.interp(tt,[K['tK'][0]-.2,K['tK'][0],K['tX']+.8,K['tX']+1.0,K['tBO']-.2,K['tBO'],K['tQd']+.8,K['tQd']+1.1],[1,.85,.85,1,1,.85,.85,1]); q2*=np.interp(tt,[K['t28']-.1,K['t28'],K['tCo']-.1,K['tCo'],K['tSm'],K['tSm']+.3,K['t42'],K['t42']+.1],[1,1.8,1.8,1,1,1.7,1.7,1.15]); M*=(.36*(1-.38*np.clip(e2/.06,0,1))*q2)[:,None]; M[-int(.35*SR):]*=np.linspace(1,0,int(.35*SR))[:,None]
 db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
-for n,a,b in(('voto',0,4.7),('arise',8,10.4),('fogo',26,30),('atropela',42.3,45),('golpe',51.8,55),('volta',61.3,62.6),('queda',79.8,82),('fim',86.2,88.3),('ela',89.3,93),('olho',97,100),('gelo',106.7,112.9),('corte',113,115.7),('combo',127.5,131.8),('final',138,141),('vitoria',141,147),('fita',157,163),('relog',163,169),('voto2',172.6,178)): i,j=int(a*SR),int(b*SR); print(f'{n:9} voz {db(v[i:j]):6.1f} musica {db(M[i:j]):6.1f} efeitos {db(G[i:j]):6.1f}')
+for n,a,b in(('abre',0,2),('surge',K['tLv'],K['t5']),('explode',K['tIm'],K['tSd']),('fala47',P(47,'eu'),P(47,'fogo')),('golpe',K['t13'],K['t15']),('volta',K['tRw'],K['t16']),('rabo',K['tPa'],K['t21']),('ela',K['tJ'],K['t24c']),('rapida',K['tR'][0]-.4,K['tAd']),('combo',K['tK'][0],K['tX']+1),('espada',K['tEs'],K['t35']),('final',K['tMe'],K['t36']),('fita',K['t41'],K['t42']),('voto2',K['t44'],FIM-.5)): i,j=int(a*SR),int(b*SR); print(f'{n:9} voz {db(v[i:j]):6.1f} musica {db(M[i:j]):6.1f} efeitos {db(G[i:j]):6.1f}')
 Y=np.tanh((v[:,None]*.95+G+M)*1.1)*.86; Y[-3000:]*=np.linspace(1,0,3000)[:,None]; wavfile.write('som_filme.wav',SR,(Y*32767).astype(np.int16)); print('ok',FIM)
