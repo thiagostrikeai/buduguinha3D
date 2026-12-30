@@ -5,7 +5,7 @@ A=os.path.dirname(os.path.abspath(__file__));ent,sai=sys.argv[1:3];X=sys.argv[3:
 W,H=map(int,subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',ent],capture_output=True,text=True).stdout.strip().split(',')[:2])
 c=[0]+[x for x in json.load(open(A+'/cortes.json')) if x>.05];N=15
 TR={int(np.ceil(c[n-1]*30-1e-6)):(cor,f) for n,cor,f in [(28,(255,196,96),.85),(38,(255,170,120),.55),(40,(255,205,90),.95),(43,(255,196,96),.95)]}
-r=subprocess.Popen(['ffmpeg','-v','error','-i',ent,'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE);w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264',*X,'-pix_fmt','yuv420p',sai],stdin=subprocess.PIPE,stderr=subprocess.DEVNULL)
+r=subprocess.Popen(['ffmpeg','-v','error','-i',ent,'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE);w=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264',*X,'-pix_fmt','yuv420p',sai],stdin=subprocess.PIPE,stderr=subprocess.DEVNULL)
 yy,xx=np.mgrid[0:H,0:W];bok=np.random.default_rng(5)
 def luz(s,cor,f):   # vazamento de luz que atravessa a tela + bolinhas de brilho
     k=np.sin(np.pi*s);cx=(-.25+1.5*s)*W;d=np.exp(-(((xx-cx+(yy-H/2)*.25)/(W*.42))**2));o=d*k*f+.22*k*f
