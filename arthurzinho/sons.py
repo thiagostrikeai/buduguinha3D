@@ -21,6 +21,7 @@ for i,t in enumerate(c):
     if n==1 or n in calmo: continue
     fx.append([round(t-.1,3),'whoosh1' if i%2 else 'whoosh2',-3 if n in viradas else -9])
 def p(t,n,g,**o): fx.append([round(float(t),3),n,g,o])
+fx+=[[.02,'whoosh1',-9],[2.6,'whoosh2',-7]]   # título entra e sai
 a=q(1,'fogo')-.12;p(a,'chute',1);p(a,'lv_fogo',-5,ate=1.6,sai=.4);p(q(1,'raio')-.35,'lv_raio',-7,ate=1.2,sai=.3);p(q(1,'congela')-.1,'lv_gelo',-5,ate=1.6,sai=.4)
 E0,E1=c[42],c[66]
 for a,b,g in [(E0,c[50],-15),(c[50]+.2,c[53],-22),(c[54],E1,-15),(E1,c[71],-18)]: p(a,'torcida',g,dur=b-a,sai=.5)
