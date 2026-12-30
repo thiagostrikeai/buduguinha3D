@@ -13,10 +13,10 @@ const FICHAS = {
     torso: [[.80, .150, .10, .125], [.90, .152, .10, .128], [.98, .124, .088, .104], [1.045, .100, .080, .084], [1.14, .118, .098, .094], [1.215, .134, .122, .098], [1.29, .130, .094, .092], [1.33, .094, .066, .074], [1.358, .050, .046, .054], [1.45, .042, .041, .048]],
     pele: '#ffe8dc', rosto: { pele: '#ffe8dc', peleS: '#f6c3b4', rubor: '#ff8a9450', iris: ['#5c1034', '#c22a5c', '#ff8a86', '#ffd6b8', '#38061e'], cil: '#3c1a34', sob: '#a08ab4', boca: '#c0505c', nariz: '#f0a898', dobra: '#e09a94', olhoW: .0450, olhoH: .0375, irisR: .35, x: .0405, y: .0965, caido: -.02, cilW: .18, asa: .07, sobA: .0055, sobW: 8, bocaY: .034, cilios: 0 } },
 };
-for (const k in NOVOS) FICHAS[k] = { ...FICHAS.caetano, ...NOVOS[k] };
+for (const k in NOVOS) FICHAS[k] = { ...(NOVOS[k].fem ? FICHAS.aurora : FICHAS.caetano), ...NOVOS[k] };
 export { FICHAS };
 export function criaPersonagem(qual, o = {}) {
-  const D = FICHAS[qual], VR = D.v || {}, GR = VR.forte || 1, F = qual === 'aurora', rnd = sorte(F ? 7 : 3), grupo = new THREE.Group(), idx = {}, lista = [], nos = {};
+  const D = FICHAS[qual], VR = D.v || {}, GR = VR.forte || 1, F = qual === 'aurora' || !!D.fem, rnd = sorte(F ? 7 : 3), grupo = new THREE.Group(), idx = {}, lista = [], nos = {};
   const AN = 36 * RAD, A = { 1: V(Math.sin(AN), -Math.cos(AN), 0), [-1]: V(-Math.sin(AN), -Math.cos(AN), 0) }, J = {};
   const osso = (n, pai, p) => { const b = new THREE.Bone(); b.name = n; J[n] = p.clone(); if (pai) { nos[pai].add(b); b.position.subVectors(p, J[pai]); } else b.position.copy(p); idx[n] = lista.length; lista.push(b); nos[n] = b; return b; };
   osso('pelvis', null, V(0, D.pelvis, 0)); osso('spine', 'pelvis', V(0, D.spine, 0)); osso('chest', 'spine', V(0, D.chest, 0)); osso('neck', 'chest', V(0, D.neck, -.012)); osso('head', 'neck', V(0, D.head, -.008));
