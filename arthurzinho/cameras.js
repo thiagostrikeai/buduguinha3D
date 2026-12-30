@@ -5,10 +5,10 @@ export function cameras({ C, V, W, q, fim, clamp, lerp, suave, sai, sn, G }) {
   const gira = (u, c, { r, a, h, fov = 44, roll = 0, rit = 'corte', cx = 0, cz = 0, foco } = {}) => { const k = (typeof rit === 'function' ? rit : RITMO[rit])(clamp(u)), R = p2(r, k), A = p2(a, k) * G, m = V(p2(c[0], k), p2(c[1], k), p2(c[2], k)); return { pos: V(m.x + sn(A) * R, p2(h, k), m.z + Math.cos(A) * R), alvo: m, fov: p2(fov, k), roll: p2(roll, k), ...(foco ? { foco: foco(k) } : {}) }; };
   const snap = (T, t0, a, b, d = 0.15) => lerp(a, b, RITMO.chega((T - t0) / d)), vert = (u, alvo, dir, d0, d1, f, roll = 0) => ({ ...CAM.vertigem(clamp(u), alvo, dir, d0, d1, f, { ritmo: 'corte' }), roll });
   const cam = {
-    2: (u, T, t, c) => { const k = snap(T, q(1, 'fogo') - 0.12, 0, 1, 0.22); return { pos: V(lerp(6.5, 3.2, u), lerp(1.3, 1.9, u), lerp(2, 7.4, k)), alvo: V(lerp(0, 0.8, k), lerp(2.6, 3.3, k), -6), fov: lerp(48, 42, k), roll: lerp(-0.12, 0.04, u) }; },
+    2: (u, T, t, c) => { const k = snap(T, q(1, 'fogo') - 0.12, 0, 1, 0.22); return { pos: V(lerp(6.5, 3.2, u), lerp(1.3, 1.9, u), lerp(2, 7.4, k)), alvo: V(lerp(0, 0.8, k), lerp(2.6, 3.3, k), -6 - 5 * (1 - suave(clamp(t / 0.95)))), fov: lerp(48, 42, k), roll: lerp(-0.12, 0.04, u) }; },
     3: (u, T, t, c) => { const x = c.alvo.x + 1.2, a = lerp(62, -8, RITMO.corte(u)) * G; return { pos: V(x + sn(a) * 13.5, lerp(1.4, 3.0, u), -6 + Math.cos(a) * 13.5), alvo: V(x, 3.0, -6), fov: 48, roll: 0.09 }; },
     4: (u, T, t, c) => gira(u, [0, c.alvo.y + 0.4, -20], { r: [17, 21], a: [24, -30], h: [c.alvo.y - 6, c.alvo.y + 1], fov: 50, roll: [0.1, -0.06] }),
-    5: (u, T) => gira(u, [lerp(-0.6, 1.0, sai(u * 2)), 3.2, lerp(-12, -18, sai(u * 2))], { r: [15, 11.5], a: [48, -34], h: [5.4, 2.4], fov: 46, roll: [0.05, -0.04] }),
+    5: (u, T) => gira(u, [lerp(-2.6, 1.0, sai(u * 2)), 3.2, lerp(-12, -18, sai(u * 2))], { r: [17, 11.5], a: [4, 58], h: [4.2, 2.4], fov: 46, roll: [-0.05, 0.04] }),
     6: (u, T, t, c) => { const k = RITMO.chega((T - q(2, 'Arthurzinho') + 0.1) / 0.55), a = lerp(-26, 10, u) * G; return { pos: V(sn(a) * lerp(6.4, 12.5, k), lerp(0.8, 3.7, k), 2 + Math.cos(a) * lerp(6.4, 12.5, k)), alvo: V(0.2, lerp(0.5, 3.4, k), 2), fov: 40 }; },
     7: (u) => gira(u, [-0.4, 3.5, -5.6], { r: [15.5, 12.5], a: [-26, 20], h: 1.3, fov: 46, roll: [-0.13, 0.11] }),
     8: (u) => { const k = RITMO.corte(u); return { pos: V(lerp(-6.5, 4.6, k), lerp(3.2, 4.2, k), lerp(8.5, 16, k)), alvo: V(lerp(-3.8, 1.6, k), 3.1, lerp(-7, -3, k)), fov: 46, roll: -0.02 }; },
@@ -39,7 +39,7 @@ export function cameras({ C, V, W, q, fim, clamp, lerp, suave, sai, sn, G }) {
     37: (u) => gira(u, [DX, 4.2, DZ], { r: 16, a: [40, -40], h: [1.0, 1.6], fov: 50, roll: [0.1, -0.1] }),
     38: (u) => gira(u, [CX - 0.2, 3.5, CZ + 7], { r: [18, 14], a: [18, -4], h: [4.4, 3.6], fov: 42 }),
     39: (u, T) => { const pos = V(CX + 3.4, 4.0, CZ + 19.5), k = RITMO.calmo(u * 1.6 - 0.35); return { pos, alvo: V(CX + 0.6, 3.5, CZ + 9.8), fov: 38, foco: lerp(pos.distanceTo(V(CX + 1.7, 3.3, CZ + 10.8)), pos.distanceTo(V(CX - 1.4, 4, CZ + 9)), k), tripe: true }; },
-    40: (u, T, t) => { const k = RITMO.chega((t - 0.25) / 0.9), z = snap(T, q(24, 'viralizou'), 0, 1, 0.2); return { pos: V(lerp(CX + 7, CX - 2.0, k), 3.6, CZ + 25), alvo: V(lerp(CX + 11, CX + 0.6, k), 3.6, CZ + 8), fov: lerp(46, 38, z) + 10 * suave((t - 3.0) / 1.0), roll: lerp(0.06, 0, k) }; },
+    40: (u, T, t) => { const k = RITMO.chega((t - 0.25) / 0.9), z = snap(T, q(24, 'viralizou'), 0, 1, 0.2); return { pos: V(lerp(CX + 7, CX + 0.2, k), 3.6, CZ + 25), alvo: V(lerp(CX + 11, CX + 0.5, k), 3.6, CZ + 8), fov: lerp(56, 49, z) + 4 * suave((t - 3.0) / 1.0), roll: lerp(0.06, 0, k) }; },
     41: (u) => gira(u, [CX, 3.6, CZ + 7], { r: [17.5, 13.5], a: [-16, 6], h: [3.0, 3.9], fov: 42 }),
     42: (u) => gira(u, [CX, 3.6, CZ + 7.2], { r: [15, 14], a: [34, 8], h: [4.6, 4.0], fov: 42 }),
     43: (u) => gira(u, [EX, [6, 1.5], [0, 6]], { r: [108, 40], a: [-88, 4], h: [58, 11], fov: 52, roll: [0.16, 0], rit: 'chega' }),
