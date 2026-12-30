@@ -35,6 +35,12 @@ ev = env(voz)
 if (ev > .02).any(): voz *= db(-15) / np.sqrt((voz[ev > .02] ** 2).mean())
 # efeitos da partitura + whoosh nos cortes (alternando, -6 dB; -11 se ja tem efeito ali)
 FX = [tuple(c) for c in PT.get("fx", [])]
+# "comedia": [[segundo, "toin" | "turma" | "estadio", dB]] -> tirada seca, gargalhada do grupo ou da torcida (a mesma risada em vários tons)
+for t, tipo, *g in PT.get("comedia", []):
+    g = g[0] if g else 0
+    if tipo == "toin": FX.append((t, "boing", g)); continue
+    for d, tom, k in [(0, 1.0, 0), (.07, 1.16, -2), (.16, .88, -3), (.24, 1.3, -5)] + ([(.3, .8, -3), (.42, 1.08, -3)] if tipo == "estadio" else []):
+        FX.append((t + d, "e_risos", g + k, {"tom": tom, "ate": (3 if tipo == "estadio" else 2.4) * tom, "sai": 1.3 if tipo == "estadio" else .8}))
 cortes = json.load(open(os.path.join(pasta, "cortes.json"))) if os.path.exists(os.path.join(pasta, "cortes.json")) else []
 if PT.get("whoosh", True):
     for i, t in enumerate(c for c in cortes if c > 0.05):

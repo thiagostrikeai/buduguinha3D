@@ -26,7 +26,8 @@ Exemplo que nasceu assim: `pedaco_maior/`.
 - **Texto da voz** sempre pelo `scripts/texto_voz.py` (`inteiro` ou `dividido`). Na voz, "Riān"; na legenda, "Ryan".
 - **Troca de plano a cada 1 a 1,5 s, na palavra.** Câmera, olhos e boca sempre vivos; cabeça se mexe pouco.
 - **Todo plano começa aberto** e fecha devagar. Close só no susto, na piada e na coisinha boba da história. Números em `references/direcao.md`.
-- **Sem música.** Só narração e efeitos (exceção: vídeo de dança, com a música que ele mandar).
+- **Sem música**, a não ser que ele peça ou seja vídeo de dança. Pediu trilha? Uma música por cena, baixa: `references/comedia_e_contraste.md`.
+- **Cena de comédia leva som:** `toin` nas tiradas e gargalhada do grupo quando riem de alguém. **Corte entre cena triste e cena animada leva a transição de luz** para suavizar. Os dois em `references/comedia_e_contraste.md`.
 - **Voz:** ele manda os mp3 (Adam/FishStudio ou ElevenLabs). Não mude velocidade nem tom.
 - **Dança em um vídeo = o trio:** Buduguinha na frente, **Joana e Ryan atrás dançando junto**. Movimentos prontos em `motor_hd/danca.js`; leia `references/danca.md`.
 - **Vídeo de referência dá o formato, não a história.** Escreva história e falas novas.
@@ -61,7 +62,7 @@ Atenção: `cena_susto/` e `references/padrao_hd.md` não estão no GitHub (conf
 - **Movimento cartoon:** antecipação antes de toda ação, ease in/out, swing nos braços (cabeça firme), freada com mola, corpo vivo parado. Use `motor_hd/anima.js`: `poses`, `passo`, `corrida`, `pulo`, `golpe`, `mola`, `sobreposta`. No golpe, o braço chega 0,1 s antes do contato.
 - **Câmera:** travelling acompanhando, **snap zoom** nas reações e impactos (`snap`), aproximação lenta na tensão, tremor curto no impacto, abre no final.
 - **Luz: iluminação de 3 pontos em todo vídeo novo** (seção abaixo). Fundo bem desfocado; visual do `PROJETO_PADRAO`. O `luzHD(C)` só entra quando o projeto não usa `tinta`; nunca os dois juntos.
-- **Som: só whoosh** (cortes e movimentos rápidos). **Nada de efeito de meme** (boing, gasp, som de surpresa, risada, "dun").
+- **Som: só whoosh** (cortes e movimentos rápidos). **Nada de efeito de meme** (gasp, som de surpresa, "dun"), **menos em cena de comédia**, que leva `toin` e gargalhada (`references/comedia_e_contraste.md`).
 
 ## Iluminação de 3 pontos (padrão de luz, pedido do Thiago em dez/2026)
 Os ângulos são em volta do personagem, medidos a partir da câmera (+ = direita, - = esquerda):
@@ -136,6 +137,8 @@ Quando o Thiago pedir **"estilo R6"**, **"estilo RoStoriez"** ou **"bonecos de b
 | **Jeito de contar a história, loop e joinha no jogo** | `references/estilo_nesse_mundo.md` |
 | Herói, turma, níveis de poder, rua, objetos, cabelo | `references/heroi.md`, `motor_hd/` |
 | **Luta: carga, contato, arremesso, quebra, sol baixo** | `references/luta.md`, `motor_hd/impacto.js`, `motor/cinema.js`, `teste_luta/` |
+| **Comédia (toin, gargalhada), transição de luz entre triste e animado, música por cena** | `references/comedia_e_contraste.md`, `scripts/transicao_luz.py`, `scripts/mixa_musica.py`, `arthurzinho/` |
+| Joelho, cotovelo e cintura que dobram sem soltar · favela do Rio, estádio · elenco de futebol | `motor_hd/juntas.js` · `motor_hd/rio.js` · `motor_hd/selecao.js` |
 | **Dança: trio, passos prontos (`funk`), copiar dança de um vídeo** | `references/danca.md`, `motor_hd/danca.js`, `motor_hd/dancas/`, `scripts/captura_danca.py`, `danca_trio/` |
 | Câmera de cinema · vida (roupa, boca, corpo) | `references/camera.md` · `references/vida.md` |
 | Vídeo modelo no visual novo | `ferias/` |

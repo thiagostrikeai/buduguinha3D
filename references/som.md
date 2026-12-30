@@ -1,6 +1,6 @@
 # Som
 
-Narração + efeitos. **Sem música**, a não ser que o Thiago peça.
+Narração + efeitos. **Sem música**, a não ser que o Thiago peça. Comédia, contraste e trilha: `comedia_e_contraste.md`.
 
 ## Voz
 - Voz final do Thiago (Adam, FishStudio, ou ElevenLabs se ele mandar): **não mude velocidade nem tom**.
@@ -33,7 +33,7 @@ Narração + efeitos. **Sem música**, a não ser que o Thiago peça.
 
 - O efeito cai no que se vê, no quadro exato. Uns 3 a 5 por plano forte; respiro nas partes tristes.
 - Silêncio antes da revelação vale mais que outro som.
-- No Luvas 2 o Thiago tirou os sons de meme (pop, yay, gasp, ding, risos, vaia, buzina): pergunte antes de usar.
+- No Luvas 2 o Thiago tirou os sons de meme (pop, yay, gasp, ding, risos, vaia, buzina): pergunte antes de usar. Exceção aprovada: `toin` e gargalhada em cena de comédia (chave `comedia` da partitura).
 
 ## Mixar
 `python scripts/mixa.py <pasta>` → voz a -15 dB rms, efeitos abaixam 3 dB quando há fala, final -14 LUFS, e salva `<nome>_DD-MM_HHhMM.mp4` + `_leve.mp4` (720p, < 30 MB, para o celular). Você não ouve o som: diga isso e peça o ouvido dele.
