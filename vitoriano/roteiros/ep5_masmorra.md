@@ -1,7 +1,6 @@
 # Osvaldo Esqueleto: Ep. 5, A Masmorra
 
-Roteiro em revisão, salvo em 30/12/2026. Short vertical, até 3 minutos (meta: 2min55).
-Ainda sem storyboard, sem vozes e sem animação.
+Roteiro aprovado. Short vertical de 2min58.
 
 ## Para o chat que for continuar
 
@@ -15,86 +14,62 @@ Ainda sem storyboard, sem vozes e sem animação.
 - "Bigode" é o apelido do Quebra-Magos (cavaleiro de bigode ruivo). "Estojo" é o slot de poder.
 - Lição do episódio: não subestimar o inimigo.
 
-## Decisões pendentes
+## Decisões fechadas (Thiago, 30/12/2026)
 
-1. Controle do Tempo: o Sistema diz também "Só volta até hoje."? Sem isso, o público pode pensar em abrir a sala hoje e salvar a mascarada amanhã.
-2. Rank S: manter 60%, baixar para 10%, ou o Sistema avisar "Sobreviventes: zero."?
-3. Texto das vozes: ElevenLabs ou Fish Studio?
+1. Controle do Tempo: o Sistema diz só "Um uso por dia.". Ocupa o estojo novo.
+2. Sala bônus: o Sistema fala só as vantagens. A suspeita fica na imagem: corpos classe S (emblema dourado) perto do portão.
+3. Vozes no ElevenLabs: Osvaldo = Jonas, Sistema = Mayla.
+4. O dragão custa 5.000 e o Osvaldo passa a ter 5.001. Ele não levanta o dragão neste episódio.
+5. Foguinho = Brasinha.
 
-## Roteiro
+## Estado (31/12/2026)
 
-### 1. A consequência (0:00–0:28)
+- **Versão 2** em 720x1280, 2min58, com as correções do Thiago e as vozes novas (Jonas2 e Mayla2). Final em 1080x1920 só depois do OK: `./gravar5.sh 1` dentro de `vitoriano/`.
+- Cenas em `parte5.js`, biomas da abertura em `biomas.js`, cenários em `masmorra.js`, criaturas em `fantasmas.js`.
+- Voz: `parte5/alinha.py` corta as gravações novas por fala; `parte5/costura.py` monta. Pausas em `parte5/pausas.py`.
+- Som: dentro de `parte5/`, `python3 musica.py` e `python3 som.py`.
+- Saíram para caber em 3 minutos: "C de craque!" e "Eu sou trinta. Acabo com isso rapidinho." O resto que saiu foi pedido dele.
 
-*Osvaldo comemora, com a fita da mascarada na mão.*
+## Falas da versão 2
+
 - **Osvaldo:** "Vocês escolheram a masmorra! Vou ganhar um estojo e levantar o dragão!"
 - **Sistema:** "Toda escolha tem consequência. Você perdeu uma aliada."
 - **Osvaldo:** "Quê? Que aliada?"
-
-*Corte: dois soldados de cabelo de fogo seguram a mascarada. Os três tanques de fogo chegam com espada, martelo e bola de espinhos. A adaga está no chão.*
 - **Sistema:** "Ela ia te chamar para uma guilda. Você, ela e uma arqueira."
-
-*O mapa queima. O martelo desce e a tela apaga (não mostrar ela morta). Na mão do Osvaldo, a ponta da fita pega fogo.*
 - **Osvaldo:** "Nem toda escolha dá resultado bom..."
-
-### 2. A chegada (0:28–0:45)
-
 - **Sistema:** "Masmorra classe A. Herói classe C."
-- **Osvaldo:** "C de craque!"
-
-*Lá dentro, vários guerreiros derrotados.*
-- **Osvaldo:** "Peraí... esse aqui é classe S?"
-
-### 3. A onda (0:45–1:00)
-
-*Espíritos nível 25. Ele derruba todos em sequência.*
-- **Osvaldo:** "Foi isso que derrotou um classe S? Tá muito fácil!"
-
-*Uma porta gigante se abre sozinha.*
-
-### 4. O boss (1:00–2:15)
-
-*Salão em forma de túmulo, com velas nas paredes. A porta bate. O Necromancer surge flutuando, quase do tamanho da sala.*
+- **Osvaldo:** "Entrei, galera!"
+- **Osvaldo:** "Isso vai ser mole!"
+- **Osvaldo:** "Aquele foi só pra esquentar os ossos. Agora é pra valer!"
 - **Sistema:** "Perigo. Sala do boss. Necromancer, nível cinquenta."
-
-*Lobos fantasmas e monstros fantasmas saem de trás das paredes, do tamanho do Osvaldo e bem menores que o boss.*
-- **Osvaldo:** "Eu sou trinta. Acabo com isso rapidinho."
-
-*O Necromancer gira a foice e faz "shhh". As velas se apagam em sequência, de perto dele até o Osvaldo. Tudo escuro. Os golpes vêm de todos os lados, e a vida vai caindo.*
-- **Osvaldo:** "Não vejo nada! E com essa vida já não dá pra chamar o Bigode!"
-
-*O Carmesim acende e mostra os fantasmas por um segundo.*
-- **Osvaldo:** "Eles são fracos! Eu só preciso de luz... Foguinho!"
-
-*Os dois limpam a sala.*
+- **Osvaldo:** "Oh-oh..."
+- **Osvaldo:** "Eu não vejo nada!"
+- **Osvaldo:** "Bigode... levante!"
+- **Sistema:** "Erro. Vida insuficiente."
+- **Osvaldo:** "Eles são fracos! Eu só precisava enxergar. Já sei!"
+- **Osvaldo:** "Brasinha, levante!"
+- **Osvaldo:** "Ele vai me ajudar a manter essa sala iluminada!"
+- **Osvaldo:** "Já foi um!"
+- **Osvaldo:** "Dois!"
+- **Osvaldo:** "Três!"
+- **Osvaldo:** "Brasinha, fogo!"
+- **Osvaldo:** "Quanto era mesmo?"
 - **Osvaldo:** "Agora é só eu e você."
-
-*Uma bolinha de fogo acerta o boss: -1. Silêncio. Ele surge atrás do Foguinho.*
-- **Osvaldo:** "Foguinho, corre!"
-
-*O Foguinho cai com 5 de vida. O Osvaldo erra três ataques, e a marca no chão aparece mais clara a cada vez.*
-- **Osvaldo:** "Eu achei fácil. Eles também acharam."
-
-*Ele corre para o boss, mas joga a espada para o outro lado. O Necromancer surge na frente dela. Câmera lenta e golpe final.*
-- **Osvaldo:** "A marca no chão chega antes de você!"
-
-### 5. Recompensa e voto (2:15–2:55)
-
-*As portas se abrem. Fora da sala, surge um baú de prata.*
+- **Osvaldo:** "Ah, é... também tem o Brasinha!"
+- **Osvaldo:** "Brasinha, corre!"
+- **Osvaldo:** "Nãããão!"
+- **Osvaldo:** "Fica aqui. Isso não vai ficar assim!"
+- **Sistema:** "Atributo de velocidade melhorado. Movimento novo desbloqueado: Dash."
+- **Osvaldo:** "Nem com esse aumento de velocidade eu tô conseguindo acertar... Já sei! Tive uma ideia!"
+- **Osvaldo:** "Vocês acham que eu errei?"
+- **Osvaldo:** "Olha de novo."
+- **Osvaldo:** "Eu vi o padrão do teletransporte dele. São três pontos, e ele volta pro primeiro. Então eu joguei a espada antes!"
+- **Osvaldo:** "Então não sou só eu que recupero a vida!"
 - **Osvaldo:** "Baú de prata! Esse costuma ter coisa boa!"
-
-*Ele abre, a gema flutua e ele absorve.*
 - **Sistema:** "Novo estojo. Vida: cinco mil e um."
 - **Osvaldo:** "Agora dá pra levantar o dragão! Só que aí eu fico com um de vida..."
-
-*Ele não levanta o dragão neste episódio.*
 - **Sistema:** "Poder adquirido: Controle do Tempo. Um uso por dia."
-
-*A câmera sobe por um portão dourado, ainda maior. No chão, os cavaleiros S derrotados.*
 - **Sistema:** "Sala bônus à sua frente. Baú de ouro, oitenta por cento. Baú de diamante, sessenta. XP extra. Rank S, sessenta."
-
-*Ele olha o portão, depois os corpos. A fita brilha na mão dele.*
+- **Osvaldo:** "Todos esses corpos... O que aconteceu aqui? Esse aqui é classe S! Pela posição, eles pareciam estar fugindo..."
 - **Osvaldo:** "A: eu abro a sala e tento o rank S? Ou B: eu volto o tempo e tento salvar ela?"
-
-## Se passar de 3 minutos
-
-Cortar primeiro o "C de craque" e o corredor antes do portão.
+- **Osvaldo:** "Não esquece de seguir e comentar a sua decisão! Vejo vocês na próxima aventura!"
