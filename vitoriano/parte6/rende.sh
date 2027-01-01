@@ -1,0 +1,3 @@
+# bash parte6/rende.sh <pasta de saida> <escala> <crf> [pedaços...]  grava em pedaços de 470 quadros, dois ao mesmo tempo. Sem lista = todos os que faltam
+cd "$(dirname "$0")/.."; O=$1; export ESCALA=$2 CRF=$3; shift 3; mkdir -p $O; N=$(python3 -c "import json;print(int(json.load(open('parte6/tempos.json'))['fim']*24+.5))"); P=${@:-$(seq 0 $(((N-1)/470)))}; cp parte6.js .r6.js
+printf '%s\n' $P | xargs -P 2 -I{} sh -c "[ -f $O/{}.mkv ] || { a=\$(({}*470)); b=\$((a+470)); [ \$b -gt $N ] && b=$N; node grava.mjs .r6.js parte6 filme $O/t{}.mkv \$a \$b 2>&1 | grep -v GPU; mv $O/t{}.mkv $O/{}.mkv; }"; echo PRONTO; ls $O

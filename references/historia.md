@@ -1,5 +1,7 @@
 # História
 
+**Padrão desde 26/12/2026: `estilo_nesse_mundo.md`.** Leia aquele primeiro. Este arquivo guarda a receita do vídeo Luvas, que continua boa para vídeo de 2 minutos ou mais.
+
 ## Formato que funciona
 Vídeo de 2min a 2min40, 38 a 42 falas curtas, narrado pelo Buduguinha em primeira pessoa.
 1. **Regra estranha na 1ª frase:** "Nesta cidade, todo mundo nasce com uma marca na testa."
@@ -22,7 +24,7 @@ Vídeo de 2min a 2min40, 38 a 42 falas curtas, narrado pelo Buduguinha em primei
 - Exemplos inteiros: `roteiro_portal.txt` e `roteiro_monstro.txt`, na pasta do projeto.
 
 ## Vídeo de referência
-a skill `watch` (ou o `analisa.py` do roblox-tools) transcreve, acha os cortes e monta folhas de quadros. Tire dali: duração, ritmo de corte, onde fica cada virada, quantos personagens e lugares. Depois escreva uma história nova com os elementos que o Thiago pediu para manter. Nada de traduzir as falas do outro criador.
+a skill `watch` (ou o `analisa.py` do roblox-tools) transcreve, acha os cortes e monta folhas de quadros. Tire dali: o gatilho emocional, duração, ritmo de corte, onde fica cada virada, quantos personagens e lugares. Depois escreva uma história nova com os elementos que o Thiago pediu para manter. Nada de traduzir as falas do outro criador.
 
 ## Depois do OK
 Liste os personagens (catálogo x falta), lugares, objetos e letreiros. Frase dele que chegar cortada: escolha a leitura mais provável, siga e avise.

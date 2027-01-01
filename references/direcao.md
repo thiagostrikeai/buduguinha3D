@@ -1,5 +1,7 @@
 # Direção: ritmo, câmera, atuação (números do Luvas 2)
 
+**Atualizado em 29/12/2026:** câmera, corte e movimento agora seguem `direcao_vitoriana.md`. Deste arquivo continuam valendo as distâncias do `enquadra`, as metas de plano aberto, as regras do 9:16 e os lugares dos cenários. Onde houver conflito, ganha o novo.
+
 ## Ritmo
 - **Troca de plano a cada 1 a 1,5 s, na palavra** (`plano(q(fala, "palavra"), ...)`). Média do Luvas 2: 1,2 s. O `grava.mjs` mostra a média.
 - Corte por motivo: pessoa nova, reação, objeto citado, lugar novo, piada.

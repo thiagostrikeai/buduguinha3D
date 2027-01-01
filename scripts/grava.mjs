@@ -58,11 +58,21 @@ await pg.waitForFunction('window.MOTOR_PRONTO || window.MOTOR_ERRO', { timeout: 
 const err = await pg.evaluate('window.MOTOR_ERRO'); if (err) { console.error(err); await nav.close(); process.exit(1); }
 const planos = await pg.evaluate('MOTOR.planos.map(p => [p.t0, p.t1])');
 fs.writeFileSync(path.join(PROJ, 'cortes.json'), JSON.stringify(planos.map(p => p[0])));
+const nomes = await pg.evaluate('globalThis.PLANOS_NOMES || null'); if (nomes) fs.writeFileSync(path.join(PROJ, 'planos.json'), JSON.stringify(nomes));
 const media = planos.reduce((s, p) => s + (p[1] - p[0]), 0) / planos.length;
 console.log(`${planos.length} planos, média ${media.toFixed(2)} s por plano (meta 1 a 1,5)`);
 const foto = (t) => pg.evaluate((t) => { MOTOR.quadro(t); return MOTOR.out.toDataURL('image/jpeg', 0.93).split(',')[1]; }, t);
 
-if (folha) {
+const cam2 = opt('camadas', null);
+if (cam2) {
+  // ---------- gravação final em camadas: <pasta>/00001.jpg (imagem) e 00001.png (texto). --subs <json>: quantas posições somar em cada quadro ----------
+  fs.mkdirSync(cam2, { recursive: true }); const subs = opt('subs', null) ? JSON.parse(fs.readFileSync(opt('subs'), 'utf8')) : null;
+  for (let n = Math.round(de * fps); n < Math.round(ate * fps); n++) {
+    const b = path.join(cam2, String(n).padStart(5, '0')); if (fs.existsSync(b + '.png')) continue;
+    const [a, t] = await pg.evaluate((t, k) => MOTOR.camadas(t, k), n / fps, subs?.[n] ?? P.cine?.sub ?? 1);
+    fs.writeFileSync(b + '.jpg', Buffer.from(a.split(',')[1], 'base64')); fs.writeFileSync(b + '.tmp', Buffer.from(t.split(',')[1], 'base64')); fs.renameSync(b + '.tmp', b + '.png');
+  }
+} else if (folha) {
   // ---------- folha de quadros ----------
   let ts = folha === 'cortes' ? planos.map(p => Math.min(p[0] + 0.05, p[1] - 0.01)) : folha.split(',').map(Number);
   ts = ts.filter(t => t >= de && t <= ate);

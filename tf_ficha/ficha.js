@@ -1,0 +1,1 @@
+../trancaforte/ficha.js

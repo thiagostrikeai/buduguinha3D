@@ -1,0 +1,66 @@
+{
+ "nome": "ficha_heroi",
+ "fim": 24,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "real": true,
+  "linha": 0
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": false,
+ "corSol": "#fff1dc",
+ "neblina": false,
+ "sombraAlcance": 45,
+ "sombraMapa": 2048,
+ "suaviza": true,
+ "leituraDireta": true,
+ "vida": true,
+ "visual": {
+  "desfoco": 0,
+  "bloom": 0.25,
+  "limiarBloom": 1.0,
+  "exposicao": 0.95,
+  "contraste": 1.06,
+  "saturacao": 1.1,
+  "vinheta": 0.12,
+  "tom": 0.02
+ },
+ "pro": {
+  "ao": 0.9,
+  "raioAO": 2,
+  "volume": 0,
+  "pcss": {
+   "luz": 750,
+   "max": 11,
+   "amostras": 40,
+   "busca": 13
+  },
+  "tres": {
+   "principal": [
+    38,
+    36
+   ],
+   "preenche": [
+    -55,
+    15
+   ],
+   "forcaPreenche": 0.4,
+   "ambiente": 0.7,
+   "contraluz": [
+    -140,
+    38
+   ],
+   "contra": 0.8
+  },
+  "tomAO": [
+   0.4,
+   0.42,
+   0.48
+  ]
+ }
+}

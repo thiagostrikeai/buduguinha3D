@@ -1,0 +1,230 @@
+[
+ {
+  "t": 0,
+  "fala": "Nessa cidade, todo mundo tem um poder...",
+  "camera": "Câmera baixa atrás dele, subindo. Tudo acontece ao mesmo tempo.",
+  "sai": "A poeira cobre a tela"
+ },
+ {
+  "t": 5.58,
+  "fala": "Esse monstro acabou de sair do chão.",
+  "camera": "Voa rente ao asfalto enquanto a rua explode.",
+  "sai": "Sobe junto com um carro no ar"
+ },
+ {
+  "t": 9.96,
+  "fala": "Garras do tamanho de um ônibus. Dentes maiores que eu.",
+  "camera": "Passa raspando pelos dentes e gira.",
+  "sai": "Ryan cruza a lente"
+ },
+ {
+  "t": 14.81,
+  "fala": "Tem cinco heróis atacando ele ao mesmo tempo.",
+  "camera": "Órbita aberta em volta da cabeça.",
+  "sai": "Mergulha no olho"
+ },
+ {
+  "t": 17.29,
+  "fala": "E ele só olha pra mim.",
+  "camera": "O olho gira e trava. Snap zoom.",
+  "sai": "O reflexo da pupila vira a rua"
+ },
+ {
+  "t": 19.03,
+  "fala": "Parece que é o fim, amigão.",
+  "camera": "Começa a câmera lenta. Sombra da mão cobre ele.",
+  "sai": "Pedra parada tampa a lente"
+ },
+ {
+  "t": 23.98,
+  "fala": "Esse que passou voando é o Ryan.",
+  "camera": "Voa entre os destroços. O prédio para a um dedo.",
+  "sai": "Um raio leva para o céu"
+ },
+ {
+  "t": 29.12,
+  "fala": "Lá em cima, o Arthur.",
+  "camera": "Olha de baixo. O soco abre a tempestade.",
+  "sai": "Cai pelo buraco das nuvens"
+ },
+ {
+  "t": 35.2,
+  "fala": "Subindo pelo braço do monstro, a Joana...",
+  "camera": "Recua na frente dela, sobre o braço.",
+  "sai": "Uma sombra escurece a tela"
+ },
+ {
+  "t": 39.16,
+  "fala": "Naquele telhado, a Lara, minha irmã.",
+  "camera": "Gira junto com o ponteiro.",
+  "sai": "O ponteiro varre a tela"
+ },
+ {
+  "t": 44.12,
+  "fala": "E esse clarão dourado é o Budugão, meu pai.",
+  "camera": "Baixa, com dolly para dentro da luz.",
+  "sai": "A capa dele cobre tudo"
+ },
+ {
+  "t": 49.53,
+  "fala": "E aqui embaixo, com a fita soltando do pulso?",
+  "camera": "Desce até ele e fecha na fita.",
+  "sai": "A fita vira a fita do quarto"
+ },
+ {
+  "t": 52.59,
+  "fala": "A minha mão acende. Só isso. Meu uniforme eu fiz em casa...",
+  "camera": "Lateral calma pelo quarto.",
+  "sai": "Segue a capa no chão"
+ },
+ {
+  "t": 62.77,
+  "fala": "\"Pronto. Agora não solta.\"",
+  "camera": "Enquadramento da fita. Repete no quadro 36.",
+  "sai": "Sai pela janela, de volta à rua"
+ },
+ {
+  "t": 69.41,
+  "fala": "Aí tudo acelerou de novo. E a mão desceu.",
+  "camera": "Velocidade normal de uma vez. Câmera treme.",
+  "sai": "A mão tampa a lente"
+ },
+ {
+  "t": 72.07,
+  "fala": "O Arthur entrou na frente. O soco rachou uma garra!",
+  "camera": "Sobe com o Arthur. Três quadros parados no contato.",
+  "sai": "Lasca de garra passa na lente"
+ },
+ {
+  "t": 75.13,
+  "fala": "O olho virou pra ele. Pedra.",
+  "camera": "Dolly lento. A pedra sobe do pé ao rosto.",
+  "sai": "Poeira cinza"
+ },
+ {
+  "t": 79.77,
+  "fala": "A Joana gritou: \"Levantem!\" Pedra.",
+  "camera": "Lateral pelas sombras até ela.",
+  "sai": "As sombras viram fumaça"
+ },
+ {
+  "t": 82.39,
+  "fala": "O Ryan segurou a mão gigante no ar.",
+  "camera": "Baixa. A barreira ondula com o peso.",
+  "sai": "Luz do olho atravessa"
+ },
+ {
+  "t": 87.52,
+  "fala": "A Lara voltou três segundos. De novo. E de novo.",
+  "camera": "A mesma volta três vezes, cada vez mais curta.",
+  "sai": "O relógio para"
+ },
+ {
+  "t": 90.8,
+  "fala": "Ela segurou a minha mão. E virou pedra segurando.",
+  "camera": "Quase parada. Fecha nas mãos.",
+  "sai": "Clarão dourado"
+ },
+ {
+  "t": 93.62,
+  "fala": "O meu pai empurrou o monstro até as nuvens!",
+  "camera": "Sobe atrás dele, girando.",
+  "sai": "O olho procura e cai para a rua"
+ },
+ {
+  "t": 97.56,
+  "fala": "E ele entrou na frente. Pedra.",
+  "camera": "Por cima do ombro do filho. Parada longa.",
+  "sai": "O ombro cobre a tela"
+ },
+ {
+  "t": 99.85,
+  "fala": "\"É só um pedaço de cada um.\"",
+  "camera": "O olho desce até a altura da rua.",
+  "sai": "A mão sobe"
+ },
+ {
+  "t": 106.21,
+  "fala": "Azul. Verde. Roxa. Rosa. Dourada.",
+  "camera": "Fecha na luva. Uma cor por palavra.",
+  "sai": "A luz pisca e apaga"
+ },
+ {
+  "t": 119.06,
+  "fala": "Só que a luz estava fraquinha.",
+  "camera": "Dolly para fora, ele fica pequeno.",
+  "sai": "Ele levanta o rosto"
+ },
+ {
+  "t": 122.46,
+  "fala": "O joinha acende! Você tem três segundos!",
+  "camera": "Altura dos olhos. Ele fala com você.",
+  "sai": "Contagem na tela"
+ },
+ {
+  "t": 129.16,
+  "fala": "ACENDEU! Boa, amigão!",
+  "camera": "A mão de luz entra e as cores explodem.",
+  "sai": "Uma cor varre a tela"
+ },
+ {
+  "t": 131.04,
+  "fala": "A mão gigante parou a um dedo do meu rosto.",
+  "camera": "Sobe da mão dele até a palma gigante.",
+  "sai": "A onda da barreira"
+ },
+ {
+  "t": 133.16,
+  "fala": "E as sombras dos meus amigos levantaram comigo.",
+  "camera": "Recua e revela a fila de sombras.",
+  "sai": "Corre com ele"
+ },
+ {
+  "t": 139.67,
+  "fala": "Apareci atrás dele. Cabelo dourado.",
+  "camera": "Meia volta em torno dos dois.",
+  "sai": "Bullet time"
+ },
+ {
+  "t": 146.08,
+  "fala": "O soco atravessou o olho.",
+  "camera": "Tudo congela e a câmera gira.",
+  "sai": "Clarão branco vira céu"
+ },
+ {
+  "t": 149.13,
+  "fala": "Silêncio. Cinco estátuas.",
+  "camera": "Alta e quase parada. Sem efeito.",
+  "sai": "Desce até o rosto dele"
+ },
+ {
+  "t": 156.68,
+  "fala": "Então me segue, amigão. Três. Dois. Um.",
+  "camera": "Altura dos olhos, fundo calmo.",
+  "sai": "Os relógios giram ao contrário"
+ },
+ {
+  "t": 160.06,
+  "fala": "Puxei! As pedras racharam. O meu pai respirou.",
+  "camera": "Cascas de pedra voam para trás.",
+  "sai": "Uma casca cobre a lente"
+ },
+ {
+  "t": 163.25,
+  "fala": "\"Pronto. Agora não solta.\"",
+  "camera": "Mesmo enquadramento do quadro 14.",
+  "sai": "O nó se desfaz sozinho"
+ },
+ {
+  "t": 168.75,
+  "fala": "Só que o tempo não parou de voltar. O chão se abriu.",
+  "camera": "O voo do começo, de trás para a frente.",
+  "sai": "Poeira entra no chão"
+ },
+ {
+  "t": 175.37,
+  "fala": "E a mão, vindo pra mim. Só eu lembro que...",
+  "camera": "Igual ao quadro 1.",
+  "sai": "Emenda no começo"
+ }
+]

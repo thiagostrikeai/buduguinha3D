@@ -1,0 +1,58 @@
+{
+ "nome": "teste_vida",
+ "fim": 11.5,
+ "fps": 30,
+ "horizontal": true,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "espessura": 3.4,
+  "some": 260
+ },
+ "movCamera": 0,
+ "maoCamera": 0.1,
+ "legenda": true,
+ "corSol": "#fff0d8",
+ "neblina": [
+  90,
+  900
+ ],
+ "sombraAlcance": 45,
+ "visual": {
+  "desfoco": 0.3,
+  "bloom": 0.35,
+  "limiarBloom": 0.98,
+  "exposicao": 1.0,
+  "contraste": 1.06,
+  "saturacao": 1.08,
+  "vinheta": 0.12,
+  "tom": 0.03,
+  "amostras": 11
+ },
+ "legendaTela": false,
+ "leituraDireta": true,
+ "sombraMapa": 1536,
+ "suaviza": true,
+ "pro": {
+  "ao": 1,
+  "raioAO": 2.6,
+  "volume": 0.8,
+  "pcss": {
+   "luz": 750,
+   "max": 11,
+   "amostras": 40,
+   "busca": 13
+  }
+ },
+ "cine": {
+  "sub": 1,
+  "obturador": 0.5,
+  "mao": 0.35,
+  "impacto": 3.2
+ },
+ "vida": true,
+ "tamLegenda": 64,
+ "alturaLegenda": 0.9
+}

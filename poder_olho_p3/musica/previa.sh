@@ -1,0 +1,2 @@
+V=/home/claude/out/O_Poder_Que_Eu_Nao_Sabia_1080p.mp4
+ffmpeg -y -v error -ss 49.3 -t 46 -i $V -stream_loop 3 -i loop.wav -filter_complex "[1:a]atrim=0:46,volume=-10dB,equalizer=f=2200:t=q:w=1:g=-3[m];[0:a]asplit[a][k];[m][k]sidechaincompress=threshold=0.05:ratio=2.2:attack=30:release=450[mm];[a][mm]amix=inputs=2:normalize=0,alimiter=limit=0.9:level=0,afade=t=out:st=45:d=1[s];[0:v]scale=720:-2[v]" -map "[v]" -map "[s]" -t 46 -c:v libx264 -crf 24 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart previa_com_voz.mp4

@@ -9,6 +9,11 @@ import { json, montaPecas, criaCeu, LUZ, cor8, geoMalha, setRealista } from './m
 import { carregaAtores, criaAtor, POSES, mistura, anda, soma, ficha, recursos, materialExtra } from './ator.js';
 import { Efeitos } from './fx.js';
 import { montaVisual } from './visual.js';
+import { PasseTinta } from './tinta.js';
+import { ligaPCSS, PassePro, Espelho } from './pro.js';
+import { montaCinema } from './cinema.js';
+import { PasseGibi } from './gibi.js';
+import { CAM, RITMO, congela, paradaImpacto, atrasado } from './camera.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -16,6 +21,7 @@ const suave = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const sai = (u) => { u = clamp(u); return 1 - (1 - u) * (1 - u) * (1 - u); };
 const entra = (u) => { u = clamp(u); return u * u * u; };
 const passa = (u) => { u = clamp(u); const c = 1.70158 * 1.4; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const ruidoC = (x, s) => { const h = (n) => { const v = Math.sin(n * 127.1 + s * 311.7) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }; const i = Math.floor(x), f = x - i, k = f * f * (3 - 2 * f); return h(i) + (h(i + 1) - h(i)) * k; };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 const QUADRO = { // tamanho do plano (boneco de 5 studs): distância, lente, altura da mira no corpo
@@ -29,10 +35,13 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   }
   const P = await json(projeto + '/projeto.json');
   let tempos = null; try { tempos = await json(projeto + '/tempos.json'); } catch (e) { console.warn('sem tempos.json: legenda e q() desligados'); }
+  let BOCA = null; if (P.vida) { try { BOCA = await json(projeto + '/boca.json'); } catch (e) { console.log('sem boca.json: a boca mexe de forma genérica (rode scripts/boca.py)'); } }
+  if (P.horizontal) [largura, altura] = [Math.round(altura), Math.round(largura)];   // "horizontal": true = 16:9
+  if (P.pro) ligaPCSS(P.pro.pcss || {});
   setRealista(P.realista); await carregaAtores(assets);
 
   // ---------- renderizador ----------
-  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const gl = new THREE.WebGLRenderer({ antialias: !P.tinta, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   gl.setPixelRatio(1); gl.setSize(largura, altura, false);
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   gl.toneMapping = THREE.NeutralToneMapping; gl.outputColorSpace = THREE.SRGBColorSpace;
@@ -40,7 +49,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   const cam = new THREE.PerspectiveCamera(60, largura / altura, 0.1, 6000);
   const ceu = criaCeu(); cena.add(ceu);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1.4); cena.add(hemi);
-  const sol = new THREE.DirectionalLight(0xffffff, 2.5); sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096);
+  const sol = new THREE.DirectionalLight(0xffffff, 2.5); sol.castShadow = true; sol.shadow.mapSize.set(P.sombraMapa || 4096, P.sombraMapa || 4096);
   Object.assign(sol.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 800 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   cena.add(sol); cena.add(sol.target);
   cena.fog = new THREE.Fog(0xcfe6ff, 220, 1400);
@@ -48,6 +57,8 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   cena.userData.cam = cam;   // efeitos que olham para a câmera (fx.sol)
   comp.addPass(new RenderPass(cena, cam));
   const VIS = P.visual === false ? null : montaVisual(comp, gl, cam, largura, altura, P);   // estilo RTX (visual.js); "visual": false desliga
+  const TINTA = P.tinta ? new PasseTinta(cena, cam, largura, altura, P.tinta) : null; if (TINTA) { comp.addPass(TINTA); gl.toneMapping = THREE.NeutralToneMapping; if (VIS) VIS.prof = TINTA.rt.depthTexture; }
+  const PRO = P.pro && TINTA ? new PassePro(cam, sol, TINTA, largura, altura, P.pro) : null; if (PRO) comp.addPass(PRO);
   if (VIS) comp.addPass(VIS.dof);
   // "olhoPeixe": 0.3 no projeto.json = lente de olho de peixe (vídeos em primeira pessoa / POV)
   if (P.olhoPeixe) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, k: { value: P.olhoPeixe }, asp: { value: largura / altura } },
@@ -57,20 +68,32 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
         vec2 s = p * (1.0 + k * r2) / (1.0 + k * (asp * asp + 1.0)); gl_FragColor = texture2D(tDiffuse, s * 0.5 + 0.5); }` }));
   // olhoPeixe que muda no tempo: C.lente(k) dentro do plano (0 = sem lente)
   if (P.olhoPeixe) { const pass = comp.passes[comp.passes.length - 1]; window.__lente = (k) => { pass.uniforms.k.value = k; pass.enabled = k > 0.001; }; }
+  const CINE = P.cinema && TINTA ? montaCinema(largura, altura, P.cinema) : null; if (CINE) comp.addPass(CINE.lente);   // raios de sol, onda no ar, velocidade e cor de filme (cinema.js)
   const bloom = new UnrealBloomPass(new THREE.Vector2(largura / 2, altura / 2), 0.55, 0.45, 0.92); comp.addPass(bloom);
   comp.addPass(new OutputPass());
   if (VIS) comp.addPass(VIS.grade);
-  const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d');
-  const fx = new Efeitos(cena); const UI = largura / 1080;
+  if (CINE) comp.addPass(CINE.cor);
+  if (P.suaviza) comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null }, px: { value: new THREE.Vector2(1 / largura, 1 / altura) } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 px; varying vec2 vUv; float L(vec3 c){ return dot(c, vec3(.299,.587,.114)); }
+      void main(){ vec3 m = texture2D(tDiffuse, vUv).rgb; float a = L(texture2D(tDiffuse, vUv + vec2(-.5,-.5)*px*2.).rgb), b = L(texture2D(tDiffuse, vUv + vec2(.5,-.5)*px*2.).rgb), c = L(texture2D(tDiffuse, vUv + vec2(-.5,.5)*px*2.).rgb), d = L(texture2D(tDiffuse, vUv + vec2(.5,.5)*px*2.).rgb), M = L(m);
+        float mn = min(M, min(min(a,b), min(c,d))), mx = max(M, max(max(a,b), max(c,d))); if (mx - mn < max(.03, mx*.08)) { gl_FragColor = vec4(m, 1.); return; }
+        vec2 dir = vec2(-((a+b)-(c+d)), (a+c)-(b+d)); float rd = max((a+b+c+d)*.03125, .0078); dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + rd), -8., 8.) * px;
+        vec3 A = .5*(texture2D(tDiffuse, vUv + dir*(-1./6.)).rgb + texture2D(tDiffuse, vUv + dir*(1./6.)).rgb), B = A*.5 + .25*(texture2D(tDiffuse, vUv - dir*.5).rgb + texture2D(tDiffuse, vUv + dir*.5).rgb); float lb = L(B);
+        gl_FragColor = vec4((lb < mn || lb > mx) ? A : B, 1.); }` }));
+  const GIBI = P.gibi && TINTA ? new PasseGibi(cena, cam, TINTA, largura, altura, { fps: P.fps, ...P.gibi }) : null; if (GIBI) comp.addPass(GIBI);   // visual de quadrinho pintado (gibi.js)
+  const out = saida || document.createElement('canvas'); out.width = largura; out.height = altura; const g2 = out.getContext('2d', { willReadFrequently: !!P.leituraDireta }); let S_px, S_im;
+  const fx = new Efeitos(cena); const UI = Math.min(largura, altura) / 1080;
 
   // ---------- estado da cena ----------
   const planos = []; const atores = {}; const pedidosAtor = new Map(); const objetos = {}; const cenarios = {};
   let objDefs = null; const malhaNome = {};
-  const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
+  const S = { T: 0, u: 0, luz: 'dia', usados: new Set(), objsUsados: new Set(), textos: [], huds: [], baloes: [], tremores: [], descobrindo: false, plano: null, idx: 0, emTempo: false, povo: [] };
 
-  const C = {
-    THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
-    get T() { return S.T; },
+  const C = { projeto: P,
+    gl, cena, CAM, RITMO, congela, paradaImpacto, atrasado, THREE, V, lerp, clamp, suave, sai, entra, passa, mistura, anda, soma, POSES, FIM: P.fim, CAMERA_CALMA: true, LIVRE: new Set(),
+    get T() { return S.T; }, VIDA: !!P.vida, get HIST() { return !!S.hist; },
+    boca(T) { if (!BOCA) { const a = Math.max(0, Math.sin(T * 21) * 0.5 + Math.sin(T * 13.7) * 0.4 + 0.25); return { a, l: 0.5 + 0.3 * Math.sin(T * 9), r: Math.max(0, Math.sin(T * 7.3)) * 0.6, d: 0.4, li: 0.3, v: a }; }
+      const x = clamp(T * BOCA.fps, 0, BOCA.q.length - 1.001), i = Math.floor(x), f = x - i, p = BOCA.q[i], q = BOCA.q[i + 1] || p, m = p.map((v, j) => (v + (q[j] - v) * f) / 100); return { a: m[0], l: m[1], r: m[2], d: m[3], li: m[4], v: m[5] }; },
     plano(t0, fn, opts = {}) { planos.push({ t0, fn, opts }); },
     rampa: (t0, t1) => clamp((S.T - t0) / (t1 - t0)),
     olha: (x, z, ox, oz, y = 0) => ({ x, z, y, ang: Math.atan2(-((ox ?? x) - x), -((oz ?? z - 1) - z)) }),
@@ -85,6 +108,9 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       return a;
     },
     luz(n) { S.luz = n; },
+    gibi(o) { Object.assign(S.gibi ??= {}, o); },   // quadrinho: quem, pop, estrela, risco, estala (gibi.js)
+    cinema(o) { Object.assign(S.cinema ??= {}, o); },   // lente do plano: sol, onda e corre (cinema.js)
+    tres(o) { S.tres = o; },   // desvia a luz de 3 pontos só neste plano: C.tres({ principal: [20, 30] })
     async cenario(nome, { esconde = [] } = {}) {
       const d = await json(`${assets}/cenarios/${nome}.json`);
       const g = montaPecas(d.pecas, { pular: (p) => esconde.includes(p.n) }); g.name = nome; cena.add(g); cenarios[nome] = g; return d.caixa;
@@ -112,6 +138,7 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     fx,
     tremor(t, forca = 0.35) { S.tremores.push([t, forca]); },
     texto(txt, { y = 0.22, tam = 120, cor = '#ffffff', borda = '#111', t0 = null, fonte = 'Luckiest Guy' } = {}) { S.textos.push({ txt, y, tam, cor, borda, t0: t0 ?? S.plano?.t0 ?? 0, fonte }); },
+    hud(fn) { S.huds.push(fn); },   // desenho 2D livre por cima: fn(g2, largura, altura, UI)
     balao(ator, txt, { t0 = null } = {}) { S.baloes.push({ ator, txt, t0: t0 ?? S.plano?.t0 ?? 0 }); },
     povo(modo = 'mudo', { centro = [0, 0], raio = 10, n = 14, olhaPara = null, semente = 1, y = 0, buraco = 3 } = {}) {
       for (let i = 0; i < n; i++) {
@@ -189,13 +216,13 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     for (const L of tempos) {
       const ws = L.w; let i = 0;
       while (i < ws.length) {
-        let n = 1; if (i + 1 < ws.length && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
+        let n = 1; if (i + 1 < ws.length && !/[.,!?…:]["”]?$/.test(ws[i][0]) && (norm(ws[i][0]).length <= 3 || norm(ws[i + 1][0]).length <= 2) && (ws[i][0] + ws[i + 1][0]).length < 13) n = 2;
         const t0 = ws[i][1], t1 = i + n < ws.length ? ws[i + n][1] : Math.min(L.fim + 0.25, L.fim + 1);
-        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/[.,;:!?]+$/g, '').replace(/[.,;:]/g, '') }); i += n;
+        pedacos.push({ cor: L.cor, t0, t1, txt: ws.slice(i, i + n).map(w => w[0]).join(' ').replace(/\?[.…]+$/, '?').replace(P.legendaPergunta ? /[.,;:!]+$/g : /[.,;:!?]+$/g, '').replace(/[.,;:]/g, '').replace(/Ri[āa]n/g, 'Ryan').replace(/["“”]/g, '') }); i += n;
       }
     }
   }
-  pedacos.sort((a, b) => a.t0 - b.t0); for (let i = 0; i + 1 < pedacos.length; i++) pedacos[i].t1 = Math.min(pedacos[i].t1, pedacos[i + 1].t0);   // legenda nunca atrasa a próxima palavra
+  pedacos.sort((a, b) => a.t0 - b.t0); for (let i = 0; i + 1 < pedacos.length; i++) pedacos[i].t1 = Math.min(pedacos[i].t1, pedacos[i + 1].t0, pedacos[i].t0 + 1.5);   // legenda nunca atrasa a próxima palavra
   const destaque = new Set((P.destaque || []).map(norm));
   function legenda(t) {
     const p = pedacos.find(p => t >= p.t0 && t < p.t1); if (!p) return;
@@ -211,12 +238,20 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
   // ---------- desenha um quadro ----------
   const calmaModo = ['in', 'out', 'in', 'out', 'arco']; let envLuz = null;
   function quadro(T) {
-    S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
+    if (P.pro?.tres) {   // a luz é presa à câmera do começo do plano: não gira enquanto a câmera anda
+      let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
+      if (p.baseTres === undefined) { S.T = p.t0; S.plano = p; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); let r = p.fn(0, p.t0) || [V(0, 10, 20), V(0, 4, 0)]; if (!Array.isArray(r)) r = [r.pos, r.alvo]; p.baseTres = Math.atan2(r[0].x - r[1].x, r[0].z - r[1].z); fx.fim(); }
+    }
+    S.tres = null; S.cinema = {}; S.gibi = {}; S.T = T; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; S.luz = P.luz || 'dia'; S.emTempo = false;
     fx.inicio();
     let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
     S.plano = p; const u = clamp((T - p.t0) / Math.max(0.001, p.t1 - p.t0));
+    const FIS = P.vida ? cena.userData.fisica : null;   // física: refaz o último meio segundo sem desenhar, para saber de onde cabelo, capa e manga vêm
+    if (FIS?.length) { S.hist = true; for (const f of FIS) f.limpa(); for (let k = 14; k >= 1; k--) { const Th = T - k / 30; S.T = Th; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); try { p.fn(clamp((Th - p.t0) / Math.max(0.001, p.t1 - p.t0)), Th); } catch (e) { } fx.fim(); for (const f of FIS) f.amostra(Th); }
+      S.hist = false; S.T = T; S.tres = null; S.cinema = {}; S.gibi = {}; S.luz = P.luz || 'dia'; S.usados.clear(); S.objsUsados.clear(); S.textos = []; S.huds = []; S.baloes = []; S.tremores = []; fx.inicio(); }
     let r = p.fn(u, T) || [V(0, 10, 20), V(0, 4, 0), 60];
     if (!Array.isArray(r)) r = [r.pos, r.alvo, r.fov, r];
+    if (FIS) for (const f of FIS) { f.amostra(T); f.aplica(T); }
     let [pos, alvo, fov] = r; pos = pos.clone(); alvo = alvo.clone();
     for (const n in atores) if (!S.usados.has(n)) atores[n].grupo.visible = false;
     for (const k in objetos) if (!S.objsUsados.has(k)) objetos[k].visible = false;
@@ -233,17 +268,24 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     }
     // mão (micro-respiração quase imperceptível) e tremor de impacto
     const kMao = P.maoCamera ?? 0.15;
-    if (kMao > 0) {
+    if (kMao > 0 && !r[3]?.tripe) {
       const mao = V((Math.sin(T * 1.1) * 0.05 + Math.sin(T * 2.3) * 0.02) * kMao, Math.sin(T * 1.4) * 0.04 * kMao, Math.cos(T * 0.9) * 0.03 * kMao);
       pos.add(mao);
     }
-    for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
+    if (!P.cine) for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 9) * Math.sin(T * 70) * f; pos.y += k; alvo.x += k * 0.6; }
     cam.position.copy(pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(alvo); if (r[3]?.roll) cam.rotateZ(r[3].roll);
+    if (P.cine) {   // câmera de operador: ruído suave na rotação (nunca repete) + tremor de impacto que gira a lente em vez de só subir e descer
+      const g = Math.PI / 180, mao = r[3]?.tripe ? 0 : P.cine.mao ?? 0.35; let ax = ruidoC(T * 1.1, 1) * mao + ruidoC(T * 4.3, 2) * mao * 0.22, ay = ruidoC(T * 0.9, 3) * mao + ruidoC(T * 3.7, 4) * mao * 0.22, az = ruidoC(T * 0.7, 5) * mao * 0.6;
+      for (const [t, f] of S.tremores) if (T >= t) { const k = Math.exp(-(T - t) * 7) * f * (P.cine.impacto ?? 3.2); ax += ruidoC(T * 17, 6) * k; ay += ruidoC(T * 15, 7) * k; az += ruidoC(T * 13, 8) * k * 0.8; }
+      cam.rotateX(ax * g); cam.rotateY(ay * g); cam.rotateZ(az * g);
+    }
     // luz
     const L = LUZ[S.luz] || LUZ.dia; const [hora, lat, brilho, amb, ext, expo, topo, horiz] = L;
     const dia = hora >= 6 && hora <= 18.5;
     const elev = dia ? Math.max(6, Math.sin(Math.PI * (hora - 6) / 12) * (90 - lat * 0.45)) : 42; const azi = L[8] ?? (dia ? (hora - 12) * 15 + 30 : 140);
-    const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az));
+    const e = elev * Math.PI / 180, az = azi * Math.PI / 180; const sd = V(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)); const sdCeu = sd.clone();
+    // iluminação de 3 pontos ("pro": {"tres": {...}}): os ângulos são medidos em volta da pessoa, a partir da câmera (+ = direita)
+    const TRES = P.pro?.tres && { ...P.pro.tres, ...S.tres }; let dirTres = null; if (TRES) { const g = Math.PI / 180, base = p.baseTres; dirTres = (a, el) => V(Math.cos(el * g) * Math.sin(base + a * g), Math.sin(el * g), Math.cos(el * g) * Math.cos(base + a * g)); sd.copy(dirTres(TRES.principal?.[0] ?? 48, TRES.principal?.[1] ?? 38)); }
     // sombra: área cresce em planos abertos (drone) para a borda não passar pelas casas, e o centro anda em
     // degraus de um texel do mapa de sombra (sem isso os telhados "piscam" quando a câmera se move)
     let extS = P.sombraAlcance || Math.min(200, (pos.distanceTo(alvo) + Math.max(0, pos.y)) * 1.1);
@@ -256,8 +298,10 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
     sol.position.copy(centroS).addScaledVector(sd, 300); sol.target.position.copy(centroS); sol.target.updateMatrixWorld();
     sol.color.set(P.corSol || (dia ? (hora > 16 ? '#ffd2a0' : '#fff6e8') : '#9fb2ff'));   // "corSol": "#fff8ee" no projeto.json deixa o sol branco em qualquer hora sol.intensity = brilho * (dia ? 1.15 : 0.7);
     hemi.color.copy(cor8(ext)); hemi.groundColor.copy(cor8(amb)); hemi.intensity = 2.1;
+    if (TRES) { const F = cena.userData.preenche ??= (() => { const l = new THREE.DirectionalLight('#ffffff', 1); cena.add(l); cena.add(l.target); return l; })(); F.target.position.copy(alvo); F.target.updateMatrixWorld(); F.position.copy(alvo).addScaledVector(dirTres(TRES.preenche?.[0] ?? -60, TRES.preenche?.[1] ?? 18), 100); F.color.set(TRES.corPreenche || '#b9c8ff'); F.intensity = sol.intensity * (TRES.forcaPreenche ?? 0.32); hemi.intensity = 2.1 * (TRES.ambiente ?? 0.72); }
+    if (PRO) { PRO.U.rim.value = TRES ? (TRES.contra ?? 1) * Math.min(1, 0.35 + sol.intensity * 0.26) : 0; if (TRES) { PRO.U.corR.value.set(TRES.corContra || '#ffe6bd'); PRO.U.dR.value = pos.distanceTo(alvo); PRO.U.lR.value.copy(dirTres(TRES.contraluz?.[0] ?? -140, TRES.contraluz?.[1] ?? 40)).transformDirection(cam.matrixWorldInverse); } }
     gl.toneMappingExposure = 1 + expo * 0.8;
-    ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sd);
+    ceu.material.uniforms.topo.value.copy(cor8(topo)); ceu.material.uniforms.horiz.value.copy(cor8(horiz)); ceu.material.uniforms.estrelas.value = dia ? 0 : 1; ceu.material.uniforms.sol.value.copy(sdCeu);
     ceu.material.uniforms.corSol.value.set(dia ? '#fff2c0' : '#c8d4ff'); ceu.position.copy(cam.position);
     // "ceu": { "topo": "#3aa8f9", "horiz": "#9cd0f5", "brilho": 1.6 } no projeto.json: cor do céu igual a uma referência (em sRGB)
     if (P.ceu && S.luz === (P.luz || 'dia')) { const kb = P.ceu.brilho ?? 1; if (P.ceu.topo) ceu.material.uniforms.topo.value.set(P.ceu.topo).multiplyScalar(kb); if (P.ceu.horiz) ceu.material.uniforms.horiz.value.set(P.ceu.horiz).multiplyScalar(kb); }
@@ -272,11 +316,19 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       }
       cena.environmentIntensity = P.reflexo ?? 0.75; hemi.intensity = P.preenchimento ?? 0.9;
     }
-    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz);
-    comp.render();
+    if (VIS) { const cr = cena.userData.cor, br = cena.userData.brilho; if (cr) { const u = VIS.grade.uniforms; u.lift.value.set(...cr.lift); u.ganho.value.set(...cr.ganho); u.gama.value = cr.gama; } if (br !== undefined) { VIS.v0 ??= { b: VIS.v.bloom, l: VIS.v.limiarBloom }; VIS.v.bloom = br?.bloom ?? VIS.v0.b; VIS.v.limiarBloom = br?.limiar ?? VIS.v0.l; } }
+    if (VIS) VIS.quadro(T, cam.position, alvo, bloom, S.luz, r[3]?.foco, r[3]?.desfoco);
+    if (TINTA) TINTA.antes(); cena.userData.antes?.(cam); if (GIBI) GIBI.quadro(T, S.gibi); if (CINE) CINE.quadro(T, cam, TINTA.rt.depthTexture, S.cinema);
+    if (PRO) { cena.userData.pro?.(PRO, cam, T, alvo); const ag = cena.userData.aguas; if (ag) { cena.userData.espelho ??= new Espelho(largura, altura, ag.y); const e = cena.userData.espelho; gl.shadowMap.autoUpdate = true; const fez = e.desenha(gl, cena, cam, ag.malhas); ag.uniforms.tR.value = e.rt.texture; ag.uniforms.mR.value = e.mat; gl.shadowMap.autoUpdate = !fez; } }
+    comp.render(); gl.shadowMap.autoUpdate = true;
     // 2D por cima: imagem, clarão, letreiros, balões, legenda
-    g2.drawImage(gl.domElement, 0, 0);
+    if (P.leituraDireta) {   // gravação sem placa de vídeo: ler os pixels direto é bem mais rápido que drawImage
+      const g = gl.getContext(), n = largura * 4; if (!S_px) { S_px = new Uint8Array(n * altura); S_im = new ImageData(largura, altura); }
+      gl.setRenderTarget(null); g.readPixels(0, 0, largura, altura, g.RGBA, g.UNSIGNED_BYTE, S_px); for (let y = 0; y < altura; y++) S_im.data.set(S_px.subarray(y * n, y * n + n), (altura - 1 - y) * n); g2.putImageData(S_im, 0, 0);
+    } else g2.drawImage(gl.domElement, 0, 0);
+    const doisD = () => {   // letreiro, placar e legenda: desenhados uma vez só, sem borrar
     if (fx.flash > 0) { g2.globalAlpha = clamp(fx.flash); g2.fillStyle = fx.corFlash; g2.fillRect(0, 0, largura, altura); g2.globalAlpha = 1; }
+    for (const f of S.huds) { g2.save(); f(g2, largura, altura, UI, cam); g2.restore(); }
     for (const t of S.textos) {
       const k = passa(clamp((T - t.t0) / 0.2)); const tam = t.tam * UI * (0.5 + 0.5 * k);
       g2.save(); g2.font = `${t.fonte === 'Montserrat' ? '900 ' : ''}${tam}px "${t.fonte}"`; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.lineJoin = 'round';
@@ -291,7 +343,25 @@ export async function iniciar({ assets = '../assets', projeto = '../projeto', la
       g2.fillStyle = '#111'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(b.txt, 0, -72, w - 40); g2.restore();
     }
     legenda(T);
+    };
+    if (S.semTexto) S.doisD = doisD; else doisD();
     return { plano: p.i, t0: p.t0, atores: [...S.usados] };
   }
-  return { quadro, planos, C, out, P, cam, atores, cena };
+  // ---------- obturador de cinema: soma várias posições dentro do mesmo quadro ("cine": { "sub": 6, "obturador": 0.5 }) ----------
+  let soma2, ultPlano = null;
+  function quadroCine(T) {
+    { let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q; if (p !== ultPlano) { ultPlano = p; const k = S.semTexto; S.semTexto = true; quadro(T); S.semTexto = k; } }   // 1º quadro do plano: a luz e a sombra vinham do plano anterior e piscavam claro; desenha duas vezes
+    let n = P.cine?.sub ?? 1; for (const [a, b, m] of P.cine?.rapido || []) if (T >= a && T < b) n = m;   // "rapido": [[de, até, amostras]] = borrão de movimento só nos golpes
+    if (n < 2) return quadro(T);
+    let p = planos[0]; for (const q of planos) if (q.t0 <= T + 1e-6) p = q;
+    const dur = (P.cine.obturador ?? 0.5) / (P.fps || 30), N = largura * altura * 4; soma2 ??= new Uint32Array(N); soma2.fill(0); let info;
+    S.semTexto = true; for (let i = 0; i < n; i++) { info = quadro(clamp(T + ((i + 0.5) / n - 0.5) * dur, p.t0 + 1e-4, p.t1 - 1e-4)); const d = g2.getImageData(0, 0, largura, altura).data; for (let j = 0; j < N; j++) soma2[j] += d[j] * d[j]; }
+    const im = g2.getImageData(0, 0, largura, altura); for (let j = 0; j < N; j++) im.data[j] = Math.sqrt(soma2[j] / n); g2.putImageData(im, 0, 0); S.semTexto = false; if (!S.soImagem) S.doisD(); return info;
+  }
+  // para a gravação final: devolve a imagem sem texto e, separado, a camada 2D (clarão, cartelas e legenda) com fundo transparente. n = posições somadas no quadro
+  function camadas(T, n = 1, q = 0.95) {
+    const c = (P.cine ??= {}), v = c.sub; c.sub = n; S.soImagem = true; S.semTexto = n < 2; quadroCine(T); S.semTexto = false; S.soImagem = false; c.sub = v; const imagem = out.toDataURL('image/jpeg', q);
+    g2.clearRect(0, 0, largura, altura); S.doisD(); return [imagem, out.toDataURL('image/png')];
+  }
+  return { gl, comp, sol, quadro: quadroCine, camadas, planos, C, out, P, cam, atores, cena };
 }

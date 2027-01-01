@@ -1,0 +1,6 @@
+// quem está em volta no edit: a turma espantada, o Ryan de queixo caído, a plateia pulando
+export function turmaEdit(X) { const { C, G, base, RJ } = X, L = []; for (let f = 0; f < 5; f++) for (let i = 0; i < 9; i++) for (const l of [-1, 1]) { const x = l * (3.4 + i * 2.5 + (f % 2) * 1.2); if (f < 3 && Math.abs(x) < 10.5 + f) continue; L.push([x, 5 - f * 3.1 - (f === 4 ? 0.2 : 0), 180 - (f < 4 ? l * 50 : l * 14)]); }
+  return { rio: { povo: L, modo: 'pula', palco: 0, quebrado: 1, rasgo: 1 }, mundo: (T, t, b, i) => { const s = Math.sin(t / 0.6525 * Math.PI); if (i >= 10) return;
+    G.joana.ator({ ...C.pes(-5.4, -4.2, 200), pulo: 0.35 * Math.abs(s) }, {}, i > 4 ? 'rindo' : 'susto', { ...base, RightShoulder: i > 4 ? [150, 0, 16 * s] : [30, 0, 20], LeftShoulder: i > 4 ? [150, 0, -16 * s] : [30, 0, -20] }, { vento: 0.6 });
+    G.lara.ator({ ...C.pes(5.4, -4.2, 160), pulo: 0.35 * Math.abs(s) }, {}, i > 4 ? 'rindo' : 'susto', { ...base, RightShoulder: [150, 0, -16 * s], LeftShoulder: [150, 0, 16 * s] }, { vento: 0.6 });
+    G.ryan.ator(C.pes(-7.6, -4.6, 215), {}, 'susto', { ...base, Neck: [0, 0, 0] }, { vento: 0.5 }); G.arthur.ator(C.pes(9.0, -5.2, 150), {}, 'susto', base, { escala: 1.7, vento: 0.5 }); G.pai.ator(C.pes(0.4, -7.2, 180), {}, 'feliz', { ...base, RightShoulder: [60, 0, -40], LeftShoulder: [60, 0, 40] }); } }; }

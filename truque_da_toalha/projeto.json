@@ -1,0 +1,80 @@
+{
+ "nome": "truque_da_toalha",
+ "fim": 49.8,
+ "fps": 30,
+ "cenas": [
+  "cena.js"
+ ],
+ "luz": "trancaforte",
+ "tinta": {
+  "real": true,
+  "linha": 0
+ },
+ "movCamera": 0,
+ "maoCamera": 0,
+ "legenda": true,
+ "tamLegenda": 60,
+ "alturaLegenda": 0.72,
+ "neblina": [
+  90,
+  620
+ ],
+ "sombraAlcance": 70,
+ "sombraMapa": 2048,
+ "suaviza": true,
+ "leituraDireta": true,
+ "vida": true,
+ "visual": {
+  "desfoco": 0.5,
+  "bloom": 0.3,
+  "limiarBloom": 0.95,
+  "exposicao": 0.88,
+  "contraste": 1.12,
+  "saturacao": 1.14,
+  "vinheta": 0.22,
+  "tom": 0.03,
+  "amostras": 14
+ },
+ "pro": {
+  "ao": 0.9,
+  "raioAO": 2.2,
+  "volume": 0,
+  "pcss": {
+   "luz": 750,
+   "max": 11,
+   "amostras": 40,
+   "busca": 13
+  },
+  "tres": {
+   "principal": [
+    40,
+    32
+   ],
+   "preenche": [
+    -60,
+    14
+   ],
+   "forcaPreenche": 0.35,
+   "ambiente": 0.7,
+   "contraluz": [
+    -145,
+    38
+   ],
+   "contra": 1.2,
+   "corContra": "#ffcf7a",
+   "corPreenche": "#a9b8ff"
+  },
+  "tomAO": [
+   0.4,
+   0.42,
+   0.48
+  ]
+ },
+ "corSol": "#ffdcae",
+ "cine": {
+  "sub": 1,
+  "obturador": 0.5,
+  "mao": 0.35,
+  "impacto": 3.2
+ }
+}
